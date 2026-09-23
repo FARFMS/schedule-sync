@@ -10,6 +10,7 @@ class TokenService(private val cfg: AppConfig) {
     private val alg = Algorithm.HMAC256(cfg.jwtSecret)
     private fun sign(uid: Long, type: String, ttlDays: Long): String = JWT.create()
         .withIssuer("schedule-sync")
+        .withJWTId(java.util.UUID.randomUUID().toString())
         .withClaim("uid", uid).withClaim("type", type)
         .withExpiresAt(Date(System.currentTimeMillis() + ttlDays * 86_400_000L))
         .sign(alg)

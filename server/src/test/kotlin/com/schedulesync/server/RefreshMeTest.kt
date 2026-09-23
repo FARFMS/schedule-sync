@@ -22,8 +22,10 @@ class RefreshMeTest {
             setBody("""{"refresh":"${TokenService(cfg).refresh(uid)}"}""")
         }
         assertEquals(HttpStatusCode.OK, r.status)
-        assertTrue(r.bodyAsText().contains("\"access\""))
-        assertNotEquals(oldAccess, r.bodyAsText()) // 明确换新
+        val body = r.bodyAsText()
+        assertTrue(body.contains("\"refresh\"")) // RefreshRes 双字段契约（R23）
+        val newAccess = body.substringAfter("\"access\":\"").substringBefore("\"")
+        assertNotEquals(oldAccess, newAccess) // R23: 真比较新旧 token，非信封恒真
     }
 
     @Test fun `garbage refresh rejected 401`() = testApplication {
@@ -62,5 +64,29 @@ class RefreshMeTest {
         val refresh = TokenService(cfg).refresh(7L)
         val r = client.get("/api/me") { header(HttpHeaders.Authorization, "Bearer $refresh") }
         assertEquals(HttpStatusCode.Unauthorized, r.status)
+    }
+
+    @Test fun `rotated access from real login works on protected route (R23 e2e)`() = testApplication {
+        application { module() }
+        val u = "e2e" + (System.nanoTime() % 1_000_000_000L)
+        val reg = client.post("/api/auth/register") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"username":"$u","password":"Str0ng-Passw0rd!","nickname":"e2e"}""")
+        }
+        assertEquals(HttpStatusCode.OK, reg.status)
+        val login = client.post("/api/auth/login") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"username":"$u","password":"Str0ng-Passw0rd!"}""")
+        }
+        assertEquals(HttpStatusCode.OK, login.status)
+        val realRefresh = login.bodyAsText().substringAfter("\"refresh\":\"").substringBefore("\"")
+        val rf = client.post("/api/auth/refresh") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"refresh":"$realRefresh"}""")
+        }
+        assertEquals(HttpStatusCode.OK, rf.status)
+        val newAccess = rf.bodyAsText().substringAfter("\"access\":\"").substringBefore("\"")
+        val me = client.get("/api/me") { header(HttpHeaders.Authorization, "Bearer $newAccess") }
+        assertEquals(HttpStatusCode.OK, me.status)
     }
 }
