@@ -29,6 +29,7 @@ class CourseNotFound : Exception("course not found")
 @Serializable data class ScheduleRes(val scheduleVersion: Long, val courses: List<CourseDto>)
 
 private val KINDS = setOf("every", "odd", "even", "range")
+private val SOURCES = setOf("manual", "jwxt")
 private fun validate(r: CourseReq) {
     if (r.name.isBlank() || r.name.length > 120) throw BadRequest("课名须为 1-120 字")
     if (r.dayOfWeek !in 1..7) throw BadRequest("dayOfWeek 须为 1-7")
@@ -39,6 +40,11 @@ private fun validate(r: CourseReq) {
             r.weekEnd!! < r.weekStart!!)) throw BadRequest("range 需合法的 weekStart/weekEnd")
     if (r.term.isBlank()) throw BadRequest("term 必填")
     r.colorIndex?.let { if (it !in 0 until ColorPicker.PALETTE_SIZE) throw BadRequest("colorIndex 须在 0-7") } // R35: 负值经 rem 保号可入库
+    // 终审③：长度/枚举与列宽对齐（varchar 超长在 PG 会 500/截断，行为依方言而异；统一 400）
+    if (r.teacher != null && r.teacher.length > 64) throw BadRequest("teacher 须不超过 64 字")
+    if (r.location != null && r.location.length > 64) throw BadRequest("location 须不超过 64 字")
+    if (r.term.length > 24) throw BadRequest("term 须不超过 24 字")
+    if (r.source !in SOURCES) throw BadRequest("source 须为 manual|jwxt") // 计划3「重导只替换 jwxt 来源」的前提
 }
 private fun ResultRow.toDto() = CourseDto(
     id = this[Courses.id].value, name = this[Courses.name], teacher = this[Courses.teacher],

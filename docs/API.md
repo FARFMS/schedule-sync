@@ -38,12 +38,13 @@ Err: 401 unauthorized / 403 unpaired
    "dayOfWeek": 3, "periodStart": 1, "periodEnd": 2,
    "weekKind": "range", "weekStart": 3, "weekEnd": 14,
    "colorIndex": 2, "colorLocked": false, "term": "2026-2", "source": "manual",
-   "lastModified": "2026-09-23T04:05:06.000Z"}]}
+   "lastModified": "2026-09-23T04:05:06Z"}]}
 
 ## POST /schedule/courses  (需 access，已配对)
 Req: {"name", "teacher"?, "location"?, "note"?, "dayOfWeek": 1-7, "periodStart", "periodEnd",
       "weekKind": "every|odd|even|range", "weekStart"?, "weekEnd"?, "term",
       "colorIndex"?, "colorLocked": false, "source": "manual"}
+colorIndex: 0-7（负值/越界 → 400 bad_request；null=服务端定色）
 Res 201: CourseDto（服务端定色：colorIndex 显式则直接采用，否则 ColorPicker 算法定色；同事务 scheduleVersion+1）
 Err: 400 bad_request（课名/dayOfWeek/节次/weekKind/range 周次/term 校验失败）/ 403 unpaired
 注: weekKind="range" 必须给出合法 weekStart/weekEnd 且 weekStart<=weekEnd；其余 weekKind 可省略（null）

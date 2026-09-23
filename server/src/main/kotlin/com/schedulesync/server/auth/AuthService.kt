@@ -25,6 +25,9 @@ object AuthService {
     fun register(cfg: AppConfig, req: RegisterReq): AuthRes {
         if (!USERNAME_OK.matches(req.username)) throw BadRequest("用户名须为 3-32 位小写字母/数字/下划线")
         if (req.password.length < 6) throw ApiError("weak_password", "密码至少 6 位")
+        // 终审③：BCrypt 明文上界 72 字节，超限行为依库版本而异（有的截断、有的抛）——先在应用层挡下
+        if (req.password.toByteArray(Charsets.UTF_8).size > 72)
+            throw ApiError("weak_password", "密码不超过 72 字节")
         if (transaction { Users.selectAll().where { Users.username eq req.username }.singleOrNull() } != null)
             throw ApiError("username_taken", "用户名已被占用")
         val hash = BCrypt.withDefaults().hashToString(12, req.password.toCharArray())

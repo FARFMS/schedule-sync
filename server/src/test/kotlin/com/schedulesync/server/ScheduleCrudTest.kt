@@ -189,4 +189,47 @@ class ScheduleCrudTest {
         assertEquals(HttpStatusCode.Forbidden, r.status)
         assertTrue(r.bodyAsText().contains("\"code\":\"unpaired\""))
     }
+
+    // 终审③钉子：validate() 长度/枚举缺口——超长 teacher、非法 source 都必须 400 且版本不涨
+    @Test fun `overlong teacher and illegal source rejected 400 with version unchanged`() = testApplication {
+        application { module() }
+        val acc = client.pair(client.reg())
+        val v0 = client.version(acc)
+        val longTeacher = courseJson("超长师")
+            .replace("\"teacher\":\"王\"", "\"teacher\":\"${"T".repeat(65)}\"") // 列宽 64，65 字必超
+        val r1 = client.postCourse(acc, longTeacher)
+        assertEquals(HttpStatusCode.BadRequest, r1.status)
+        assertTrue(r1.bodyAsText().contains("\"code\":\"bad_request\""))
+        assertEquals(v0, client.version(acc)) // 校验在写入前，不涨版本
+        val badSource = courseJson("坏源").replace("\"source\":\"manual\"", "\"source\":\"hack\"")
+        val r2 = client.postCourse(acc, badSource)
+        assertEquals(HttpStatusCode.BadRequest, r2.status)
+        assertTrue(r2.bodyAsText().contains("\"code\":\"bad_request\""))
+        assertEquals(v0, client.version(acc))
+    }
+
+    // 终审⑤钉子：spec 5.2 相邻异色在 update 路径的证明——目标位先放已知色邻居，移动未锁课与之相邻后必须异色
+    @Test fun `unlocked move re-colors to differ from adjacent neighbors (spec adjacent color)`() = testApplication {
+        application { module() }
+        val acc = client.pair(client.reg())
+        // 目标位 day3 ps7-8 的两个已知色邻居：day3 ps5-6（同日贴邻）、day4 ps7-8（隔日贴邻）
+        val n1 = client.postCourse(acc, courseJson("左邻", day = 3, ps = 5, pe = 6)
+            .replace("\"term\":\"2026-2\"", "\"colorIndex\":0,\"term\":\"2026-2\"")).bodyAsText()
+        val n2 = client.postCourse(acc, courseJson("右邻", day = 4, ps = 7, pe = 8)
+            .replace("\"term\":\"2026-2\"", "\"colorIndex\":1,\"term\":\"2026-2\"")).bodyAsText()
+        val c1 = Regex("\"colorIndex\":(\\d+)").find(n1)!!.groupValues[1]
+        val c2 = Regex("\"colorIndex\":(\\d+)").find(n2)!!.groupValues[1]
+        assertEquals("0", c1); assertEquals("1", c2) // 邻居色确为已知值
+        val mv = client.postCourse(acc, courseJson("活课", day = 1, ps = 7, pe = 8)).bodyAsText()
+        val id = Regex("\"id\":(\\d+)").find(mv)!!.groupValues[1]
+        val p = client.patch("/api/schedule/courses/$id") {
+            header(HttpHeaders.Authorization, "Bearer $acc")
+            contentType(ContentType.Application.Json)
+            setBody(courseJson("活课", day = 3, ps = 7, pe = 8)) // 未锁（colorLocked:false）且发生移动
+        }
+        assertEquals(HttpStatusCode.OK, p.status)
+        val moved = Regex("\"colorIndex\":(\\d+)").find(p.bodyAsText())!!.groupValues[1]
+        assertTrue(moved !in setOf(c1, c2),
+            "移动后颜色 $moved 不得与相邻邻居色 ${setOf(c1, c2)} 冲突")
+    }
 }

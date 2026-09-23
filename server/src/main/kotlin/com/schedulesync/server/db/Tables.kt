@@ -17,8 +17,11 @@ object Users : LongIdTable("users") {
 object Pairs : LongIdTable("pairs") {
     val inviteCode = varchar("invite_code", 12).uniqueIndex()
     val status = varchar("status", 8)          // open | joined
-    val userA = reference("user_a", Users)
-    val userB = reference("user_b", Users).nullable()
+    // 终审①：成员列唯一——invite()/claim() 是 check-then-act，并发同 uid 双行会让 pairOf/isJoined
+    // 的 singleOrNull() 静默 null（用户永久失配对且无恢复端点）。userB 可空：PG/H2 unique 允许多 NULL，
+    // 语义=「user_a 全表唯一；user_b 至多一个非空值」。上线后 SchemaUtils.create 不补既有表约束，此为最后窗口。
+    val userA = reference("user_a", Users).uniqueIndex()
+    val userB = reference("user_b", Users).nullable().uniqueIndex()
     val createdAt = varchar("created_at", 30)
 }
 
