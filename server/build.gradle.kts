@@ -20,6 +20,7 @@ dependencies {
     implementation("org.postgresql:postgresql:42.7.5")
     implementation("com.h2database:h2:2.3.232")
     implementation("at.favre.lib:bcrypt:0.10.2")
+    implementation("ch.qos.logback:logback-classic:1.5.18")
     testImplementation("io.ktor:ktor-server-test-host:$ktor")
     testImplementation(kotlin("test"))
 }
