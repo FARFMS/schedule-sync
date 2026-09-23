@@ -4,6 +4,7 @@ import com.schedulesync.server.common.*
 import com.schedulesync.server.config.*
 import com.schedulesync.server.auth.*
 import com.schedulesync.server.db.*
+import com.schedulesync.server.pair.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -28,6 +29,12 @@ fun Application.module() {
     install(StatusPages) {
         exception<BadRequest> { call, e -> call.respond(HttpStatusCode.BadRequest, err("bad_request", e.message ?: "bad request")) }
         exception<NotPaired> { call, _ -> call.respond(HttpStatusCode.Forbidden, err("unpaired", "尚未配对，无法访问课表")) }
+        exception<com.schedulesync.server.pair.NotFoundException> { c, e -> c.respond(HttpStatusCode.NotFound, err("not_found", e.message ?: "not found")) }
+        exception<com.schedulesync.server.pair.ConflictException> { c, e ->
+            val msg = e.message ?: "conflict"
+            val code = msg.substringBefore(':').ifBlank { "conflict" }
+            c.respond(HttpStatusCode.Conflict, err(code, msg.substringAfter(": ").ifBlank { msg }))
+        }
         exception<ApiError> { call, e -> call.respond(e.status, err(e.code, e.message ?: e.code)) }
         exception<io.ktor.serialization.JsonConvertException> { call, _ ->
             call.respond(HttpStatusCode.BadRequest, err("bad_request", "请求体不是合法 JSON"))
@@ -56,6 +63,7 @@ fun Application.module() {
     }
     routing {
         authRoutes(config, tokens)
+        pairRoutes(config, tokens)
         route("/api/health") { get { call.respond(mapOf("status" to "ok")) } }
         route("/{any...}") { handle { call.respond(HttpStatusCode.NotFound, err("not_found", "接口不存在")) } }
     }

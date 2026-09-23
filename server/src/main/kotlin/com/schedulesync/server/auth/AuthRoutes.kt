@@ -12,6 +12,7 @@ import io.ktor.server.routing.*
 
 @Serializable private data class RefreshReq(val refresh: String)
 @Serializable private data class RefreshRes(val access: String, val refresh: String)
+@Serializable data class MeDto(val user: UserDto, val pairId: Long?, val partnerNickname: String?)
 
 fun Route.authRoutes(cfg: AppConfig, tokens: TokenService) {
     route("/api/auth") {
@@ -33,7 +34,10 @@ fun Route.authRoutes(cfg: AppConfig, tokens: TokenService) {
                 val uid = call.principal<JWTPrincipal>()!!.payload.getClaim("uid").asLong()!!
                 val row = AuthService.userRow(uid) ?: throw BadRequest("用户不存在")
                 val me = row.toUserDtoPublic()
-                call.respond(me)
+                val ps = com.schedulesync.server.pair.PairService
+                // pairOf 含 open 邀请对（claim 的 already_paired 依赖此口径）；/me 只报告 joined 后的 pairId
+                val pairId = if (ps.isJoined(uid)) ps.pairOf(uid) else null
+                call.respond(MeDto(me, pairId, ps.partnerNickname(uid)))
             }
         }
     }
