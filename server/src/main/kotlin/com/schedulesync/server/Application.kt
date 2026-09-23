@@ -2,10 +2,13 @@ package com.schedulesync.server
 
 import com.schedulesync.server.common.*
 import com.schedulesync.server.config.*
+import com.schedulesync.server.auth.*
 import com.schedulesync.server.db.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.http.*
 import io.ktor.server.application.*
+import io.ktor.server.auth.*
+import io.ktor.server.auth.jwt.*
 import io.ktor.server.engine.*
 import io.ktor.server.cio.*
 import io.ktor.server.http.content.*
@@ -25,7 +28,12 @@ fun Application.module() {
     install(StatusPages) {
         exception<BadRequest> { call, e -> call.respond(HttpStatusCode.BadRequest, err("bad_request", e.message ?: "bad request")) }
         exception<NotPaired> { call, _ -> call.respond(HttpStatusCode.Forbidden, err("unpaired", "尚未配对，无法访问课表")) }
+        exception<ApiError> { call, e -> call.respond(e.status, err(e.code, e.message ?: e.code)) }
         exception<io.ktor.serialization.JsonConvertException> { call, _ ->
+            call.respond(HttpStatusCode.BadRequest, err("bad_request", "请求体不是合法 JSON"))
+        }
+        // ContentNegotiation 的 body 转换失败以 BadRequestException 抛出（JsonConvertException 是其 cause），需单独接住
+        exception<io.ktor.server.plugins.BadRequestException> { call, _ ->
             call.respond(HttpStatusCode.BadRequest, err("bad_request", "请求体不是合法 JSON"))
         }
         exception<Throwable> { call, e ->
@@ -35,7 +43,19 @@ fun Application.module() {
     }
     val config = AppConfig.from(System.getenv())
     val db = initDatabase(config)
+    val tokens = TokenService(config)
+    install(Authentication) {
+        jwt("jwt-access") {
+            realm = "schedule-sync"
+            verifier(tokens.verifier())
+            validate { credential ->
+                if (credential.payload.getClaim("type").asString() == "access")
+                    credential.payload.getClaim("uid").asLong()?.let { JWTPrincipal(credential.payload) } else null
+            }
+        }
+    }
     routing {
+        authRoutes(config, tokens)
         route("/api/health") { get { call.respond(mapOf("status" to "ok")) } }
         route("/{any...}") { handle { call.respond(HttpStatusCode.NotFound, err("not_found", "接口不存在")) } }
     }
