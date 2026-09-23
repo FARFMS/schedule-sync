@@ -122,6 +122,7 @@ class SyncEngineTest {
 
     @Test fun `replay creates in order and stops at first failure`() = runTest {
         val paths = mutableListOf<String>()
+        var failSecond = true
         val (e, _, _) = engine(MockEngine { req ->
             paths.add(req.url.encodedPath)
             when {

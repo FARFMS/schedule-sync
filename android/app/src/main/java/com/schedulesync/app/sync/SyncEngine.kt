@@ -85,6 +85,10 @@ class SyncEngine(
         done
     }
 
+    /** meta 读取辅助（Produces）：本地 schedule_version，无 meta 记录时为 0。
+     *  简报签名未标 suspend，但 Room getOnce() 为 suspend——非 suspend 字面实现不可行，故补标。 */
+    suspend fun localVersion(): Long = db.metaDao().getOnce()?.scheduleVersion ?: 0L
+
     suspend fun createLocal(req: CourseReq): Long = writeMutex.withLock {
         // tempId 规则（brief Produces）：min(0, 现存最小 id) - 1 —— 恒负（服务器 id 恒 ≥1）
         val tempId = minOf(0L, db.courseDao().allOnce().minOfOrNull { it.id } ?: 0L) - 1L
