@@ -13,3 +13,7 @@ Req: {"username", "password"}  Res 200: 同上  Err: 401 bad_credentials
 
 ## GET /me  (需 access)
 Res 200: UserDto = {id, username, nickname, themeColor?, anniversaryDate?, anniversaryLabel?}
+
+## POST /auth/refresh
+Req: {"refresh": "..."}  Res 200: {"access", "refresh"}
+Err: 401 bad_refresh（过期/伪造/类型错统一 401，客户端据此回登录页）
