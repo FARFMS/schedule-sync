@@ -49,6 +49,7 @@ Err: 400 bad_request（课名/dayOfWeek/节次/weekKind/range 周次/term 校验
 
 ## PATCH /schedule/courses/{id}  (需 access，已配对)
 Req: 同 POST（全量替换语义）
+colorIndex: 0-7（负值/越界 → 400 bad_request；null=服务端定色）
 Res 200: CourseDto（非 locked 且时段/星期/学期变化 → 自动重染色；colorIndex 显式则优先；同事务 scheduleVersion+1）
 Err: 404 course_not_found（课程不存在或不属于你的 pair，含跨 pair 越权）/ 400 / 403
 

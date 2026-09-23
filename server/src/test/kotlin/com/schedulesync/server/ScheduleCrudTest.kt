@@ -171,6 +171,17 @@ class ScheduleCrudTest {
             .bodyAsText().contains("待删"))
     }
 
+    @Test fun `negative colorIndex rejected 400 (R35)`() = testApplication {
+        application { module() }
+        val acc = client.pair(client.reg())
+        val v0 = client.version(acc)
+        val r = client.postCourse(acc,
+            courseJson("负色课").replace("\"term\":\"2026-2\"", "\"colorIndex\":-1,\"term\":\"2026-2\""))
+        assertEquals(HttpStatusCode.BadRequest, r.status)
+        assertTrue(r.bodyAsText().contains("bad_request"))
+        assertEquals(v0, client.version(acc)) // 校验在写入前，不涨版本
+    }
+
     @Test fun `unpaired user gets 403 on schedule`() = testApplication {
         application { module() }
         val acc = client.reg() // 未配对

@@ -38,6 +38,7 @@ private fun validate(r: CourseReq) {
     if (r.weekKind == "range" && (r.weekStart == null || r.weekEnd == null ||
             r.weekEnd!! < r.weekStart!!)) throw BadRequest("range 需合法的 weekStart/weekEnd")
     if (r.term.isBlank()) throw BadRequest("term 必填")
+    r.colorIndex?.let { if (it !in 0 until ColorPicker.PALETTE_SIZE) throw BadRequest("colorIndex 须在 0-7") } // R35: 负值经 rem 保号可入库
 }
 private fun ResultRow.toDto() = CourseDto(
     id = this[Courses.id].value, name = this[Courses.name], teacher = this[Courses.teacher],
