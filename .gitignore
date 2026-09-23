@@ -6,3 +6,10 @@ build/
 .idea/
 local.properties
 .env
+
+# android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
