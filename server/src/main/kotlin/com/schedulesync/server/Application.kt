@@ -1,6 +1,8 @@
 package com.schedulesync.server
 
 import com.schedulesync.server.common.*
+import com.schedulesync.server.config.*
+import com.schedulesync.server.db.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -31,6 +33,8 @@ fun Application.module() {
             call.respond(HttpStatusCode.InternalServerError, err("internal", "服务器内部错误"))
         }
     }
+    val config = AppConfig.from(System.getenv())
+    val db = initDatabase(config)
     routing {
         route("/api/health") { get { call.respond(mapOf("status" to "ok")) } }
         route("/{any...}") { handle { call.respond(HttpStatusCode.NotFound, err("not_found", "接口不存在")) } }
