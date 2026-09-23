@@ -1,0 +1,8 @@
+.superpowers/
+gradle/
+!gradle/wrapper/
+build/
+*.iml
+.idea/
+local.properties
+.env
