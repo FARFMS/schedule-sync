@@ -23,7 +23,7 @@ object Pairs : LongIdTable("pairs") {
 }
 
 object Courses : LongIdTable("courses") {
-    val pairId = reference("pair_id", Pairs)
+    val pairId = reference("pair_id", Pairs).index()   // R31: 课表查询按 pair_id 过滤，建索引
     val name = varchar("name", 120)
     val teacher = varchar("teacher", 64).nullable()
     val location = varchar("location", 64).nullable()
