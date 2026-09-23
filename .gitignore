@@ -1,6 +1,6 @@
 .superpowers/
-gradle/
-!gradle/wrapper/
+.gradle/
+/gradle/
 build/
 *.iml
 .idea/
