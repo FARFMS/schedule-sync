@@ -6,6 +6,7 @@ import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.transactions.transaction
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class SchemaTest {
     @Test fun `create tables is idempotent and writable`() {
@@ -26,5 +27,12 @@ class SchemaTest {
             val v = SyncMeta.selectAll().where { SyncMeta.pairId eq pid }.single()[SyncMeta.version]
             assertEquals(1L, v)
         }
+    }
+
+    @Test fun `non-h2 without jwt secret fails fast (R15)`() {
+        val ex = runCatching {
+            AppConfig.from(mapOf("JDBC_URL" to "jdbc:postgresql://prod:5432/sync"))
+        }.exceptionOrNull()
+        assertTrue(ex is IllegalStateException)
     }
 }
