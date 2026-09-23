@@ -13,6 +13,7 @@ Req: {"username", "password"}  Res 200: 同上  Err: 401 bad_credentials
 
 ## GET /me  (需 access)
 Res 200: {"user": UserDto, "pairId": 1|null, "partnerNickname": "..."|null}
+Err: 400 bad_request（用户不存在——token 存续期内用户被删）
 UserDto = {id, username, nickname, themeColor?, anniversaryDate?, anniversaryLabel?}
 
 ## POST /auth/refresh
@@ -55,6 +56,6 @@ Err: 404 course_not_found（课程不存在或不属于你的 pair，含跨 pair
 
 ## DELETE /schedule/courses/{id}  (需 access，已配对)
 Res 204 No Content（同事务 scheduleVersion+1）
-Err: 404 course_not_found（跨 pair 越权同为 404）/ 403
+Err: 404 course_not_found（跨 pair 越权同为 404）/ 403 / 400 bad_request（id 非法）
 
 同步语义: scheduleVersion 每次课程增/删/改 +1（同事务原子递增）；客户端拉取后对比版本号决定是否刷新。无推送/长连接/轮询端点。

@@ -61,6 +61,10 @@ fun Application.module() {
                 if (credential.payload.getClaim("type").asString() == "access")
                     credential.payload.getClaim("uid").asLong()?.let { JWTPrincipal(credential.payload) } else null
             }
+            challenge { _, realm -> // R38: 挑战路径也回统一信封（API.md:4/33 承诺 code=unauthorized）
+                call.response.header(HttpHeaders.WWWAuthenticate, "Bearer realm=\"$realm\", charset=\"UTF-8\"")
+                call.respond(HttpStatusCode.Unauthorized, err("unauthorized", "缺少或无效的访问令牌"))
+            }
         }
     }
     routing {
