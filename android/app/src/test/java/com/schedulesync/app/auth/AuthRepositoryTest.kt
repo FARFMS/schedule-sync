@@ -9,10 +9,12 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import java.io.IOException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -124,5 +126,42 @@ class AuthRepositoryTest {
         repo.login("a", "pass123")
         assertEquals("A", store.access)
         assertEquals(SessionState.LOGGED_IN, repo.session.value)
+    }
+
+    // T-new-1（P22-1）：离线 me() 抛传输异常 → bootstrap 不抛、保底 LOGGED_IN、token 完好未清
+    @Test fun `bootstrap offline during me keeps tokens and falls back to LOGGED_IN`() = runTest {
+        val engine = MockEngine { throw IOException("offline") }
+        val store = FakeStore(access = "OLD", refresh = "OLD-R")
+        val http = createHttpClient("http://t", store, engine)
+        val api = AuthApi(http, "http://t", store)
+        val repo = AuthRepository(api, store, backgroundScope)
+
+        repo.bootstrap()                                 // 不得抛出
+
+        assertEquals(SessionState.LOGGED_IN, repo.session.value)
+        assertEquals("OLD", store.access)
+        assertEquals("OLD-R", store.refresh)
+        assertFalse(store.cleared)
+    }
+
+    // T-new-2（P22-2）：me 401 进链后 refresh 抛传输异常 → 不抛出、token 未清、保底 LOGGED_IN（非 LOGGED_OUT）
+    @Test fun `bootstrap offline during refresh keeps tokens and falls back to LOGGED_IN`() = runTest {
+        val engine = MockEngine { req ->
+            when {
+                req.url.encodedPath.endsWith("/auth/refresh") -> throw IOException("offline")
+                else -> json("""{"error":{"code":"unauthorized","message":"x"}}""", HttpStatusCode.Unauthorized)
+            }
+        }
+        val store = FakeStore(access = "OLD", refresh = "OLD-R")
+        val http = createHttpClient("http://t", store, engine)
+        val api = AuthApi(http, "http://t", store)
+        val repo = AuthRepository(api, store, backgroundScope)
+
+        repo.bootstrap()                                 // 不得抛出
+
+        assertEquals(SessionState.LOGGED_IN, repo.session.value)
+        assertEquals("OLD", store.access)
+        assertEquals("OLD-R", store.refresh)
+        assertFalse(store.cleared)
     }
 }

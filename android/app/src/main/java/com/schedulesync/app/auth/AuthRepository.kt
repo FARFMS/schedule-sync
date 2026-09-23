@@ -5,6 +5,7 @@ import com.schedulesync.app.network.AuthApi
 import com.schedulesync.app.network.LoginReq
 import com.schedulesync.app.network.RegisterReq
 import com.schedulesync.app.network.TokenPair
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +35,11 @@ class AuthRepository(
         _session.value = SessionState.LOGGED_IN
     }
 
-    /** 启动静默续期（spec 5.2 无感登录）。 */
+    /**
+     * 启动静默续期（spec 5.2 无感登录）。
+     * P22 定型 catch（先鉴权类、再兜底类，CancellationException 直接透传）：
+     * 传输层异常（CIO 离线 IOException 等）→ 保底 LOGGED_IN + 保留 token，不崩、不清。
+     */
     suspend fun bootstrap() {
         if (store.currentAccess() == null) {
             _session.value = SessionState.LOGGED_OUT
@@ -43,30 +48,60 @@ class AuthRepository(
         try {
             api.me()
             _session.value = SessionState.LOGGED_IN
+        } catch (_: AuthExpiredException) {
+            expireSession()
         } catch (e: ApiException) {
             if (e.status != 401) {
                 // 网络/5xx/400：保底按已登录处理（离线可看，spec 5.1）
                 _session.value = SessionState.LOGGED_IN
                 return
             }
-            val ok = runCatching { doRefresh() }.isSuccess
-            if (ok) {
-                try {
-                    api.me()
-                    _session.value = SessionState.LOGGED_IN
-                } catch (_: Exception) {
-                    store.clear(); _session.value = SessionState.LOGGED_OUT
-                }
-            } else {
-                store.clear(); _session.value = SessionState.LOGGED_OUT
-            }
+            bootstrapRefresh()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // P22-1：me() 传输层异常（非鉴权链）→ 保底 LOGGED_IN + 保留 token
+            _session.value = SessionState.LOGGED_IN
+        }
+    }
+
+    /**
+     * bootstrap 的 401 续期链（P22-2）：
+     * 仅鉴权确认失败（doRefresh 抛 AuthExpiredException，其内部已按码清退）→ clear + LOGGED_OUT；
+     * 其余一切异常（IOException/IO/其他）→ 保留 token + 保底 LOGGED_IN，不 clear。
+     */
+    private suspend fun bootstrapRefresh() {
+        try {
+            doRefresh()
+        } catch (_: AuthExpiredException) {
+            expireSession()
+            return
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // refresh 传输/其他异常 → 保留 token + 保底 LOGGED_IN
+            _session.value = SessionState.LOGGED_IN
+            return
+        }
+        try {
+            api.me()
+            _session.value = SessionState.LOGGED_IN
+        } catch (_: AuthExpiredException) {
+            expireSession()
+        } catch (e: ApiException) {
+            if (e.status == 401) expireSession()          // 续期后 /me 仍 401：鉴权链确认失败
+            else _session.value = SessionState.LOGGED_IN
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            _session.value = SessionState.LOGGED_IN        // 重试传输失败：保留 token 保底
         }
     }
 
     /**
      * 401 单飞续期 + 重放（Review Focus #2）：
      * - 进锁后先比对 token——若已被并发请求换新，直接用新 token 重放，不再 refresh
-     * - refresh 自身 401 → clear + LOGGED_OUT + AuthExpiredException，绝不循环
+     * - refresh 自身鉴权确认失败 → clear + LOGGED_OUT + AuthExpiredException，绝不循环
      */
     suspend fun <T> withAuthRetry(call: suspend (token: String) -> T): T {
         val first = store.currentAccess()
@@ -87,18 +122,40 @@ class AuthRepository(
     }
 
     // P3 收敛：refresh token 直取 store.currentRefresh()（接口补齐），废弃简报三段式恒 null 支路
+    // P22-2：仅鉴权确认失败（AuthExpired / code ∈ {bad_refresh, unauthorized}）才 clear；
+    //        其余异常保留 token + 保底 LOGGED_IN。定型 catch，CancellationException 透传。
     private suspend fun doRefresh() {
         val rt = store.currentRefresh() ?: throw AuthExpiredException("no refresh token")
         try {
             val pair = api.refresh(rt)
             store.save(pair)
+        } catch (e: AuthExpiredException) {
+            expireSession()
+            throw e
         } catch (e: ApiException) {
-            if (e.status == 401) {
-                store.clear()
-                _session.value = SessionState.LOGGED_OUT
+            if (e.code in AUTH_REJECT_CODES) {            // 鉴权确认失败
+                expireSession()
                 throw AuthExpiredException("refresh rejected: ${e.code}")
             }
+            _session.value = SessionState.LOGGED_IN        // 非鉴权类失败：保 token 保底
+            throw e
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // 传输层异常（离线 IOException 等）：不 clear，保 token + 保底 LOGGED_IN
+            _session.value = SessionState.LOGGED_IN
             throw e
         }
+    }
+
+    /** 仅鉴权确认失败时调用（P22）。 */
+    private suspend fun expireSession() {
+        store.clear()
+        _session.value = SessionState.LOGGED_OUT
+    }
+
+    private companion object {
+        /** 鉴权确认失败的 refresh 错误码（P22 逐字）。 */
+        val AUTH_REJECT_CODES = setOf("bad_refresh", "unauthorized")
     }
 }
