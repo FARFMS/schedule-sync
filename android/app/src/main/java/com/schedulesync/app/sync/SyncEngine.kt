@@ -20,17 +20,19 @@ import java.time.Instant
 
 enum class SyncResult { PULLED, UNCHANGED, UNPAIRED, OFFLINE }
 
+// Task 11：实现 SyncOps（简报 App.kt fence `SyncCoordinator(syncEngine)` 的编译前提——
+// SyncEngine 两方法签名与接口逐字吻合，仅补接线，行为零改动）
 class SyncEngine(
     private val auth: AuthRepository,
     private val api: ScheduleApi,
     private val db: SyncDatabase,
     private val clock: Clock,
-) {
+) : SyncOps {
     private val writeMutex = Mutex()   // create/update/delete 本地写 + replay 串行化
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     /** 版本号三态（Review Focus #1）：>拉取全量、==不写、<以服务器为准；离线保缓存。 */
-    suspend fun refresh(): SyncResult = writeMutex.withLock {
+    override suspend fun refresh(): SyncResult = writeMutex.withLock {
         val local = db.metaDao().getOnce()?.scheduleVersion ?: 0L
         val res = try {
             auth.withAuthRetry { api.get() }
@@ -61,7 +63,7 @@ class SyncEngine(
     }
 
     /** 按 createdAt 升序重放；任一失败立即停（Review Focus #4）。返回成功条数。 */
-    suspend fun replayPending(): Int = writeMutex.withLock {
+    override suspend fun replayPending(): Int = writeMutex.withLock {
         var done = 0
         for (op in db.pendingOpDao().orderedOnce()) {
             try {
