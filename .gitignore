@@ -17,3 +17,4 @@ android/local.properties
 
 schedule_sync.pem
 connect.txt
+deploy-payload/
