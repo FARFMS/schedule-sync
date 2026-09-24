@@ -1,5 +1,7 @@
 package com.schedulesync.app.sync
 
+import kotlinx.coroutines.CancellationException
+
 /** 打开 APP 的同步编排（spec 5.1 核心旅程：补传 → 拉取 → 展示）。 */
 interface SyncOps {
     suspend fun replayPending(): Int
@@ -15,8 +17,20 @@ data class UiSyncState(
 
 class SyncCoordinator(private val engine: SyncOps) {
     suspend fun onAppOpen(): UiSyncState {
-        val replayed = runCatching { engine.replayPending() }.getOrDefault(0)
-        val r = runCatching { engine.refresh() }.getOrDefault(SyncResult.OFFLINE)
+        val replayed = try {
+            engine.replayPending()
+        } catch (e: CancellationException) {
+            throw e                                     // 结构化取消透传（P24/P41）
+        } catch (_: Exception) {
+            0
+        }
+        val r = try {
+            engine.refresh()
+        } catch (e: CancellationException) {
+            throw e                                     // 结构化取消透传（P24/P41）
+        } catch (_: Exception) {
+            SyncResult.OFFLINE                          // 原 runCatching 兜底语义不变
+        }
         return UiSyncState(
             fresh = r == SyncResult.PULLED || r == SyncResult.UNCHANGED,
             replayed = replayed,
