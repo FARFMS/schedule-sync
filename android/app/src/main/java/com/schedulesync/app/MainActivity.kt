@@ -25,6 +25,7 @@ import com.schedulesync.app.ui.settings.PairingController
 import com.schedulesync.app.ui.settings.SettingsKeys
 import com.schedulesync.app.ui.settings.colorHex
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
@@ -53,6 +54,10 @@ class MainActivity : ComponentActivity() {
             val anniPref = remember {
                 mutableStateOf(prefs.getString(SettingsKeys.ANNIVERSARY_ENABLED, "false")!!.toBoolean())
             }
+            // 终审 Important#1：学期起始周一进监听链（写入口=SettingsPage，写后立即重读生效）
+            val termStartPref = remember {
+                mutableStateOf(prefs.getString(SettingsKeys.TERM_START, null))
+            }
             // listener 由 remember 持强引用（SharedPreferences 只持弱引用，否则会被 GC）
             val prefsListener = remember(prefs) {
                 SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -65,6 +70,8 @@ class MainActivity : ComponentActivity() {
                             prefs.getString(key, null)?.let { colorBPref.value = it }
                         SettingsKeys.ANNIVERSARY_ENABLED ->
                             anniPref.value = prefs.getString(key, "false")!!.toBoolean()
+                        SettingsKeys.TERM_START ->
+                            termStartPref.value = prefs.getString(key, null)
                     }
                 }
             }
@@ -82,15 +89,43 @@ class MainActivity : ComponentActivity() {
                 runCatching { Color(android.graphics.Color.parseColor("#" + colorAPref.value)) }
                     .getOrDefault(SchedulesyncDefaults.PairColorA)
             }
+            // 终审 Important#3/P44：主题色 B 同链消费（secondary 此前硬编码默认 B）
+            val pairColorBValue = remember(colorBPref.value) {
+                runCatching { Color(android.graphics.Color.parseColor("#" + colorBPref.value)) }
+                    .getOrDefault(SchedulesyncDefaults.PairColorB)
+            }
             val state = remember { AppState() }
             val courses by AppContainer.db.courseDao().observeAll()
                 .collectAsState(initial = emptyList())
             val syncState = remember { mutableStateOf<UiSyncState?>(null) }
             var partnerNickname by remember { mutableStateOf<String?>(null) }
-            val today = remember { LocalDate.now() }
+            // 终审 Important#2：配对判定字段=pairId（partnerNickname 可空，不能作判定）
+            var pairId by remember { mutableStateOf<Long?>(null) }
+            // /me 重取（session 登录后 + claim 成功后的 onRefresh 都会再跑）
+            val reloadMe: suspend () -> Unit = {
+                val me = try {
+                    AppContainer.authApi.me()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null   // 离线/失败：保持现值不崩
+                }
+                if (me != null) {
+                    pairId = me.pairId
+                    partnerNickname = me.partnerNickname
+                }
+            }
+            // 终审 Important#4/RF#7：today 进 60s tick——跨零点不错日（与红线同节律）
+            var today by remember { mutableStateOf(LocalDate.now()) }
+            LaunchedEffect(Unit) {
+                while (true) {
+                    today = LocalDate.now()
+                    delay(60_000)
+                }
+            }
             // 简报：termStartMonday 键 prefs_term_start，缺省=今天所在周一（自审注记③）
-            val termStartMonday = remember(today) {
-                prefs.getString("prefs_term_start", null)
+            val termStartMonday = remember(today, termStartPref.value) {
+                termStartPref.value
                     ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
                     ?: TeachingWeek.mondayOf(today)
             }
@@ -99,7 +134,7 @@ class MainActivity : ComponentActivity() {
             }
             val pairing = remember { PairingController(AppContainer.pairApi) }
 
-            ScheduleSyncTheme(darkTheme = dark, pairColor = pairColor) {
+            ScheduleSyncTheme(darkTheme = dark, pairColor = pairColor, pairColorB = pairColorBValue) {
                 // session 门：UNKNOWN→bootstrap（无感登录）LOGGED_OUT→Login overlay
                 // 自审注记②收敛：remember{side-effect} 违规写法 → LaunchedEffect(Unit)
                 LaunchedEffect(Unit) { auth.bootstrap() }
@@ -108,13 +143,7 @@ class MainActivity : ComponentActivity() {
                     if (session == SessionState.LOGGED_IN) {
                         syncState.value = AppContainer.coordinator.onAppOpen()
                         if (syncState.value?.unpaired == true) state.open(Overlay.Pairing)
-                        partnerNickname = try {
-                            AppContainer.authApi.me().partnerNickname
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            null   // 离线/失败：设置页按未配对占位，不崩
-                        }
+                        reloadMe()
                     }
                 }
                 MainScreen(
@@ -125,6 +154,7 @@ class MainActivity : ComponentActivity() {
                     today = today,
                     sync = syncState.value,
                     partnerNickname = partnerNickname,
+                    paired = pairId != null,            // 终审 Important#2：判定改 pairId
                     pairing = pairing,
                     darkMode = darkPref.value,
                     themeColorA = colorAPref.value,
@@ -143,7 +173,11 @@ class MainActivity : ComponentActivity() {
                     },
                     onUpdateCourse = { id, req -> AppContainer.syncEngine.updateLocal(id, req) },
                     onAfterReset = { syncState.value = AppContainer.coordinator.onAppOpen() },
-                    onRefresh = { syncState.value = AppContainer.coordinator.onAppOpen() },
+                    // claim 成功后 PairingOverlay 走这条既有缝：sync 重编排 + /me 重取（配对态刷新）
+                    onRefresh = {
+                        syncState.value = AppContainer.coordinator.onAppOpen()
+                        reloadMe()
+                    },
                 )
             }
         }

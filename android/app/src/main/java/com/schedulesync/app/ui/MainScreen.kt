@@ -69,6 +69,7 @@ fun MainScreen(
     // —— Task 11 注入面（简报签名扩展 + 接线核对单回调）——
     sync: UiSyncState? = null,
     partnerNickname: String? = null,
+    paired: Boolean = false,                           // 终审 Important#2：pairId != null（MainActivity 取自 /me）
     pairing: PairingController? = null,
     darkMode: String = SettingsKeys.DARK_SYSTEM,
     themeColorA: String = colorHex(SchedulesyncDefaults.PairColorA),
@@ -132,7 +133,9 @@ fun MainScreen(
                     )
                     is Page.Settings -> SettingsPageImpl(
                         courses = courses,                    // 色重置用现课程
-                        partnerNickname = partnerNickname,    // 配对状态（/me）
+                        partnerNickname = partnerNickname,    // 昵称显示（/me）
+                        paired = paired,                      // 终审 Important#2：pairId != null 判定
+                        termStartMonday = termStartMonday.toString(),  // 终审 Important#1：回显现生效值
                         pairing = pairing,                    // PairingController（P19 显式 base+tokens）
                         onOpenPairing = { state.open(Overlay.Pairing) },
                         darkMode = darkMode,

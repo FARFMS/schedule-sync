@@ -20,6 +20,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,6 +46,7 @@ import com.schedulesync.app.network.CourseReq
 import com.schedulesync.app.sync.ColorResetter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 /** Settings 页 DataStore 键（Produces：Task 11 宿主接 settingsPrefs 时逐字消费）。 */
 object SettingsKeys {
@@ -52,6 +54,7 @@ object SettingsKeys {
     const val THEME_COLOR_B = "prefs_theme_color_b"
     const val DARK_MODE = "prefs_dark_mode"          // system | light | dark
     const val ANNIVERSARY_ENABLED = "prefs_anniversary_enabled"
+    const val TERM_START = "prefs_term_start"        // 学期起始周一（YYYY-MM-DD；终审 Important#1/P42 写入口）
     const val DARK_SYSTEM = "system"
     const val DARK_LIGHT = "light"
     const val DARK_DARK = "dark"
@@ -74,7 +77,9 @@ private val DarkOptions = listOf(
 @Composable
 fun SettingsPageImpl(
     courses: List<CourseEntity> = emptyList(),
-    partnerNickname: String? = null,                 // null = 未配对
+    partnerNickname: String? = null,                 // null = 未配对时的昵称占位（显示用）
+    paired: Boolean = false,                         // 终审 Important#2：配对判定=pairId != null（昵称可空不稳）
+    termStartMonday: String = "",                    // 终审 Important#1：现生效的学期起始周一（YYYY-MM-DD）回显
     pairing: PairingController? = null,              // Task 11 注入（PairApi 构造须显式 base+tokens，P19）
     onOpenPairing: () -> Unit = {},
     darkMode: String = SettingsKeys.DARK_SYSTEM,
@@ -93,6 +98,8 @@ fun SettingsPageImpl(
     var colorA by remember(themeColorA) { mutableStateOf(themeColorA) }
     var colorB by remember(themeColorB) { mutableStateOf(themeColorB) }
     var anni by remember(anniversaryEnabled) { mutableStateOf(anniversaryEnabled) }
+    var termStart by remember(termStartMonday) { mutableStateOf(termStartMonday) }
+    var termStartError by remember { mutableStateOf(false) }
     var inviteCode by remember { mutableStateOf<String?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
 
@@ -107,8 +114,8 @@ fun SettingsPageImpl(
         AppCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionTitle("配对")
-                if (partnerNickname != null) {
-                    Text(partnerNickname, style = MaterialTheme.typography.bodyLarge)
+                if (paired) {
+                    Text(partnerNickname ?: "已配对", style = MaterialTheme.typography.bodyLarge)
                 } else {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -167,6 +174,38 @@ fun SettingsPageImpl(
                         }
                     }
                 }
+            }
+        }
+
+        // 2.5 学期起始周一（终审 Important#1/P42：prefs_term_start 此前全仓 0 写入→教学周恒 1；
+        //     文本框 YYYY-MM-DD、LocalDate.parse 校验，失败不写+行内提示，缺省=今天所在周一）
+        AppCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionTitle("学期")
+                OutlinedTextField(
+                    value = termStart,
+                    onValueChange = { v ->
+                        termStart = v
+                        if (v.isBlank()) {
+                            termStartError = false   // 空=不清空已存值，仅停写
+                        } else {
+                            runCatching { LocalDate.parse(v) }
+                                .onSuccess {
+                                    termStartError = false
+                                    onPrefChange(SettingsKeys.TERM_START, it.toString())
+                                }
+                                .onFailure { termStartError = true }
+                        }
+                    },
+                    label = { Text("学期起始周一") },
+                    placeholder = { Text("YYYY-MM-DD") },
+                    singleLine = true,
+                    isError = termStartError,
+                    supportingText = {
+                        if (termStartError) Text("格式应为 YYYY-MM-DD")
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 

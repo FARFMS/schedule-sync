@@ -21,18 +21,19 @@ object SchedulesyncDefaults {
     )
 }
 
-private fun scheme(primary: Color, dark: Boolean) =
-    if (dark) darkColorScheme(primary = primary, secondary = SchedulesyncDefaults.PairColorB)
-    else lightColorScheme(primary = primary, secondary = SchedulesyncDefaults.PairColorB)
+private fun scheme(primary: Color, secondary: Color, dark: Boolean) =
+    if (dark) darkColorScheme(primary = primary, secondary = secondary)
+    else lightColorScheme(primary = primary, secondary = secondary)
 
 @Composable
 fun ScheduleSyncTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     pairColor: Color = SchedulesyncDefaults.PairColorA,
+    pairColorB: Color = SchedulesyncDefaults.PairColorB,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = scheme(pairColor, darkTheme),
+        colorScheme = scheme(pairColor, pairColorB, darkTheme),
         content = content,
     )
 }
