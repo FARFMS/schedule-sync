@@ -43,6 +43,7 @@ import com.schedulesync.app.design.HapticLevel
 import com.schedulesync.app.design.SchedulesyncDefaults
 import com.schedulesync.app.network.CourseReq
 import com.schedulesync.app.sync.ColorResetter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Settings 页 DataStore 键（Produces：Task 11 宿主接 settingsPrefs 时逐字消费）。 */
@@ -116,7 +117,15 @@ fun SettingsPageImpl(
                         Button(
                             onClick = {
                                 val c = pairing ?: return@Button
-                                scope.launch { inviteCode = c.loadCode() }
+                                scope.launch {
+                                    inviteCode = try {
+                                        c.loadCode()
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (_: Exception) {
+                                        null   // 离线/失败：邀请码留 null，不崩（镜像 PairingOverlay）
+                                    }
+                                }
                             },
                             enabled = pairing != null,
                         ) { Text("邀请码") }
