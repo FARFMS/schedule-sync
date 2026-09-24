@@ -32,4 +32,12 @@ object Motion {
         // 按语义（damped = 不过冲）收敛为 DampingRatioNoBouncy(1.0f)。已备案 concern。
         dampingRatio = Spring.DampingRatioNoBouncy,
     )
+
+    // Task 8 P5 跨任务补条授权：Tab 切换微移（IntOffset， fadeIn/slideIn 链用）
+    val TabsSlide: FiniteAnimationSpec<IntOffset> = tween(DurationTabMs, easing = easeOutApple())
+    // Task 8 P5 跨任务补条授权：SheetSpring 的 IntOffset 版（slideIn/OutVertically 消费）
+    val SheetSpringOffset: FiniteAnimationSpec<IntOffset> = spring(
+        stiffness = Spring.StiffnessMedium,
+        dampingRatio = Spring.DampingRatioNoBouncy,
+    )
 }
