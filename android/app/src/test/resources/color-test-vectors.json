@@ -1,0 +1,49 @@
+{
+  "paletteSize": 8,
+  "adjacency": {
+    "sameDayTouchOrOverlap": "other.pe >= ps-1 && other.ps <= pe+1",
+    "adjacentDayOverlap": "other.day in {wrap(day-1), wrap(day+1)} && other.pe >= ps && other.ps <= pe",
+    "wrap": "day 1 的昨天是 7，day 7 的明天是 1"
+  },
+  "cases": [
+    {"name": "上下节相邻必须异色", "day": 3, "ps": 1, "pe": 2,
+     "neighbors": [{"day": 3, "ps": 3, "pe": 4, "colorIndex": 2}],
+     "expect": 0},
+    {"name": "同日隔一节可同色", "day": 3, "ps": 1, "pe": 2,
+     "neighbors": [{"day": 3, "ps": 4, "pe": 5, "colorIndex": 0}],
+     "expect": 0},
+    {"name": "昨天同一节必须异色", "day": 3, "ps": 3, "pe": 4,
+     "neighbors": [{"day": 2, "ps": 3, "pe": 4, "colorIndex": 0}],
+     "expect": 1},
+    {"name": "周环绕 周一与上周日相邻", "day": 1, "ps": 1, "pe": 2,
+     "neighbors": [{"day": 7, "ps": 1, "pe": 2, "colorIndex": 0}],
+     "expect": 1},
+    {"name": "后天不算相邻可同色", "day": 4, "ps": 3, "pe": 4,
+     "neighbors": [{"day": 2, "ps": 3, "pe": 4, "colorIndex": 0}],
+     "expect": 0},
+    {"name": "锁定色直接返回", "day": 3, "ps": 1, "pe": 2, "lockedColor": 5,
+     "neighbors": [{"day": 3, "ps": 3, "pe": 4, "colorIndex": 5}],
+     "expect": 5},
+    {"name": "多邻居取最小空位", "day": 3, "ps": 1, "pe": 2,
+     "neighbors": [
+       {"day": 3, "ps": 3, "pe": 4, "colorIndex": 0},
+       {"day": 2, "ps": 1, "pe": 2, "colorIndex": 1},
+       {"day": 4, "ps": 1, "pe": 2, "colorIndex": 2}],
+     "expect": 3},
+    {"name": "调色板耗尽回退0不崩溃", "day": 3, "ps": 1, "pe": 2,
+     "neighbors": [
+       {"day": 3, "ps": 3, "pe": 4, "colorIndex": 0},
+       {"day": 2, "ps": 1, "pe": 2, "colorIndex": 1},
+       {"day": 4, "ps": 1, "pe": 2, "colorIndex": 2},
+       {"day": 3, "ps": 3, "pe": 5, "colorIndex": 3},
+       {"day": 3, "ps": 3, "pe": 6, "colorIndex": 4},
+       {"day": 3, "ps": 3, "pe": 7, "colorIndex": 5},
+       {"day": 2, "ps": 2, "pe": 4, "colorIndex": 6},
+       {"day": 4, "ps": 2, "pe": 4, "colorIndex": 7},
+       {"day": 3, "ps": 7, "pe": 8, "colorIndex": 0}],
+     "expect": 0},
+    {"name": "非邻居不参与（对角远处）", "day": 5, "ps": 5, "pe": 6,
+     "neighbors": [{"day": 3, "ps": 1, "pe": 2, "colorIndex": 0}],
+     "expect": 0}
+  ]
+}

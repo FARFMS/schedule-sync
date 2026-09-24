@@ -411,7 +411,7 @@ android/local.properties
 - Produces（后续任务直接 import，签名逐字）:
   - `ScheduleSyncTheme(darkTheme: Boolean = isSystemInDarkTheme(), pairColor: Color = SchedulesyncDefaults.PairColorA, content: @Composable () -> Unit)`
   - `object SchedulesyncDefaults { val PairColorA: Color; val PairColorB: Color; val CoursePalette: List<Color>（8 色）; val CornerCard: Dp = 20.dp; ... }`
-  - `object Motion { val ScreenPush: FiniteAnimationSpec<Float>; val ScreenFade: ...; val SheetSpring: ...; val TabMorph: ...; fun easeOutApple(): Easing; val DurationScreenMs: Int = 320; ... }`
+  - `object Motion { val ScreenPush: FiniteAnimationSpec<IntOffset>（P18 钉基线=实现代码块原文；Interfaces 原写 Float 系笔误——Task 8 P5 的 slideIn 链本就消费 IntOffset）; val ScreenFade: ...; val SheetSpring: ...; val TabMorph: ...; fun easeOutApple(): Easing; val DurationScreenMs: Int = 320; ... }`
   - `enum class HapticLevel { LIGHT, MEDIUM, SUCCESS, WARNING }`
   - `fun Haptics.fire(level: HapticLevel)`（`class Haptics(private val view: View)`，Composable 侧 `rememberHaptics(): Haptics`）
   - `@Composable fun AppCard(content: @Composable ColumnScope.() -> Unit)`（大圆角卡片）
