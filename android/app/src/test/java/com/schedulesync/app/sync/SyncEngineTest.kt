@@ -120,6 +120,22 @@ class SyncEngineTest {
         assertEquals(1L, db.metaDao().getOnce()!!.scheduleVersion)
     }
 
+    // T-new-3（P24 修复轮 1）：200 + 非 JSON body（代理/门户 HTML）不许崩溃白屏
+    @Test fun `portal html 200 returns OFFLINE and keeps db intact`() = runTest {
+        db.courseDao().upsertAll(listOf(CourseEntity(1, "缓存课", null, null, null,
+            2, 3, 4, "every", null, null, 1, false, "2026-2", "manual", "2026-09-01T00:00:00Z")))
+        db.metaDao().upsert(MetaEntity("schedule", 7, "2026-09-20T00:00:00Z"))
+        val (e, _, _) = engine(MockEngine {
+            respond("<html>portal login</html>", HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "text/html"))
+        })
+        val r = e.refresh()                              // 不抛异常
+        assertEquals(SyncResult.OFFLINE, r)
+        assertEquals(1, db.courseDao().allOnce().size)   // 本地库行原样
+        assertEquals(7L, db.metaDao().getOnce()!!.scheduleVersion)              // meta 原样
+        assertEquals("2026-09-20T00:00:00Z", db.metaDao().getOnce()!!.lastUpdatedIso)
+    }
+
     @Test fun `replay creates in order and stops at first failure`() = runTest {
         val paths = mutableListOf<String>()
         var failSecond = true

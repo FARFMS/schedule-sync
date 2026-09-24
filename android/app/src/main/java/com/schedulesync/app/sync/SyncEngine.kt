@@ -1,5 +1,6 @@
 package com.schedulesync.app.sync
 
+import com.schedulesync.app.auth.AuthExpiredException
 import com.schedulesync.app.auth.AuthRepository
 import com.schedulesync.app.data.CourseEntity
 import com.schedulesync.app.data.MetaEntity
@@ -9,6 +10,7 @@ import com.schedulesync.app.data.toEntity
 import com.schedulesync.app.network.ApiException
 import com.schedulesync.app.network.CourseReq
 import com.schedulesync.app.network.ScheduleApi
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -37,6 +39,14 @@ class SyncEngine(
             if (e.status == 401) throw e                 // 认证问题交 AuthRepository（bootstrap 已处理）
             return@withLock SyncResult.OFFLINE
         } catch (_: IOException) {
+            return@withLock SyncResult.OFFLINE
+        } catch (e: CancellationException) {
+            throw e                                     // 结构化取消透传（P24）
+        } catch (e: AuthExpiredException) {
+            throw e                                     // auth 信号透传（P24）
+        } catch (_: Exception) {
+            // P24 兜底：2xx 但 body 非 JSON（代理/门户 HTML）→ SerializationException 系；
+            // 库原样、不写 meta、返回 OFFLINE（Review Focus #1 绝不白屏）
             return@withLock SyncResult.OFFLINE
         }
         if (res.scheduleVersion == local) {
@@ -80,6 +90,12 @@ class SyncEngine(
                 break                                    // 4xx/5xx：停止保序，留队下轮重试
             } catch (_: IOException) {
                 break
+            } catch (e: CancellationException) {
+                throw e                                 // 结构化取消透传（P24）
+            } catch (e: AuthExpiredException) {
+                throw e                                 // auth 信号透传（P24）
+            } catch (_: Exception) {
+                break                                   // P24 兜底（payload 反序列化失败等）：失败条留队、保序
             }
         }
         done
