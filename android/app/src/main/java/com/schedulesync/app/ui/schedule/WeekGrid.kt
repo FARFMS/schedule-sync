@@ -138,10 +138,12 @@ fun WeekGrid(
                                 )
                                 .then(
                                     if (block == null) Modifier.pointerInput(day to p) {
-                                        // P6②：拖拽累计用局部 var acc——删 accumulatedDelta/accumulatedBase 桩
-                                        var acc = 0
+                                        // T9 R1（P33）：像素级累计 accPx——逐事件增量求和，读取时才按格取整
+                                        // （对总量取整 ≠ 逐事件取整求和，跨格吸附语义不变、DragCalc 接口零变）
+                                        var accPx = 0f
                                         detectDragGesturesAfterLongPress(
                                             onDragStart = {
+                                                accPx = 0f   // T9 R1：每次手势复位，防上次残留值致区间错位
                                                 onDragStart()
                                                 dragDay = day
                                                 val (lo, hi) = DragCalc.rangeFrom(p, 0)
@@ -149,14 +151,13 @@ fun WeekGrid(
                                             },
                                             onDrag = { change, dragAmount ->
                                                 change.consume()
-                                                val delta = DragCalc.periodDeltaFromPx(dragAmount.y, cellPx)
-                                                if (delta != 0) {
-                                                    acc += delta
-                                                    val (lo, hi) = DragCalc.rangeFrom(p, acc)
-                                                    dragLo = lo; dragHi = hi
-                                                }
+                                                accPx += dragAmount.y
+                                                val acc = DragCalc.periodDeltaFromPx(accPx, cellPx)
+                                                val (lo, hi) = DragCalc.rangeFrom(p, acc)
+                                                dragLo = lo; dragHi = hi
                                             },
                                             onDragEnd = {
+                                                val acc = DragCalc.periodDeltaFromPx(accPx, cellPx)
                                                 val (ps, pe) = DragCalc.rangeFrom(p, acc)
                                                 onDragCommit(day, ps, pe)
                                                 dragDay = null; dragLo = null; dragHi = null
