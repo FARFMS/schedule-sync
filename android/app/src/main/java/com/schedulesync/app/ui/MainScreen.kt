@@ -59,7 +59,7 @@ fun MainScreen(state: AppState) {
             AnimatedContent(
                 targetState = state.overlay,
                 transitionSpec = {
-                    if (targetState is Overlay.CourseDetail) {
+                    if (targetState is Overlay.CourseDetail || initialState is Overlay.CourseDetail) {
                         slideInVertically(Motion.SheetSpringOffset) { it } togetherWith
                             slideOutVertically(Motion.SheetSpringOffset) { it }
                     } else {
