@@ -3,6 +3,7 @@ package com.schedulesync.app.ui
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.IntOffset
@@ -62,7 +64,7 @@ internal fun loginErrorText(code: String?): String = when (code) {
 
 /**
  * 登录/注册 overlay（简报结构级规格）：居中 AppCard，登录/注册两 tab 切换（Motion.TabMorph）；
- * 提交 loading → AuthRepository.login/register → 成功 haptic(SUCCESS) + state.close()；
+ * 提交 loading → AuthRepository.login/register → 成功 haptic(SUCCESS) + state.dismissGate()（S-01 唯一出口）；
  * 未配对不会卡这里：登录后由 coordinator.unpaired 引导 Pairing overlay（MainActivity session 门）。
  */
 @Composable
@@ -83,7 +85,10 @@ fun LoginOverlay(
     Box(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),   // 不透明底（Task 10 C10⑧ 同口径）
+            .background(MaterialTheme.colorScheme.surface)    // 不透明底（Task 10 C10⑧ 同口径）
+            // S-01/A-02（T7 根因）：底层全量 pointer 消费——背景 Box 原本无 pointer 消费者，
+            // 空白区点击经命中测试穿透到下层课表格 tap/长按（→ open(EditCourse/CourseDetail) 顶掉 Login 门）。
+            .pointerInput(Unit) { detectTapGestures { } },
         contentAlignment = Alignment.Center,
     ) {
         AppCard(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
@@ -210,7 +215,7 @@ fun LoginOverlay(
                                     auth.login(username, password)
                                 }
                                 state.hapticSink(HapticLevel.SUCCESS)
-                                state.close()
+                                state.dismissGate()   // S-01：门唯一出口（close 对 Login 门已拒收）
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: ApiException) {

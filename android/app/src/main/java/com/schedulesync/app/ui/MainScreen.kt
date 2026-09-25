@@ -220,7 +220,7 @@ private fun TabBar(state: AppState) {
                         else Color.Transparent)
                     .clickable {
                         // P30 收口（dispatch 最小修）：overlay 期间页签可点——go() 时顺带 close()。
-                        // Login 门除外：登录 overlay 不可经页签绕过（简报 session 门权威）。
+                        // S-01 收敛：Login 门在场时 state.go/state.close 均已拒收（P40 豁免保留且下沉到状态层）。
                         state.go(p)
                         if (state.overlay != null && state.overlay !is Overlay.Login) state.close()
                     }

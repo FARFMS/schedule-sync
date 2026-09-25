@@ -94,7 +94,9 @@ class MainActivity : ComponentActivity() {
                 runCatching { Color(android.graphics.Color.parseColor("#" + colorBPref.value)) }
                     .getOrDefault(SchedulesyncDefaults.PairColorB)
             }
-            val state = remember { AppState() }
+            // S-01（T1 现象 B）：门先于内容就绪——首帧即组合 Login 门，
+            // session 未决窗口（UNKNOWN，bootstrap 未落定）下主界面不可能可交互。
+            val state = remember { AppState(initialOverlay = Overlay.Login) }
             val courses by AppContainer.db.courseDao().observeAll()
                 .collectAsState(initial = emptyList())
             val syncState = remember { mutableStateOf<UiSyncState?>(null) }
@@ -135,12 +137,13 @@ class MainActivity : ComponentActivity() {
             val pairing = remember { PairingController(AppContainer.pairApi) }
 
             ScheduleSyncTheme(darkTheme = dark, pairColor = pairColor, pairColorB = pairColorBValue) {
-                // session 门：UNKNOWN→bootstrap（无感登录）LOGGED_OUT→Login overlay
+                // session 门：首帧即闭门（S-01）→ bootstrap（无感登录）；LOGGED_IN→解门；LOGGED_OUT→重申开门
                 // 自审注记②收敛：remember{side-effect} 违规写法 → LaunchedEffect(Unit)
                 LaunchedEffect(Unit) { auth.bootstrap() }
                 LaunchedEffect(session) {
                     if (session == SessionState.LOGGED_OUT) state.open(Overlay.Login)
                     if (session == SessionState.LOGGED_IN) {
+                        state.dismissGate()   // S-01：门由 session 权威解除（登录成功/静默登录双路兜底）
                         syncState.value = AppContainer.coordinator.onAppOpen()
                         if (syncState.value?.unpaired == true) state.open(Overlay.Pairing)
                         reloadMe()
