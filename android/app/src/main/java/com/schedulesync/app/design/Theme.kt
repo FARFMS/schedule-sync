@@ -232,16 +232,31 @@ fun Color.asTextOn(bg: Color, fallback: Color): Color =
 private val InkOnColor = Color(0xFF1C1C1E)
 
 /**
- * §2.1 on-* 成对语义色：在 [bg] 上取「白 / 近黑」中对比更高的一档。
+ * on-* 墨色三档（修复环 R1）：按「白 → 近黑 → 纯黑」顺序取**第一档**对 [bg] 达 4.5:1 者。
+ *
+ * - 白覆盖 L(bg) ≤ 0.183、近黑覆盖 L(bg) ≥ 0.228——两档之间存在盲区：中段底色如 `#808080`
+ *   （L=0.216）白 3.95、近黑 4.31 **双双 <4.5**，而主题色是简报 §2.1.1 明文的用户输入。
+ * - 补的**纯黑**档覆盖 L(bg) ≥ 0.175，与白档并集即全覆盖（0.183 与 0.175 重叠），
+ *   故本函数对任意底色都保证存在达标题档 → on-primary/on-secondary/on-error 恒 ≥4.5:1。
+ * - 取舍：只在上一档失守时才降档，因此默认 A/B 与语义色的墨色与两档版逐字一致（纯黑仅出现在
+ *   原先失守的盲区），不引入无谓的视觉变化；未采用「三档取对比最大值」——那样会把近黑整体
+ *   换成纯黑，破坏与 `textPrimary` 同源的墨色体系。
+ *
  * token 层判定、屏内不判断——避免 M3 默认暗紫 `onPrimary=#381E72` 压亮底（实测 2.57:1）。
  */
-private fun onColor(bg: Color): Color =
-    if (contrastRatio(Color.White, bg) >= contrastRatio(InkOnColor, bg)) Color.White else InkOnColor
+private fun onColor(bg: Color): Color = when {
+    meetsTextContrast(Color.White, bg) -> Color.White
+    meetsTextContrast(InkOnColor, bg) -> InkOnColor
+    // 白(L≤0.183)与近黑(L≥0.228)都不达标的中段底色；此时 L(bg) ≥ 0.183 > 0.175 → 纯黑必达标
+    else -> Color.Black
+}
 
 /**
  * §2.1 接线（方案 §5.1「lightColorScheme/darkColorScheme 改吃 token」）：
- * surface 家族逐 token 取自 [DesignTokens]，on-* 全过 4.5:1 闸门；
- * 默认主题色在暗底提亮为 §2.1.1 暗档（A 6.78 / B 8.55 ✓），用户自定义色原样透传。
+ * surface 家族逐 token 取自 [DesignTokens]；on-primary / on-secondary / on-error 的墨色由 [onColor]
+ * 按「白 → 近黑 → 纯黑」取第一档 ≥4.5:1 者（三档对任意底色全覆盖，故这三个 on-* 对**自定义主题色**也恒达标）；
+ * on-background / on-surface / on-surfaceVariant 直接取 token（textPrimary/textSecondary，实测 17.01/5.23 等，由单测 pin）。
+ * 默认主题色在暗底提亮为 §2.1.1 暗档（A 6.78 / B 8.55 ✓），用户自定义色原样透传（只过 on-* 闸门兜文字）。
  */
 fun scheduleSyncColorScheme(pairColor: Color, pairColorB: Color, dark: Boolean): ColorScheme {
     val t = if (dark) DesignTokens.Dark else DesignTokens.Light
