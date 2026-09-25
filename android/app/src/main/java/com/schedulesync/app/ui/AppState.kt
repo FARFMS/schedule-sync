@@ -3,6 +3,7 @@ package com.schedulesync.app.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.schedulesync.app.auth.SessionState
 import com.schedulesync.app.design.HapticLevel
 
 sealed class Page {
@@ -25,6 +26,17 @@ sealed class Overlay {
     object Login : Overlay()
     object Pairing : Overlay()
 }
+
+/**
+ * Task S-01 修复轮 R1（评审 Important#1）：首帧门的判定口径。
+ *
+ * Activity 重建（旋转/字号/系统深色等配置变化，manifest 未声明 configChanges）后
+ * `auth.session` 的 StateFlow 保留值若已是 [SessionState.LOGGED_IN]，首帧必须**免门**——
+ * 否则已登录用户会先见登录门组合、再播放退场滑动（观感等同被登出）。
+ * [SessionState.LOGGED_OUT] 与未决窗口 [SessionState.UNKNOWN] 首帧仍是门（安全不变式不削弱）。
+ */
+fun initialOverlayFor(session: SessionState): Overlay? =
+    if (session == SessionState.LOGGED_IN) null else Overlay.Login
 
 class AppState(
     initial: Page = Page.Schedule,

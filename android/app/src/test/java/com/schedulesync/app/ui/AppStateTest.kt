@@ -1,8 +1,11 @@
 package com.schedulesync.app.ui
 
+import com.schedulesync.app.auth.SessionState
 import com.schedulesync.app.design.HapticLevel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppStateTest {
@@ -65,6 +68,27 @@ class AppStateTest {
         assertEquals(Overlay.Login, s.overlay)
         s.open(Overlay.Pairing)                                // 指示 chip tap → 配对
         assertEquals(Overlay.Login, s.overlay)
+    }
+
+    // ---- 修复轮 R1（评审 Important#1）：Activity 重建时首帧门的判定口径 ----
+
+    @Test fun `initial overlay for LOGGED_IN session starts gate-free`() {
+        // 重建（旋转/字号/系统深色）后 session 已是 LOGGED_IN：首帧不得组合 Login 门，
+        // 否则必然播放门的横向前奏 + AnimatedContent 退场滑动（用户误以为被登出）
+        val s = AppState(initialOverlay = initialOverlayFor(SessionState.LOGGED_IN))
+        assertNull(s.overlay)
+        assertFalse(s.loginGateShowing)
+        s.go(Page.Settings)                       // 免门即导航可用
+        assertEquals(Page.Settings, s.page)
+    }
+
+    @Test fun `initial overlay keeps the gate for LOGGED_OUT and pending sessions`() {
+        // 安全不变式不削弱：LOGGED_OUT 与未决窗口（UNKNOWN）首帧仍是门
+        assertEquals(Overlay.Login, initialOverlayFor(SessionState.LOGGED_OUT))
+        assertEquals(Overlay.Login, initialOverlayFor(SessionState.UNKNOWN))
+        val s = AppState(initialOverlay = initialOverlayFor(SessionState.LOGGED_OUT))
+        assertEquals(Overlay.Login, s.overlay)
+        assertTrue(s.loginGateShowing)
     }
 
     @Test fun `pending session window starts gated and only dismissGate opens the exit`() {

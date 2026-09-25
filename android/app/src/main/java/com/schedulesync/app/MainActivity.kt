@@ -21,6 +21,7 @@ import com.schedulesync.app.sync.UiSyncState
 import com.schedulesync.app.ui.AppState
 import com.schedulesync.app.ui.MainScreen
 import com.schedulesync.app.ui.Overlay
+import com.schedulesync.app.ui.initialOverlayFor
 import com.schedulesync.app.ui.settings.PairingController
 import com.schedulesync.app.ui.settings.SettingsKeys
 import com.schedulesync.app.ui.settings.colorHex
@@ -94,9 +95,11 @@ class MainActivity : ComponentActivity() {
                 runCatching { Color(android.graphics.Color.parseColor("#" + colorBPref.value)) }
                     .getOrDefault(SchedulesyncDefaults.PairColorB)
             }
-            // S-01（T1 现象 B）：门先于内容就绪——首帧即组合 Login 门，
-            // session 未决窗口（UNKNOWN，bootstrap 未落定）下主界面不可能可交互。
-            val state = remember { AppState(initialOverlay = Overlay.Login) }
+            // S-01（T1 现象 B）：门先于内容就绪——session 未决窗口（UNKNOWN，bootstrap 未落定）
+            // 首帧即组合 Login 门，主界面不可能可交互；
+            // 修复轮 R1（评审 Important#1）：已 LOGGED_IN（含 Activity 重建：旋转/字号/系统深色）
+            // 首帧免门——否则已登录用户见门闪现并播放退场滑动（观感等同被登出）。
+            val state = remember { AppState(initialOverlay = initialOverlayFor(auth.session.value)) }
             val courses by AppContainer.db.courseDao().observeAll()
                 .collectAsState(initial = emptyList())
             val syncState = remember { mutableStateOf<UiSyncState?>(null) }
