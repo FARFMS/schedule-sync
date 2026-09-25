@@ -16,7 +16,8 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "DEFAULT_BASE_URL", "\"http://10.0.2.2:8080\"")
+        // 生产服务器（腾讯云）。模拟器调试时改回 http://10.0.2.2:8080
+        buildConfigField("String", "DEFAULT_BASE_URL", "\"http://139.199.228.102:8080\"")
     }
     buildTypes {
         release {
