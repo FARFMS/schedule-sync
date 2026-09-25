@@ -28,6 +28,24 @@ class ThemeContrastTest {
         assertTrue("$label 描边级对比度 ${String.format(Locale.US, "%.2f", r)} < 3:1", r >= 3.0)
     }
 
+    /**
+     * known-below 反向守护 + 数值 pin（修复环 R1，镜像下方 themeB 的 `<4.5`+`<3` 范式）：
+     * 断言该组合实测【确实】低于阈值，并把实测值钉死。任一将来变得达标或更差都会红——
+     * 4.5/3 这条线在这组上不会因为「降档放行」而事实上消失。
+     */
+    private fun assertKnownBelow(fg: Color, bg: Color, threshold: Double, pinned: Double, label: String) {
+        val r = contrastRatio(fg, bg)
+        assertTrue(
+            "$label 实测 ${String.format(Locale.US, "%.2f", r)}:1 应 <$threshold（已知低于阈值；" +
+                "若此断言变红说明该组合已跨过阈值，请同步更新规范口径与本守护）",
+            r < threshold,
+        )
+        assertEquals(
+            "$label 实测值偏离 pin ${String.format(Locale.US, "%.2f", pinned)}",
+            pinned, r, 0.02,
+        )
+    }
+
     // ---------- 算法自检 ----------
 
     @Test fun `wcag relative luminance endpoints - white is 1 black is 0`() {
@@ -94,6 +112,13 @@ class ThemeContrastTest {
             assertGraphic(t.outline, ground, "亮 outline/$gn")   // 控件描边 3.26
             assertGraphic(t.textTertiary, ground, "亮 textTertiary/$gn")  // ≥18sp 大字 3.26
         }
+        // known-below 反向守护（R1）：亮色 outline/textTertiary 在分组底 2.92、chip 底 2.77 均 <3，
+        // 故控件描边与 ≥18sp 大字只准落页面/卡片底——任一将来变得达标或更差都会红。
+        // §2.2 休整栏用色规则将改 textPrimary on bgChip，承接于 T-05（控制器裁定）；本守护钉住当前规范矛盾。
+        assertKnownBelow(t.outline, t.bgCell, 3.0, 2.92, "亮 outline/bgCell")
+        assertKnownBelow(t.outline, t.bgChip, 3.0, 2.77, "亮 outline/bgChip")
+        assertKnownBelow(t.textTertiary, t.bgCell, 3.0, 2.92, "亮 textTertiary/bgCell")
+        assertKnownBelow(t.textTertiary, t.bgChip, 3.0, 2.77, "亮 textTertiary/bgChip")
     }
 
     @Test fun `outline and large-text tertiary meet 3 - dark all grounds`() {
@@ -161,6 +186,13 @@ class ThemeContrastTest {
         assertGraphic(t.textSecondary, t.bgChip, "亮 textSecondary/bgChip")
         assertGraphic(t.warning, t.bgChip, "亮 warning/bgChip")
         assertGraphic(SchedulesyncDefaults.PairColorA, t.bgChip, "themeA 亮/bgChip")
+        // known-below 反向守护 + 数值 pin（R1，镜像 themeB 的 <4.5 范式）：
+        // 三组已知 <4.5 的 chip 底组合被降档放行，这里补反向断言——将来 textSecondary/warning/themeA
+        // 任一取值漂移（变达标或更差）都会红，逼人重新审视规范矛盾，而不是让 4.5 线事实上消失。
+        // §2.2 休整栏用色规则将改 textPrimary on bgChip，承接于 T-05（控制器裁定）；本守护钉住当前规范矛盾。
+        assertKnownBelow(t.textSecondary, t.bgChip, 4.5, 4.44, "亮 textSecondary/bgChip")
+        assertKnownBelow(t.warning, t.bgChip, 4.5, 4.41, "亮 warning/bgChip")
+        assertKnownBelow(SchedulesyncDefaults.PairColorA, t.bgChip, 4.5, 4.34, "themeA 亮/bgChip")
     }
 
     // ---------- 分隔线是装饰级（不得替代控件描边） ----------

@@ -30,6 +30,25 @@ class DesignTokensTest {
         assertTrue("[$tag] 描边/图标级 ${hex(fg)} on ${hex(bg)} = ${"%.2f".format(r)}:1 < 3:1", r >= 3.0)
     }
 
+    /**
+     * known-below 反向守护 + 数值 pin（修复环 R1，镜像 `ThemeContrastTest` 对 themeB 的
+     * `<4.5` + `<3` 范式）：断言该组合实测【确实】低于阈值，并把实测值钉死。
+     * 降档放行的组合若只断「≥3 即绿」，将来取值漂移时 4.5/3 这条线会事实上消失；
+     * 有了这条，任一将来变得达标或更差都会红，逼人重新审视规范矛盾。
+     */
+    private fun assertKnownBelow(tag: String, fg: Color, bg: Color, threshold: Double, pinned: Double) {
+        val r = contrastRatio(fg, bg)
+        assertTrue(
+            "[$tag] ${hex(fg)} on ${hex(bg)} = ${"%.2f".format(r)}:1 应 <$threshold（已知低于阈值；" +
+                "若变红说明该组合已跨过阈值，请同步更新规范口径与本守护）",
+            r < threshold,
+        )
+        assertEquals(
+            "[$tag] 实测值偏离 pin ${"%.2f".format(pinned)}",
+            pinned, r, 0.02,
+        )
+    }
+
     // ---------- 公式自检 ----------
     @Test
     fun `对比度公式对拍 WCAG 已知值 - 黑白21 同色1 对称`() {
@@ -184,6 +203,13 @@ class DesignTokensTest {
         // textTertiary：仅限 ≥18sp 或纯装饰（页面/卡片底 3.26）
         assertGraphic("light.textTertiary", t.textTertiary, t.bgPage)
         assertGraphic("light.textTertiary", t.textTertiary, t.bgCard)
+        // known-below 反向守护 + 数值 pin（R1 修复）：outline/textTertiary 与 #8E8E93 同值，
+        // 在分组底 2.92、chip 底 2.77 均 <3 —— 故控件描边/≥18sp 大字只准落页面与卡片底。
+        // §2.2 休整栏用色规则将改 textPrimary on bgChip，承接于 T-05（控制器裁定）；本守护钉住当前规范矛盾。
+        assertKnownBelow("light.outline@cell", t.outline, t.bgCell, 3.0, 2.92)
+        assertKnownBelow("light.outline@chip", t.outline, t.bgChip, 3.0, 2.77)
+        assertKnownBelow("light.textTertiary@cell", t.textTertiary, t.bgCell, 3.0, 2.92)
+        assertKnownBelow("light.textTertiary@chip", t.textTertiary, t.bgChip, 3.0, 2.77)
         // 今日红线 nowLine：图形级，四底皆 ≥3（另加今日列底色与列头加粗，见 A-18）
         assertGraphic("light.nowLine", t.nowLine, t.bgPage)
         assertGraphic("light.nowLine", t.nowLine, t.bgCard)
@@ -221,6 +247,14 @@ class DesignTokensTest {
         assertGraphic("light.warning@chip", t.warning, t.bgChip)             // 实测 4.41
         assertGraphic("light.error@chip", t.error, t.bgChip)                 // 实测 4.57
         assertGraphic("light.success@chip", t.success, t.bgChip)             // 实测 4.58
+        assertGraphic("light.themeA@chip", SchedulesyncDefaults.PairColorA, t.bgChip) // 实测 4.34
+        // known-below 反向守护 + 数值 pin（R1 修复）：三组已知 <4.5 的 chip 底组合此前只被降档
+        // 放行为「≥3 即绿」，没有一条断言钉住它们「已知 <4.5」——将来 textSecondary 一改，
+        // 断言照样绿，4.5 线在这组上事实上消失。现在补上：变达标或更差都会红。
+        // §2.2 休整栏用色规则将改 textPrimary on bgChip，承接于 T-05（控制器裁定）；本守护钉住当前规范矛盾。
+        assertKnownBelow("light.textSecondary@chip", t.textSecondary, t.bgChip, 4.5, 4.44)
+        assertKnownBelow("light.warning@chip", t.warning, t.bgChip, 4.5, 4.41)
+        assertKnownBelow("light.themeA@chip", SchedulesyncDefaults.PairColorA, t.bgChip, 4.5, 4.34)
     }
 
     // ---------- §2.1.3 课块 8 色零改动 + 黑字达标 ----------
