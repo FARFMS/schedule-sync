@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -122,6 +123,8 @@ fun EditPageImpl(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
+            // T-02 §3.3 键盘：编辑页字段多、键盘必现——视口随 IME 收缩，纵滚可把保存/删除滚到键盘上方
+            .imePadding()
             .verticalScroll(scroll)
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {

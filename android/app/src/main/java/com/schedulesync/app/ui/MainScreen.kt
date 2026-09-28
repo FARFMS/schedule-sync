@@ -17,8 +17,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -90,7 +92,9 @@ fun MainScreen(
     }
     val clock = remember { Clock.systemDefaultZone() }
     val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxSize()) {
+    // T-02 §3.3：edge-to-edge 后根容器整体下移让位（状态栏 + 挖孔 portrait 计入 statusBars）——
+    // 下方内容区（含 overlay 层、TabBar）都在安全区里；T-04 的行高均分拿的就是扣除后的可用高。
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         // 指示条（简报：内容区顶部，有才显示）：离线=中性 chip；未配对=点击开配对 overlay
         if (sync != null && (sync.offline || sync.unpaired)) {
             Row(
@@ -207,6 +211,8 @@ private fun TabBar(state: AppState) {
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
+            // T-02 §3.3 底：手势条让位——surface 覆盖到手势条，页签内容整体上移（TabBar 视觉归 T-03）
+            .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {

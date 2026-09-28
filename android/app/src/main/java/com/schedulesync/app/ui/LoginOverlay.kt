@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -88,7 +89,10 @@ fun LoginOverlay(
             .background(MaterialTheme.colorScheme.surface)    // 不透明底（Task 10 C10⑧ 同口径）
             // S-01/A-02（T7 根因）：底层全量 pointer 消费——背景 Box 原本无 pointer 消费者，
             // 空白区点击经命中测试穿透到下层课表格 tap/长按（→ open(EditCourse/CourseDetail) 顶掉 Login 门）。
-            .pointerInput(Unit) { detectTapGestures { } },
+            .pointerInput(Unit) { detectTapGestures { } }
+            // T-02 §3.3 键盘：卡片随 IME 上移不被键盘盖住。放在 pointerInput 之内（链末）——
+            // 不透明底与全量点击消费仍是整个 fillMaxSize（门不削弱），只有子内容让位。
+            .imePadding(),
         contentAlignment = Alignment.Center,
     ) {
         AppCard(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {

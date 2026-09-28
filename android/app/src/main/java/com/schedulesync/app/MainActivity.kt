@@ -4,15 +4,19 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import com.schedulesync.app.auth.SessionState
 import com.schedulesync.app.data.TeachingWeek
 import com.schedulesync.app.design.ScheduleSyncTheme
@@ -32,6 +36,9 @@ import java.time.LocalDate
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // T-02 §3.3/§4.2：edge-to-edge 通铺（targetSdk 35 起 Android 15+ 强制，T3 根因即它）。
+        // 只通铺背景，不沉浸式钻底——内容由 MainScreen 根容器 statusBarsPadding 整体下移让位（O 推荐方案）。
+        enableEdgeToEdge()
         setContent {
             val auth = AppContainer.authRepo
             val session by auth.session.collectAsState()
@@ -138,6 +145,14 @@ class MainActivity : ComponentActivity() {
                 TeachingWeek.weekNumberOn(today, termStartMonday)
             }
             val pairing = remember { PairingController(AppContainer.pairApi) }
+
+            // T-02 §3.3 图标反色行：edge-to-edge 后状态栏后方就是应用表面 → 图标色必须跟本 app 主题
+            // （enableEdgeToEdge 的 auto 探测跟系统深色，「系统暗·应用亮」时白底浅图标不可读）。
+            // 只改图标明暗，不做沉浸式排版（§4.2 O 推荐：下移让位）。
+            val view = LocalView.current
+            SideEffect {
+                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !dark
+            }
 
             ScheduleSyncTheme(darkTheme = dark, pairColor = pairColor, pairColorB = pairColorBValue) {
                 // session 门：首帧即闭门（S-01）→ bootstrap（无感登录）；LOGGED_IN→解门；LOGGED_OUT→重申开门
