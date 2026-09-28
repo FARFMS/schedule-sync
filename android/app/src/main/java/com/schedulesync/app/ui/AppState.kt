@@ -76,13 +76,15 @@ class AppState(
         // S-01：门在场时只允许「开门」本身；内容 overlay（穿透点击的落点）一律拒收
         if (loginGateShowing && o !is Overlay.Login) return
         overlay = o
-        hapticSink(HapticLevel.MEDIUM)
+        // T-13 R1（控制器授权删除）：此处原有 overlay 开启 MEDIUM 震动——该事件已带唯一震动
+        // （表内 SUCCESS），补发即同手势两响；门语义/状态守卫一行未动。
     }
 
     fun close() {
         if (loginGateShowing) return          // S-01：门不可被 close 关掉（唯一出口见 dismissGate）
         overlay = null
-        hapticSink(HapticLevel.LIGHT)
+        // T-13 R1（控制器授权删除）：此处原有 overlay 关闭 LIGHT 震动——保存/配对 SUCCESS 已是
+        // 该事件唯一发，close 补发构成第二响；门语义/状态守卫一行未动。
     }
 
     /**

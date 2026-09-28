@@ -301,9 +301,12 @@ class CourseDetailSheetTest {
         assertTrue("取样点须落在 scrim 内", localY in 0f..scrimNode.size.height.toFloat())
         tapAt(DetailScrimTag, scrimNode.size.width / 2f, localY)
 
-        assertEquals("scrim 点空白关闭", null, state.overlay)
-        assertEquals("点击只关详情、不落到下层课表（否则会 open → MEDIUM）",
-            listOf(HapticLevel.LIGHT), fired)
+        assertEquals(
+            "scrim 点空白关闭（穿透探测已由 overlay 状态承担：下层课表被点到会把 overlay 换成建课/详情，状态非 null）",
+            null, state.overlay,
+        )
+        assertEquals("关闭浮层 0 发（R1 事件链钉：scrim 关闭不补震动）",
+            emptyList<HapticLevel>(), fired)
     }
 
     @Test

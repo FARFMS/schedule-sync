@@ -489,12 +489,12 @@ class EditPageSheetTest {
         rule.waitForIdle()
         assertTrue(state.overlay is Overlay.EditCourse)
 
-        // 点表单体的分组标题（自身无点击处理器）——若穿透到下层课表，open() 会打 MEDIUM 并换掉浮层
+        // 点表单体的分组标题（自身无点击处理器）——若穿透到下层课表，会把 overlay 换成建课/详情
         rule.onNodeWithText("基本信息").performClick()
         rule.waitForIdle()
 
-        assertEquals("点击不得穿透重开浮层",
+        assertEquals("点击不得穿透重开浮层（穿透探测由 overlay 状态承担）",
             Overlay.EditCourse(EditDraft(null, 3, 2, 3)), state.overlay)
-        assertFalse("下层课表未收到点击（open→MEDIUM 会暴露）", fired.contains(HapticLevel.MEDIUM))
+        assertTrue("下层课表未收到点击（R1：记录器 0 发，open 不再补震动）", fired.isEmpty())
     }
 }

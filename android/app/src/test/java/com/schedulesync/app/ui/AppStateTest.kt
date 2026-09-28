@@ -42,7 +42,7 @@ class AppStateTest {
         val s = AppState()
         s.hapticSink = { fired.add(it) }
         s.open(Overlay.Login)
-        fired.clear()                          // 忽略开门本身的 haptic
+        assertEquals("开门不补发震动（T-13 R1 授权删除的开 overlay 震动）", emptyList<HapticLevel>(), fired)
         s.go(Page.Settings)
         s.go(Page.Free)
         assertEquals(Page.Schedule, s.page)

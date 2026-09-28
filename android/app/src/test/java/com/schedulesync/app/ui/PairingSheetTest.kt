@@ -240,11 +240,10 @@ class PairingSheetTest {
         rule.waitUntil(5_000) { state.overlay == null }
         rule.waitForIdle()
 
-        assertEquals("SUCCESS 震动先于 close 的 LIGHT（记录器首位）",
-            HapticLevel.SUCCESS, haptics.firstOrNull())
+        assertEquals("SUCCESS 震动恰一发（R1：close 不再补发 LIGHT，穿透会改写 overlay）",
+            listOf(HapticLevel.SUCCESS), haptics)
         assertEquals("关闭浮层", null, state.overlay)
         assertEquals("刷新课表被调用一次", 1, refreshed)
-        assertFalse("点击未落到下层课表（open→MEDIUM 不在场）", haptics.contains(HapticLevel.MEDIUM))
     }
 
     // ---------- 硬约束 2：单 sheet（配对与详情卡/编辑页互不出树叠放） ----------
@@ -427,8 +426,8 @@ class PairingSheetTest {
         tapAt(PairingScrimTag, scrimNode.size.width / 2f, localY)
 
         assertEquals("scrim 点空白关闭", null, state.overlay)
-        assertEquals("点击只关配对、不落到下层课表（open→MEDIUM 会暴露）",
-            listOf(HapticLevel.LIGHT), haptics)
+        assertEquals("关闭配对 0 发（R1 事件链钉：scrim 关闭不补震动）",
+            emptyList<HapticLevel>(), haptics)
 
         // 复位后点卡体（抓手条附近、无按钮处）不关闭
         state.open(Overlay.Pairing)
@@ -437,7 +436,7 @@ class PairingSheetTest {
         val cardNode = rule.onNodeWithTag(PairingSheetTag, useUnmergedTree = true).fetchSemanticsNode()
         tapAt(PairingSheetTag, cardNode.size.width / 2f, 4f)
         assertEquals("点卡片本体不关闭", Overlay.Pairing, state.overlay)
-        assertFalse("卡体点击不穿透", haptics.contains(HapticLevel.MEDIUM))
+        assertTrue("卡体点击不产生任何震动（穿透由 overlay 状态断言兜住）", haptics.isEmpty())
     }
 
     // ---------- 配对不在场：scrim 出树，页点击路径原样 ----------

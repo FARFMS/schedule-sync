@@ -1,9 +1,49 @@
 package com.schedulesync.app.design
 
+import android.view.HapticFeedbackConstants
+import android.widget.FrameLayout
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import com.schedulesync.app.data.CourseEntity
+import com.schedulesync.app.network.PairApi
+import com.schedulesync.app.network.TokenProvider
+import com.schedulesync.app.ui.AppState
+import com.schedulesync.app.ui.DetailCardTag
+import com.schedulesync.app.ui.DetailScrimTag
+import com.schedulesync.app.ui.EditDraft
+import com.schedulesync.app.ui.MainScreen
+import com.schedulesync.app.ui.Overlay
+import com.schedulesync.app.ui.schedule.GridCellTag
+import com.schedulesync.app.ui.settings.PairingController
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockRequestHandleScope
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 /**
  * T-13 §2.5 震动语义表逐行核对（源码级因果表审计）。
@@ -12,11 +52,17 @@ import org.junit.Test
  * - 四级 pattern 字节不动（`Haptics.kt:49-54` 字面）；
  * - P29 反向钉：重点页签重复点选在 `AppState.go` 的同页提前返回之后、震动之前，
  *   TabBar 段自身不带任何 haptic 调用。
+ * - **事件链钉（T-13 R1）**：统一记录器下三条 SUCCESS 链各恰一发；cancel、scrim 关闭 0 发。
  *
  * 所有钉都用**完整调用字面**（`haptic(HapticLevel.X)` / `haptics.fire(...)` /
  * `state.hapticSink(...)`），注释与 KDoc 不含这些字面，故无需剥注释即可判。
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class HapticAuditTest {
+    @get:Rule
+    val rule = createComposeRule()
+
 
     /** 从测试工作目录向上找主源码（与 TabBarTest 同法）。 */
     private fun sourceOf(relPath: String): String {
@@ -148,5 +194,200 @@ class HapticAuditTest {
             "开关调用点字面（§3.5.6）",
             s.contains("Switch(checked = anni, onCheckedChange = {"),
         )
+    }
+
+    // ---------- 事件链钉（T-13 R1）：统一记录器下的三条 SUCCESS 链 + 两个 0 发口 ----------
+
+    /**
+     * 统一记录器 = 记录视图。MainScreen 的 sink 接线（组合期 `Haptics(view)`）与课表页手势
+     * 自带的 `Haptics(view)` 都取 `LocalView.current`——同屏注入同一个记录视图后，
+     * **两层发射点落在同一张列表**上，一条链的全部震动可一次数清。
+     *
+     * 基类取 `FrameLayout`：Material ripple 从 `LocalView` 起做 `findNearestViewGroup`（父链上须有
+     * ViewGroup），独立注入的视图自身就必须是容器，否则点按即抛 IllegalArgumentException。
+     */
+    private class RecordingView(context: android.content.Context) : FrameLayout(context) {
+        val feedback = mutableListOf<Int>()
+
+        /** 只记账；返回 true 使 `Haptics.fire` 不再落 vibrator 回退分支。 */
+        override fun performHapticFeedback(feedbackConstant: Int): Boolean {
+            feedback += feedbackConstant
+            return true
+        }
+    }
+
+    private lateinit var recorder: RecordingView
+
+    private fun levelOf(constant: Int): HapticLevel = when (constant) {
+        HapticFeedbackConstants.CLOCK_TICK -> HapticLevel.LIGHT
+        HapticFeedbackConstants.KEYBOARD_TAP -> HapticLevel.MEDIUM
+        HapticFeedbackConstants.CONFIRM -> HapticLevel.SUCCESS
+        HapticFeedbackConstants.REJECT -> HapticLevel.WARNING
+        else -> throw AssertionError("未登记的反馈常量 $constant")
+    }
+
+    private fun recorded(): List<HapticLevel> = recorder.feedback.map { levelOf(it) }
+
+    /**
+     * 组合主屏。**不注入 sink**——保留 `hapticSinkDefaulted`，让 MainScreen 走默认接线
+     * （sink → `Haptics(记录视图)`），与课表页手势的 `Haptics(记录视图)` 同源。
+     */
+    private fun setScreen(
+        initialOverlay: Overlay? = null,
+        pairing: PairingController? = null,
+        courses: List<CourseEntity> = emptyList(),
+    ): AppState {
+        recorder = RecordingView(RuntimeEnvironment.getApplication())
+        val state = AppState(initialOverlay = initialOverlay)
+        rule.setContent {
+            CompositionLocalProvider(LocalView provides recorder) {
+                ScheduleSyncTheme(darkTheme = false) {
+                    MainScreen(
+                        state = state,
+                        courses = courses,
+                        pairing = pairing,
+                        onRefresh = { },
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        return state
+    }
+
+    private fun sampleCourse(id: Long = 1L) = CourseEntity(
+        id = id,
+        name = "数据结构",
+        teacher = "张老师",
+        location = "教三201",
+        note = "记得带计算器",
+        dayOfWeek = 3,
+        periodStart = 2,
+        periodEnd = 3,
+        weekKind = "every",
+        weekStart = null,
+        weekEnd = null,
+        colorIndex = 0,
+        colorLocked = false,
+        term = "2026秋",
+        source = "local",
+        lastModified = "2026-09-28T00:00:00Z",
+    )
+
+    // ---- 配对 claim 的 mock 后端（与 PairingSheetTest 同法：invite 立即给码、claim 必成） ----
+
+    private val noToken = object : TokenProvider { override fun current(): String? = null }
+
+    private fun MockRequestHandleScope.jsonOk(body: String) = respond(
+        body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"),
+    )
+
+    private fun clientOf(invite: suspend () -> String): HttpClient {
+        val engine = MockEngine { req ->
+            when {
+                req.url.encodedPath.endsWith("pair/invite") ->
+                    jsonOk("""{"code":${invite()},"paired":false}""")
+                req.url.encodedPath.endsWith("pair/claim") ->
+                    jsonOk("""{"pairId":1,"partnerNickname":"甲"}""")
+                else -> jsonOk("{}")
+            }
+        }
+        return HttpClient(engine) {
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; explicitNulls = false }) }
+        }
+    }
+
+    private fun controller(code: String = "ABCD1234") =
+        PairingController(PairApi(clientOf { "\"$code\"" }, "http://test", noToken))
+
+    // ---- 三条 SUCCESS 链：各恰一发 ----
+
+    @Test
+    fun `event chain - drag commit fires exactly one SUCCESS and open adds none`() {
+        val state = setScreen()
+        val rootWidth = rule.onRoot().fetchSemanticsNode().size.width
+        val cells = rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        val idx = cells.indexOfFirst {
+            it.positionInRoot.x >= -1f && it.positionInRoot.x + it.size.width <= rootWidth + 1f
+        }
+        assertTrue("视口内应有一个 1周1节 空格（共 ${cells.size} 个）", idx >= 0)
+
+        rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)[idx].performTouchInput {
+            val start = center
+            down(start)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 200)
+            moveTo(Offset(start.x, start.y + height * 1.5f))
+            up()
+        }
+        rule.waitForIdle()
+
+        assertTrue("拖拽落定开建课 overlay", state.overlay is Overlay.EditCourse)
+        assertEquals(
+            "行1 起手 MEDIUM 恰一发 + 行2 落定 SUCCESS 恰一发；紧随的 state.open 不再补发（R1）",
+            listOf(HapticLevel.MEDIUM, HapticLevel.SUCCESS), recorded(),
+        )
+    }
+
+    @Test
+    fun `event chain - save fires exactly one SUCCESS and the close adds none`() {
+        val state = setScreen(initialOverlay = Overlay.EditCourse(EditDraft(null, 3, 2, 3)))
+        rule.onNodeWithText("课名").performTextInput("数据结构")
+        rule.waitForIdle()
+        rule.onNodeWithText("保存").performClick()
+        rule.waitForIdle()
+
+        assertEquals("保存恰一发 SUCCESS；同链的 state.close 不再补发（R1）",
+            listOf(HapticLevel.SUCCESS), recorded())
+        assertEquals("保存成功关闭浮层", null, state.overlay)
+    }
+
+    @Test
+    fun `event chain - pairing claim fires exactly one SUCCESS and the close adds none`() {
+        val state = setScreen(initialOverlay = Overlay.Pairing, pairing = controller("ABCD1234"))
+        rule.onNodeWithText("输入邀请码").performTextInput("abcd1234")
+        rule.waitForIdle()
+        rule.onNodeWithText("绑定").performClick()
+        rule.waitUntil(5_000) { state.overlay == null }
+        rule.waitForIdle()
+
+        assertEquals("配对 claim 恰一发 SUCCESS；同链的 state.close 不再补发（R1）",
+            listOf(HapticLevel.SUCCESS), recorded())
+        assertEquals("claim 后 overlay 关闭", null, state.overlay)
+    }
+
+    // ---- 两个 0 发口 ----
+
+    @Test
+    fun `event chain - cancel closes the sheet with zero haptics`() {
+        val state = setScreen(initialOverlay = Overlay.EditCourse(EditDraft(null, 3, 2, 3)))
+        rule.onAllNodesWithText("取消")[0].performClick()
+        rule.waitForIdle()
+
+        assertEquals("cancel 0 发（R1：close 不补震动）", emptyList<HapticLevel>(), recorded())
+        assertEquals("cancel 关闭浮层", null, state.overlay)
+    }
+
+    @Test
+    fun `event chain - scrim close fires zero haptics`() {
+        val state = setScreen(
+            initialOverlay = Overlay.CourseDetail(1L),
+            courses = listOf(sampleCourse()),
+        )
+        val scrimNode = rule.onNodeWithTag(DetailScrimTag, useUnmergedTree = true).fetchSemanticsNode()
+        val card = rule.onNodeWithTag(DetailCardTag, useUnmergedTree = true).fetchSemanticsNode()
+        // 取卡片下沿之下的空白带（与 CourseDetailSheetTest 同取样口径）
+        val localY = (card.positionInRoot.y + card.size.height + 12f) - scrimNode.positionInRoot.y
+        assertTrue("取样点须落在 scrim 内", localY in 0f..scrimNode.size.height.toFloat())
+
+        rule.onNodeWithTag(DetailScrimTag, useUnmergedTree = true).performTouchInput {
+            down(Offset(scrimNode.size.width / 2f, localY))
+            advanceEventTime(60)
+            up()
+        }
+        rule.waitForIdle()
+
+        assertEquals("scrim 关闭 0 发（R1：close 不补震动）", emptyList<HapticLevel>(), recorded())
+        assertEquals("scrim 关闭浮层", null, state.overlay)
     }
 }
