@@ -212,11 +212,16 @@ fun MainScreen(
                         targetState is Overlay.Pairing ||
                         initialState is Overlay.Pairing
                     if (verticalSheet) {
-                        slideInVertically(Motion.SheetSpringOffset) { it } togetherWith
-                            slideOutVertically(Motion.SheetSpringOffset) { it }
+                        // T-13 M10：位移一律伴随 alpha（减弱动画口径下仅剩透明度切换）
+                        (slideInVertically(Motion.SheetSpringOffset) { it } +
+                            fadeIn(Motion.ScreenFade)) togetherWith
+                            (slideOutVertically(Motion.SheetSpringOffset) { it } +
+                                fadeOut(Motion.ScreenFade))
                     } else {
-                        slideInHorizontally(Motion.ScreenPush) { it } togetherWith
-                            slideOutHorizontally(Motion.ScreenPush) { -it / 3 }
+                        (slideInHorizontally(Motion.ScreenPush) { it } +
+                            fadeIn(Motion.ScreenFade)) togetherWith
+                            (slideOutHorizontally(Motion.ScreenPush) { -it / 3 } +
+                                fadeOut(Motion.ScreenFade))
                     }
                 },
                 label = "overlay",

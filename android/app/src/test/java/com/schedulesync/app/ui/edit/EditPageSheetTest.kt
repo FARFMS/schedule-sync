@@ -1,6 +1,5 @@
 package com.schedulesync.app.ui.edit
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
@@ -47,9 +46,11 @@ import org.robolectric.annotation.Config
  * 覆盖硬约束 1/2/3/4/5/6/8 的 JVM 侧证据：
  * - A-12：Toast 消失（源码钉）、错误落字段下方 `bodySmall`+`error`、提交多错聚焦第一个出错字段；
  * - A-14：色块命中区 ≥48dp、视觉 30dp 不变、`pickColor` 逻辑源码逐字未动；
- * - 震动三行字面保持（四条 pattern 直接调 `Haptics.patternFor` 断言 + 编辑页调用点计数）；
+ * - 震动字面保持（四条 pattern 直接调 `Haptics.patternFor` 断言 + 编辑页调用点计数）
+ *   ＋ T-13 §2.5 新增「色块选中 LIGHT」一处（调用点计数与运行时单发同钉）；
  * - O1：`pe > 11` 源码字面在场 + 12 节判非法、11 节合法；
- * - sheet 开合消费 `Motion.SheetSpringOffset` 现有常量（与详情卡同参），`Motion.kt` 零改动；
+ * - sheet 开合消费 `Motion.SheetSpringOffset`（与详情卡同参镜像；T-13 落表后字面
+ *   同步为 `spring(400, 1.0f)`，等式钉语义不变）；
  * - `imePadding` 保持、sheet 整层吞点击（不穿透到下层课表）。
  */
 @RunWith(RobolectricTestRunner::class)
@@ -346,14 +347,20 @@ class EditPageSheetTest {
         rule.onNodeWithTag(SwatchHitTag + "2", useUnmergedTree = true).performClick()
         rule.waitForIdle()
         rule.onNodeWithText("自动").assertIsNotSelected()             // 点块即锁色
+        assertEquals(
+            "§2.5 色块选中：恰好一次 LIGHT（无多震动；可见反馈=2dp 选中描边）",
+            listOf(HapticLevel.LIGHT), haptics,
+        )
 
         rule.onNodeWithText("自动").performClick()
         rule.waitForIdle()
         rule.onNodeWithText("自动").assertIsSelected()                // 点自动即回自动
+        assertEquals("点「自动」不震动（表只点名色块选中）",
+            listOf(HapticLevel.LIGHT), haptics)
 
         val src = stripped(editPageSource())
         assertTrue("选中描边保持", src.contains("if (selected) swatch = swatch.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)"))
-        assertTrue("点块=锁色", src.contains(".clickable { form.pickColor(i) }"))
+        assertTrue("点块=锁色 + LIGHT", src.contains(".clickable { haptic(HapticLevel.LIGHT); form.pickColor(i) }"))
         assertTrue("点自动=清", src.contains("onClick = { form.pickColor(null) }"))
     }
 
@@ -403,8 +410,12 @@ class EditPageSheetTest {
             2, src.split("haptic(HapticLevel.WARNING)").size - 1)
         assertEquals("保存成功，一处 SUCCESS（保持）",
             1, src.split("haptic(HapticLevel.SUCCESS)").size - 1)
-        assertFalse("编辑页不新增其它级别震动",
-            src.contains("haptic(HapticLevel.LIGHT)") || src.contains("haptic(HapticLevel.MEDIUM)"))
+        assertEquals("色块选中，一处 LIGHT（§2.5 新增行，T-13 落地——单点无重复 fire）",
+            1, src.split("haptic(HapticLevel.LIGHT)").size - 1)
+        assertTrue("LIGHT 调用点字面在色块命中区 clickable 内",
+            src.contains(".clickable { haptic(HapticLevel.LIGHT); form.pickColor(i) }"))
+        assertFalse("编辑页不新增 MEDIUM 级别震动",
+            src.contains("haptic(HapticLevel.MEDIUM)"))
     }
 
     // ---------- §3.7.7：删除确认弹窗 + Cancel 保持 ----------
@@ -460,9 +471,9 @@ class EditPageSheetTest {
 
         // 与详情卡同参镜像：同一枚 SheetSpringOffset
         val spec = Motion.SheetSpringOffset as SpringSpec<IntOffset>
-        assertEquals("开合共用 Motion.kt 现有常量（StiffnessMedium）",
-            Spring.StiffnessMedium, spec.stiffness, 0f)
-        assertEquals("damping = NoBouncy（现状）", Spring.DampingRatioNoBouncy, spec.dampingRatio, 0f)
+        assertEquals("开合共用 spring(400)（§2.4 表字面，T-13 落表）",
+            400f, spec.stiffness, 0f)
+        assertEquals("damping = 1.0f（§2.4 表字面）", 1.0f, spec.dampingRatio, 0f)
     }
 
     // ---------- 单 sheet：点击不穿透到下层课表 ----------

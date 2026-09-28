@@ -1,6 +1,8 @@
 package com.schedulesync.app.ui
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -49,7 +51,8 @@ import org.robolectric.annotation.Config
  * - 间距 token：分区间距 L(24dp)、卡内距 M(16dp)，12/14/10/6 散值清零；
  * - 「教务导入」一行灰字 + 源码无禁用按钮（不实现功能）；
  * - 暗色三选入口与 system 默认字面未变，写入缝仍落 `prefs_dark_mode`；
- * - 删除确认震动仅 `WARNING` 一处、AlertDialog 问句标题与「重置/取消」未动；
+ * - 删除确认震动保持 WARNING、AlertDialog 问句标题与「重置/取消」未动；
+ * - T-13 §2.5/§3.5.6 新增两处 LIGHT：色块选中与开关切换（各恰好一发 + 可见反馈核对）；
  * - 复制反馈：`labelLarge` 文字按钮 + 48dp 命中 + 行内「已复制」，`setPrimaryClip` 真落剪贴板。
  *
  * 源码读取与剥注释同 PairingSheetTest / EditPageSheetTest。
@@ -194,8 +197,8 @@ class SettingsPageTest {
 
         val src = settingsSrc()
         assertTrue(
-            "命中区由 48dp 外框承接点击（T-09 同构：外框 clickable + 内圆居中）",
-            src.contains(".size(48.dp)") && src.contains(".clickable { onSelect(hex) }"),
+            "命中区由 48dp 外框承接点击（T-09 同构：外框 clickable + 内圆居中；T-13 接 LIGHT）",
+            src.contains(".size(48.dp)") && src.contains(".clickable { haptic(HapticLevel.LIGHT); onSelect(hex) }"),
         )
         assertTrue("视觉仍 26dp", src.contains(".size(26.dp)"))
         assertTrue(
@@ -223,7 +226,10 @@ class SettingsPageTest {
             colorHex(SchedulesyncDefaults.CoursePalette[1]),
             prefs[SettingsKeys.THEME_COLOR_B],
         )
-        assertTrue("选色不新增震动（本任务唯一允许的反馈新增是复制行内确认）", haptics.isEmpty())
+        assertEquals(
+            "§2.5 色块选中（T-13 新增）：两次点选各 fire 一次 LIGHT，无多震动",
+            listOf(HapticLevel.LIGHT, HapticLevel.LIGHT), haptics,
+        )
     }
 
     // ---------- 2 §3.5.1 分区标题色不再两义 ----------
@@ -368,11 +374,16 @@ class SettingsPageTest {
             src.contains("onClick = { haptic(HapticLevel.WARNING); confirmReset = true }"),
         )
         assertEquals(
-            "设置页仅此一处震动调用（无新增 SUCCESS/LIGHT）",
-            1,
+            "设置页震动调用点=3：WARNING 重置 + LIGHT 色块 + LIGHT 开关（§2.5/§3.5.6 新增两处）",
+            3,
             Regex("""haptic\(HapticLevel""").findAll(src).count(),
         )
-        assertFalse("无新增震动级别", src.contains("HapticLevel.SUCCESS") || src.contains("HapticLevel.LIGHT"))
+        assertEquals(
+            "LIGHT 调用点恰为两处（色块选中 / 开关切换）",
+            2,
+            Regex("""haptic\(HapticLevel\.LIGHT""").findAll(src).count(),
+        )
+        assertFalse("无新增 SUCCESS 级别", src.contains("HapticLevel.SUCCESS"))
         assertTrue("AlertDialog 结构保持", src.contains("AlertDialog("))
     }
 
@@ -414,9 +425,35 @@ class SettingsPageTest {
             src.contains("if (copied) \"已复制\" else \"复制\""),
         )
         assertEquals(
-            "复制反馈不新增震动（§3.5 字面只有行内确认，全文件仅删除确认一处 haptic）",
-            1,
+            "复制反馈不新增震动；全文件震动调用点=3（WARNING 色重置 + LIGHT 色块 + LIGHT 开关）",
+            3,
             Regex("""haptic\(HapticLevel""").findAll(src).count(),
+        )
+    }
+
+    // ---------- T-13 §3.5.6 / §2.5：开关切换 LIGHT（新增行） ----------
+
+    @Test
+    fun `switch toggle fires LIGHT once and the switch position is the visible feedback`() {
+        settings()
+
+        val toggles = rule.onAllNodes(isToggleable())
+        assertEquals("全页仅一个开关（纪念日挂件）", 1, toggles.fetchSemanticsNodes().size)
+        toggles.get(0).performScrollTo().performClick()
+        rule.waitForIdle()
+
+        assertEquals("开关切换恰好一次 LIGHT（无多震动）", listOf(HapticLevel.LIGHT), haptics)
+        toggles.get(0).assertIsOn()   // 可见反馈：开关拨动位（震动关掉仍有状态变化）
+        assertEquals(
+            "写入缝仍落 ANNIVERSARY_ENABLED",
+            "true", prefs[SettingsKeys.ANNIVERSARY_ENABLED],
+        )
+
+        val src = settingsSrc()
+        assertTrue(
+            "§3.5.6 字面：Switch 的 onCheckedChange 内先打 LIGHT",
+            src.contains("Switch(checked = anni, onCheckedChange = {") &&
+                Regex("""haptic\(HapticLevel\.LIGHT""").findAll(src).count() == 2,
         )
     }
 }

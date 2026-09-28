@@ -1,6 +1,5 @@
 package com.schedulesync.app.ui
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -166,11 +165,10 @@ class CourseDetailSheetTest {
     fun `m5 mirror - entrance spring and settle spring share one spring spec`() {
         val entrance = Motion.SheetSpringOffset as SpringSpec<IntOffset>
         val settle = Motion.SheetSpring as SpringSpec<Float>
-        // 现状钉：M5 出/入场 spring = Motion.kt 的 SheetSpringOffset（StiffnessMedium + NoBouncy）。
-        // 简报 §2.4 写「spring(400,1.0f)」，而 Motion.kt 现状 stiffness=StiffnessMedium(1500)——
-        // Motion.kt 属禁改项（硬约束 6），故按现状镜像；400/1500 差异已在报告顾虑里提请裁定。
-        assertEquals("M5 stiffness = Spring.StiffnessMedium（Motion.kt 现状）",
-            Spring.StiffnessMedium, entrance.stiffness, 0f)
+        // T-13 §2.4 M4/M5 落表：开/关/回弹/scrim 同一 spring(400, 1.0f)（表字面为唯一权威，
+        // 原 StiffnessMedium 1500 已按裁定收敛；等式语义不变，仅同步字面参数）。
+        assertEquals("M5 stiffness = 400（§2.4 表字面）",
+            400f, entrance.stiffness, 0f)
         assertEquals("M5 dampingRatio = 1.0（M5 字面）", 1.0f, entrance.dampingRatio, 0f)
         assertEquals("开=上滑入、关=下滑出：回弹/冻结 spring 与出场 spring 同 stiffness",
             entrance.stiffness, settle.stiffness, 0f)

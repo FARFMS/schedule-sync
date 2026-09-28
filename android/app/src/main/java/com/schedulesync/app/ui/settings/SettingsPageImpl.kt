@@ -184,10 +184,10 @@ fun SettingsPageImpl(
         AppCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(SchedulesyncDefaults.Space.M), verticalArrangement = Arrangement.spacedBy(SchedulesyncDefaults.Space.S)) {
                 SectionTitle("外观")
-                SwatchRow("主题色 A", colorA) { hex ->
+                SwatchRow("主题色 A", colorA, haptic) { hex ->
                     colorA = hex; onPrefChange(SettingsKeys.THEME_COLOR_A, hex)
                 }
-                SwatchRow("主题色 B", colorB) { hex ->
+                SwatchRow("主题色 B", colorB, haptic) { hex ->
                     colorB = hex; onPrefChange(SettingsKeys.THEME_COLOR_B, hex)
                 }
                 Row(
@@ -273,6 +273,8 @@ fun SettingsPageImpl(
             ) {
                 Text("纪念日挂件", style = MaterialTheme.typography.bodyLarge)
                 Switch(checked = anni, onCheckedChange = {
+                    // §3.5.6 / §2.5 开关切换 LIGHT（T-13 新增）：可见反馈=开关拨动位
+                    haptic(HapticLevel.LIGHT)
                     anni = it; onPrefChange(SettingsKeys.ANNIVERSARY_ENABLED, it.toString())
                 })
             }
@@ -327,7 +329,12 @@ private fun SectionTitle(t: String) =
 
 /** 主题色一行：标题 + 色块选择器（点选写入缝、页内即时高亮）。 */
 @Composable
-private fun SwatchRow(title: String, selectedHex: String, onSelect: (String) -> Unit) {
+private fun SwatchRow(
+    title: String,
+    selectedHex: String,
+    haptic: (HapticLevel) -> Unit,
+    onSelect: (String) -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -352,7 +359,8 @@ private fun SwatchRow(title: String, selectedHex: String, onSelect: (String) -> 
                 Box(
                     Modifier
                         .size(48.dp)
-                        .clickable { onSelect(hex) }
+                        // §2.5 色块选中 LIGHT（T-13 新增）：可见反馈=2dp 选中描边
+                        .clickable { haptic(HapticLevel.LIGHT); onSelect(hex) }
                         .testTag(SettingsSwatchHitTag + i),
                     contentAlignment = Alignment.Center,
                 ) {

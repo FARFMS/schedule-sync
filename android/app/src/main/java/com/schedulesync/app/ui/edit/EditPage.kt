@@ -458,7 +458,8 @@ fun EditPageImpl(
                         Box(
                             Modifier
                                 .size(48.dp)
-                                .clickable { form.pickColor(i) }
+                                // §2.5 色块选中 LIGHT（T-13 新增）：可见反馈=2dp 选中描边
+                                .clickable { haptic(HapticLevel.LIGHT); form.pickColor(i) }
                                 .testTag(SwatchHitTag + i),
                             contentAlignment = Alignment.Center,
                         ) {
