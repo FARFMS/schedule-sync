@@ -1,11 +1,19 @@
 package com.schedulesync.app
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -14,7 +22,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.schedulesync.app.auth.SessionState
@@ -146,61 +156,86 @@ class MainActivity : ComponentActivity() {
             }
             val pairing = remember { PairingController(AppContainer.pairApi) }
 
-            // T-02 §3.3 图标反色行：edge-to-edge 后状态栏后方就是应用表面 → 图标色必须跟本 app 主题
-            // （enableEdgeToEdge 的 auto 探测跟系统深色，「系统暗·应用亮」时白底浅图标不可读）。
-            // 只改图标明暗，不做沉浸式排版（§4.2 O 推荐：下移让位）。
-            val view = LocalView.current
-            SideEffect {
-                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !dark
-            }
+            // T-02 §3.3 图标反色行：状态栏后方由根层全屏背景铺满（修复环 R1 Important#1）→
+            // 图标色必须跟本 app 主题（enableEdgeToEdge 的 auto 探测跟系统深色，
+            // 「系统暗·应用亮」时白底浅图标不可读）。只改图标明暗，不做沉浸式排版（§4.2 O 推荐：下移让位）。
+            // 抽成文件级组合函数仅为可在 Robolectric 下断言该映射（WindowInsetsTest 补的 Minor#2）。
+            StatusBarIconTint(dark = dark)
 
             ScheduleSyncTheme(darkTheme = dark, pairColor = pairColor, pairColorB = pairColorBValue) {
-                // session 门：首帧即闭门（S-01）→ bootstrap（无感登录）；LOGGED_IN→解门；LOGGED_OUT→重申开门
-                // 自审注记②收敛：remember{side-effect} 违规写法 → LaunchedEffect(Unit)
-                LaunchedEffect(Unit) { auth.bootstrap() }
-                LaunchedEffect(session) {
-                    if (session == SessionState.LOGGED_OUT) state.open(Overlay.Login)
-                    if (session == SessionState.LOGGED_IN) {
-                        state.dismissGate()   // S-01：门由 session 权威解除（登录成功/静默登录双路兜底）
-                        syncState.value = AppContainer.coordinator.onAppOpen()
-                        if (syncState.value?.unpaired == true) state.open(Overlay.Pairing)
-                        reloadMe()
+                // 修复环 R1（评审 Important#1）：根层全屏背景随应用主题通铺——状态栏带后方露出的是
+                // 恒白 windowBackground（themes.xml 无 values-night 变体、主源码无人绘制全屏背景），
+                // 暗色主题下 !dark=false → 白图标压白底不可读；补此背景后 §3.3 的「=!dark」映射才成立，
+                // 并兑现 §4.2「enableEdgeToEdge 让背景通铺」原意。只加背景，不进任何 pointerInput 链。
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    // session 门：首帧即闭门（S-01）→ bootstrap（无感登录）；LOGGED_IN→解门；LOGGED_OUT→重申开门
+                    // 自审注记②收敛：remember{side-effect} 违规写法 → LaunchedEffect(Unit)
+                    LaunchedEffect(Unit) { auth.bootstrap() }
+                    LaunchedEffect(session) {
+                        if (session == SessionState.LOGGED_OUT) state.open(Overlay.Login)
+                        if (session == SessionState.LOGGED_IN) {
+                            state.dismissGate()   // S-01：门由 session 权威解除（登录成功/静默登录双路兜底）
+                            syncState.value = AppContainer.coordinator.onAppOpen()
+                            if (syncState.value?.unpaired == true) state.open(Overlay.Pairing)
+                            reloadMe()
+                        }
                     }
+                    MainScreen(
+                        state = state,
+                        courses = courses,
+                        teachingWeek = teachingWeek,
+                        termStartMonday = termStartMonday,
+                        today = today,
+                        sync = syncState.value,
+                        partnerNickname = partnerNickname,
+                        paired = pairId != null,            // 终审 Important#2：判定改 pairId
+                        pairing = pairing,
+                        darkMode = darkPref.value,
+                        themeColorA = colorAPref.value,
+                        themeColorB = colorBPref.value,
+                        anniversaryEnabled = anniPref.value,
+                        onPrefChange = { k, v -> prefs.edit().putString(k, v).apply() },
+                        // Task 10 C6 接线核对单：本地写 + 补传拉取（coordinator 恰一次编排）
+                        onSaveCourse = { req, id ->
+                            val engine = AppContainer.syncEngine
+                            if (id == null) engine.createLocal(req) else engine.updateLocal(id, req)
+                            syncState.value = AppContainer.coordinator.onAppOpen()
+                        },
+                        onDeleteCourse = { id ->
+                            AppContainer.syncEngine.deleteLocal(id)
+                            syncState.value = AppContainer.coordinator.onAppOpen()
+                        },
+                        onUpdateCourse = { id, req -> AppContainer.syncEngine.updateLocal(id, req) },
+                        onAfterReset = { syncState.value = AppContainer.coordinator.onAppOpen() },
+                        // claim 成功后 PairingOverlay 走这条既有缝：sync 重编排 + /me 重取（配对态刷新）
+                        onRefresh = {
+                            syncState.value = AppContainer.coordinator.onAppOpen()
+                            reloadMe()
+                        },
+                    )
                 }
-                MainScreen(
-                    state = state,
-                    courses = courses,
-                    teachingWeek = teachingWeek,
-                    termStartMonday = termStartMonday,
-                    today = today,
-                    sync = syncState.value,
-                    partnerNickname = partnerNickname,
-                    paired = pairId != null,            // 终审 Important#2：判定改 pairId
-                    pairing = pairing,
-                    darkMode = darkPref.value,
-                    themeColorA = colorAPref.value,
-                    themeColorB = colorBPref.value,
-                    anniversaryEnabled = anniPref.value,
-                    onPrefChange = { k, v -> prefs.edit().putString(k, v).apply() },
-                    // Task 10 C6 接线核对单：本地写 + 补传拉取（coordinator 恰一次编排）
-                    onSaveCourse = { req, id ->
-                        val engine = AppContainer.syncEngine
-                        if (id == null) engine.createLocal(req) else engine.updateLocal(id, req)
-                        syncState.value = AppContainer.coordinator.onAppOpen()
-                    },
-                    onDeleteCourse = { id ->
-                        AppContainer.syncEngine.deleteLocal(id)
-                        syncState.value = AppContainer.coordinator.onAppOpen()
-                    },
-                    onUpdateCourse = { id, req -> AppContainer.syncEngine.updateLocal(id, req) },
-                    onAfterReset = { syncState.value = AppContainer.coordinator.onAppOpen() },
-                    // claim 成功后 PairingOverlay 走这条既有缝：sync 重编排 + /me 重取（配对态刷新）
-                    onRefresh = {
-                        syncState.value = AppContainer.coordinator.onAppOpen()
-                        reloadMe()
-                    },
-                )
             }
         }
     }
+}
+
+/**
+ * T-02 §3.3 图标反色：状态栏后方由根层全屏背景随应用主题铺满（修复环 R1 Important#1 的前提），
+ * 故图标明暗取「与 app 主题相反」——亮主题 = 深色图标（true），暗主题 = 浅色图标（false）。
+ * 抽成文件级组合函数：该映射可在 Robolectric 下由 `WindowInsetsTest` 直接断言（Minor#2 补覆盖）。
+ */
+@Composable
+internal fun StatusBarIconTint(dark: Boolean) {
+    val view = LocalView.current
+    val window = LocalContext.current.findActivity()?.window ?: return
+    SideEffect {
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !dark
+    }
+}
+
+/** 从组合上下文逐层解开包装拿宿主 Activity（生产与测试同一取法）。 */
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
