@@ -1,6 +1,8 @@
 package com.schedulesync.app.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -10,6 +12,8 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,24 +30,30 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.schedulesync.app.data.CourseEntity
 import com.schedulesync.app.data.TeachingWeek
 import com.schedulesync.app.design.AppCard
 import com.schedulesync.app.design.Haptics
+import com.schedulesync.app.design.LocalDesignTokens
 import com.schedulesync.app.design.Motion
 import com.schedulesync.app.design.SchedulesyncDefaults
+import com.schedulesync.app.design.TabIcons
 import com.schedulesync.app.network.CourseReq
 import com.schedulesync.app.sync.UiSyncState
 import com.schedulesync.app.ui.edit.EditPageImpl
@@ -203,48 +214,129 @@ fun MainScreen(
     }
 }
 
+/** 页签条目（§3.9）：页面 + 单词标签 + Material Symbols 图标 + 图标 tag（测试定位）。 */
+private data class TabSpec(
+    val page: Page,
+    val label: String,
+    val icon: ImageVector,
+    val iconTag: String,
+)
+
+/**
+ * T-03 §3.9 底部三页签：
+ *
+ * 1. 高度：容器 `padding(top = 8.dp)` + 每项命中区固定 `48.dp`（A-08 / Android 48dp 下限）；
+ * 2. 背景：`bgCard`（= `colorScheme.surface`）+ 顶部 `divider` 1dp 纯色分层（§2.6 不用毛玻璃）；
+ * 3. 选中态：胶囊 `primary@0.14` + 图标/标签 `themeA`（§3.9.3 保持现状）；按下态见 [tabPressedOverlay]（M8）；
+ * 4. 图标 24dp + 标签**双编码**（A-16，不靠单一颜色/形状传信息）；
+ * 5. 震动：切页 LIGHT 由 `AppState.go` 打，重点页签重复点选天然零震动、`AnimatedContent`
+ *    targetState 未变也不重播切页动画（P29 明文例外，不得补震动）；
+ * 6. overlay 期间页签可点（P30），Login 门豁免行原样保留（P40）。
+ *
+ * 底部 `navigationBarsPadding()` 是 T-02 落的，在其上做：保持唯一，不重复、不删除。
+ */
 @Composable
 private fun TabBar(state: AppState) {
-    val tabs = listOf(
-        Page.Schedule to "课表",
-        Page.Free to "空闲",
-        Page.Settings to "设置",
-    )
-    Row(
+    val tokens = LocalDesignTokens.current
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    Column(
         Modifier
             .fillMaxWidth()
+            // bgCard：scheduleSyncColorScheme 里 surface = token.bgCard，两主题自动跟随
             .background(MaterialTheme.colorScheme.surface)
-            // T-02 §3.3 底：手势条让位——surface 覆盖到手势条，页签内容整体上移（TabBar 视觉归 T-03）
-            .navigationBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+            // T-02 §3.3 底：手势条让位——surface 覆盖到手势条，页签内容整体上移（T-03 不动其位置）
+            .navigationBarsPadding(),
     ) {
-        for ((p, label) in tabs) {
-            val selected = state.page == p
-            Box(
-                Modifier
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(
-                        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-                        else Color.Transparent)
-                    .clickable {
-                        // P30 收口（dispatch 最小修）：overlay 期间页签可点——go() 时顺带 close()。
-                        // S-01 收敛：Login 门在场时 state.go/state.close 均已拒收（P40 豁免保留且下沉到状态层）。
-                        state.go(p)
-                        if (state.overlay != null && state.overlay !is Overlay.Login) state.close()
-                    }
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-            ) {
-                Text(
-                    label,
-                    color = if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                    style = MaterialTheme.typography.titleSmall,
+        // §3.9.2 顶部 divider 1dp：纯色分层（不用毛玻璃），divider 是装饰级 token
+        Box(Modifier.fillMaxWidth().height(1.dp).background(tokens.divider))
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = SchedulesyncDefaults.Space.S,
+                    vertical = SchedulesyncDefaults.Space.S,
+                ),
+        ) {
+            for (spec in TabBarSpecs) {
+                val p = spec.page
+                val selected = state.page == p
+                val interaction = remember { MutableInteractionSource() }
+                val pressed by interaction.collectIsPressedAsState()
+                val pressT by animateFloatAsState(
+                    targetValue = if (pressed == true) 1f else 0f,
+                    animationSpec = tween(100, easing = Motion.easeOutApple()),  // M8：100ms 渐入/渐出
+                    label = "tabPress",
                 )
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(48.dp)                               // §3.9.1 命中区 48dp（A-08 实测）
+                        .padding(horizontal = SchedulesyncDefaults.Space.Xs)   // 相邻命中区 8dp 间隙（ux-guidelines）
+                        .clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Md))
+                        .background(
+                            if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                            else Color.Transparent,
+                        )
+                        .background(tabPressedOverlay(onSurface, pressT))      // M8 按下态
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                        ) {
+                            // P30 收口（dispatch 最小修）：overlay 期间页签可点——go() 时顺带 close()。
+                            // S-01 收敛：Login 门在场时 state.go/state.close 均已拒收（P40 豁免保留且下沉到状态层）。
+                            state.go(p)
+                            if (state.overlay != null && state.overlay !is Overlay.Login) state.close()
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(SchedulesyncDefaults.Space.Xs),
+                    ) {
+                        Icon(
+                            imageVector = spec.icon,
+                            // 标签文字已承担读屏语义，图标不重复播报（双编码由文字侧承担）
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(24.dp)                          // §3.9.4 Consistent Icon Sizing
+                                .testTag(spec.iconTag),
+                            tint = if (selected) MaterialTheme.colorScheme.primary else tokens.textSecondary,
+                        )
+                        Text(
+                            spec.label,
+                            // A-09 token 收敛：原 onSurface@0.55「透明度碰运气」→ textSecondary 实测档位
+                            color = if (selected) MaterialTheme.colorScheme.primary else tokens.textSecondary,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    }
+                }
             }
         }
     }
 }
+
+/** 三页签固定顺序：课表 / 空闲 / 设置。 */
+private val TabBarSpecs = listOf(
+    TabSpec(Page.Schedule, "课表", TabIcons.CalendarViewWeek, "tab_icon_schedule"),
+    TabSpec(Page.Free, "空闲", TabIcons.FreeCancellation, "tab_icon_free"),
+    TabSpec(Page.Settings, "设置", TabIcons.Settings, "tab_icon_settings"),
+)
+
+/** M8 按下态叠加层的不透明度：底色之上叠 `onSurface` 8%（§3.9「底色加深 8% / 100ms」）。 */
+internal const val TabPressAlpha = 0.08f
+
+/**
+ * §3.9.3 按下态底色（M8：底色加深 8% / 100ms——时长由调用方 `tween(100)` 渐入，这里给终值）。
+ *
+ * 叠加层取 `onSurface`（token，屏内不判主题）：亮主题即字面「加深 8%」（近黑 8% 盖在 bgCard 上）；
+ * 暗主题下同一枚墨色表现为提亮——这是 M3 state layer 的同款做法，若改用纯黑 8%，
+ * 在 `#1C1C1E` 上只差 3/255，违反 `pro-rules › Interaction`「80–150ms 内给出清晰按下反馈」。
+ *
+ * [pressedFraction] 取 0..1（按下渐入进度），返回色只负责叠加，底色本身仍由胶囊/透明底承担。
+ */
+internal fun tabPressedOverlay(onSurface: Color, pressedFraction: Float): Color =
+    onSurface.copy(alpha = TabPressAlpha * pressedFraction.coerceIn(0f, 1f))
+
 
 /** 指示 chip：离线=中性 surfaceVariant；未配对=可点（onClick 提供时）。 */
 @Composable
