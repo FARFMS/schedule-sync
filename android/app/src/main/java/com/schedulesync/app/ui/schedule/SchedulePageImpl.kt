@@ -238,6 +238,9 @@ fun SchedulePageImpl(
     val scope = rememberCoroutineScope()
     var settleJob by remember { mutableStateOf<Job?>(null) }
 
+    // 顶栏副文案 token 化（T-14 §3.11 次级文字行）：原 onSurface@0.55 → textSecondary 实测档位
+    val tokens = LocalDesignTokens.current
+
     Column(Modifier.fillMaxSize()) {
         // 顶栏：标题 + 最近更新于 + 教学周（spec 5.3 主页顶栏三要素）
         Row(
@@ -250,7 +253,7 @@ fun SchedulePageImpl(
                 Text(
                     lastUpdatedLabel,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                    color = tokens.textSecondary,
                 )
             }
             Text(
