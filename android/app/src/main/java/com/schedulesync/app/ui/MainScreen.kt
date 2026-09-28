@@ -2,6 +2,7 @@ package com.schedulesync.app.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -12,6 +13,10 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -25,27 +30,36 @@ import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.schedulesync.app.data.CourseEntity
 import com.schedulesync.app.data.TeachingWeek
@@ -65,6 +79,7 @@ import com.schedulesync.app.ui.settings.PairingOverlay
 import com.schedulesync.app.ui.settings.SettingsKeys
 import com.schedulesync.app.ui.settings.SettingsPageImpl
 import com.schedulesync.app.ui.settings.colorHex
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
@@ -168,6 +183,21 @@ fun MainScreen(
                     )
                 }
             }
+            // —— T-08 §3.7.4 / §3.8 详情卡 scrim 层 ——
+            // 层级：本层在「课表页」之后、「overlay 层」之前组合 = 压课表之上、详情卡之下（Box 内 draw 顺序即 z 序）。
+            // scrim 只在详情卡在场时存在（alpha>0 才组合），配对/编辑浮层期间不与详情卡叠层（§3.5 单 sheet）。
+            val detailVisible = state.overlay is Overlay.CourseDetail
+            val detailDrag = remember { DetailSheetDrag() }
+            // 开卡复位：上一轮（含下滑关闭）冻结的位移不带进新卡。复位落在开卡后首帧之前，
+            // 而详情卡开卡必经 slideInVertically 从屏外滑入（本层开合只由 null→CourseDetail 触发），
+            // 故即便复位晚一帧也发生在卡片仍在屏外时，观感无痕迹。
+            LaunchedEffect(detailVisible) { if (detailVisible) detailDrag.reset() }
+            DetailScrim(
+                visible = detailVisible,
+                drag = detailDrag,
+                onDismiss = { state.close() },
+            )
+
             // overlay 层
             AnimatedContent(
                 targetState = state.overlay,
@@ -185,7 +215,8 @@ fun MainScreen(
                 when (o) {
                     null -> {}
                     is Overlay.CourseDetail -> CourseDetailCard(
-                        courses.firstOrNull { it.id == o.courseId }, state)
+                        courses.firstOrNull { it.id == o.courseId }, state, detailDrag,
+                    )
                     is Overlay.EditCourse -> EditPageImpl(
                         draft = o.draft,
                         existing = courses.firstOrNull { it.id == o.draft.id },  // C6：按 id 查
@@ -368,18 +399,182 @@ private fun weekKindText(c: CourseEntity): String = when (c.weekKind) {
     else -> c.weekKind
 }
 
+// ============ T-08 §3.8 课程详情卡 sheet：scrim + grabber + 下滑关闭（M5 同参镜像） ============
+
 /**
- * 课程详情小卡片（spec 5.3 页面⑥：点色块弹小卡片，不跳页）。
- * 简报无 Detail 实现规格 → 按 Task 10 接线核对单落地 + P9 UI 自由度备案；
- * note 备注字段必显（spec P0，真机手测清单第 4 项核验点）。
+ * §3.7.4 scrim 基线不透明度：**Black@32%**（简报字面值）。
+ * scrim 是硬约束 7 的明文例外（`Color.Black.copy(alpha = 0.32f)` 或等价 token 皆可），
+ * 故此处作唯一字面常量固化，消费点只引本常量。
+ */
+internal const val DetailScrimAlpha = 0.32f
+
+/** §3.8 下滑关闭位移阈值：位移 **>** 120dp（简报字面）。 */
+internal const val SheetDismissDistanceDp = 120f
+
+/**
+ * §3.8 下滑关闭速度阈值：松手速度 **>** 800dp/s【判断】——简报未给具体值，按既有翻页
+ * （T-06 `PageCommitVelocityDpPerS = 800f`）同量级取值，真机手感可调。
+ */
+internal const val SheetDismissVelocityDpPerS = 800f
+
+/** §3.8.3 抓手条尺寸 12dp×4dp（§3.8 字面色），色取 `divider`。 */
+internal const val SheetGrabberWidthDp = 12f
+internal const val SheetGrabberHeightDp = 4f
+
+/** 测试定位 tag：抓手条。 */
+internal const val DetailGrabberTag = "detail_grabber"
+
+/** 测试定位 tag：scrim 层（点空白关闭的那一层）。 */
+internal const val DetailScrimTag = "detail_scrim"
+
+/** 测试定位 tag：可纵向拖动的详情卡本体。 */
+internal const val DetailCardTag = "detail_sheet_card"
+
+/**
+ * §3.8 下滑关闭判定（纯函数，JVM 可断言）：位移 **>** 120dp **或** 松手速度 **>** 800dp/s。
+ *
+ * [displacementPx] 与 [velocityPxPerS] 均以**向下为正**；[density] 把 dp 阈值折成 px。
+ * 边界口径与 T-06 `pageRelease` 一致：恰好等于阈值**不**关闭（字面「>120dp」）。
+ */
+internal fun sheetDismiss(displacementPx: Float, velocityPxPerS: Float, density: Float): Boolean =
+    displacementPx > SheetDismissDistanceDp * density ||
+        velocityPxPerS > SheetDismissVelocityDpPerS * density
+
+/**
+ * §3.8.2 拖动期 scrim 随位移**同步变浅**：位移 0 → 关闭阈值时 alpha 线性 [base] → 0，
+ * 越阈保持 0，回拖原路加深【判断：线性映射、终点取 120dp 关闭阈值——与真机手感同调】。
+ */
+internal fun detailScrimAlpha(
+    dragOffsetPx: Float,
+    dismissDistancePx: Float,
+    base: Float = DetailScrimAlpha,
+): Float {
+    val progress = if (dismissDistancePx <= 0f) 1f else dragOffsetPx / dismissDistancePx
+    return base * (1f - progress.coerceIn(0f, 1f))
+}
+
+/**
+ * §3.8 详情卡拖动状态：卡片位移与 scrim 联动**共用同一份**（分两份会错拍）。
+ *
+ * - 生命周期 = MainScreen 组合期（单实例），每次开卡由 `LaunchedEffect(visible)` 复位；
+ * - **关闭动画期间不复位**：[dismissed] 置位后位移冻结在松手位置，出场位移（M5 同参 spring）
+ *   从该位置接着往下滑——不回弹归零，也就不会出现「松手先跳回顶部、再往下滑」的断点。
+ */
+private class DetailSheetDrag {
+    /** 跟手累计位移（向下为正；上拖在 onDelta 里钳到 0）。 */
+    var rawOffsetPx by mutableFloatStateOf(0f)
+
+    /** 手指是否在拖：拖动期 1:1 跟手（snap），松手后交给 M5 同参 spring。 */
+    var dragging by mutableStateOf(false)
+
+    /** 已判定关闭：位移冻结，出场动画只叠加 M5 位移、不归零。 */
+    var dismissed by mutableStateOf(false)
+
+    fun reset() {
+        rawOffsetPx = 0f
+        dragging = false
+        dismissed = false
+    }
+}
+
+/**
+ * §3.7.4 详情 scrim：`Black@32%`，压课表之上、详情卡之下（层序见 MainScreen 组合顺序）。
+ *
+ * 1. 承担**点空白关闭**（§3.8.1）——`detectTapGestures` 同时把点击留在本层，不落到下层课表
+ *    （落下去会开出编辑页 / 重开详情，破单 sheet）；
+ * 2. 拖动期 alpha 随位移同步变浅（§3.8.2 字面），静止/回弹/出场走 M5 同参 spring；
+ * 3. 仅 `alpha > 0` 才组合：详情卡不在场时本层连同 pointerInput 一起离开组合，
+ *    课表页点击路径原样（命中测试只认组合在场的节点）。
  */
 @Composable
-private fun CourseDetailCard(course: CourseEntity?, state: AppState) {
+private fun DetailScrim(visible: Boolean, drag: DetailSheetDrag, onDismiss: () -> Unit) {
+    val dismissDistancePx = with(LocalDensity.current) { SheetDismissDistanceDp.dp.toPx() }
+    val alpha by animateFloatAsState(
+        targetValue = when {
+            !visible -> 0f
+            // 拖动 / 关闭冻结期：跟位移走；松手回弹时同参同帧回到基线（与卡片位移同一 spring 参数）
+            drag.dragging || drag.dismissed -> detailScrimAlpha(drag.rawOffsetPx, dismissDistancePx)
+            else -> DetailScrimAlpha
+        },
+        animationSpec = if (drag.dragging) snap() else Motion.SheetSpring,
+        label = "detailScrim",
+    )
+    if (alpha > 0.001f) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = alpha))
+                // key=visible：关掉详情的同一事件里 handler 复位为空，本层只在详情卡在场时吞点击
+                .pointerInput(visible) {
+                    if (visible) detectTapGestures { onDismiss() }
+                }
+                .testTag(DetailScrimTag),
+        )
+    }
+}
+
+/**
+ * 课程详情卡（§3.8 / A-11）：由「不透明全屏占位」改为 scrim 之上的**浮层卡**。
+ *
+ * - grabber 12dp×4dp（§3.8.3）提示可下滑；
+ * - **下滑关闭**（P26 镜像）：拖动 1:1 跟手，松手按 [sheetDismiss] 判定——越阈则先冻结位移、
+ *   同一事件里 `state.close()`，出场由 M5 `slideOutVertically(Motion.SheetSpringOffset)` 从松手位置
+ *   继续下滑；未越阈用 M5 同参 spring（[Motion.SheetSpring] = spring(400, 1.0f)）回弹。
+ *   开=上滑入、关=下滑出同一参数；`Motion.kt` 零改动。
+ * - note 必显（spec P0）：`DetailRow("备注", course.note)` 原样保留。
+ */
+@Composable
+private fun CourseDetailCard(course: CourseEntity?, state: AppState, drag: DetailSheetDrag) {
+    val tokens = LocalDesignTokens.current
+    val density = LocalDensity.current
+    // 位移值只在 layout / 手势回调里被读（不进组合体判定）→ 拖动期不触发逐帧重组
+    val offsetPx by animateFloatAsState(
+        targetValue = if (drag.dragging || drag.dismissed) drag.rawOffsetPx else 0f,
+        animationSpec = if (drag.dragging) snap() else Motion.SheetSpring,
+        label = "sheetDrag",
+    )
     Box(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
+        Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        AppCard(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
+        AppCard(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .testTag(DetailCardTag)
+                // 位移跟手（layout 级 offset，不是整层 alpha 淡出）
+                .offset { IntOffset(0, offsetPx.roundToInt()) }
+                .draggable(
+                    state = rememberDraggableState { delta ->
+                        drag.rawOffsetPx = (drag.rawOffsetPx + delta).coerceAtLeast(0f)
+                    },
+                    orientation = Orientation.Vertical,
+                    onDragStarted = {
+                        // 回弹途中再次抓住：从当前动画位移续起，不跳回上次松手点
+                        drag.rawOffsetPx = offsetPx
+                        drag.dragging = true
+                    },
+                    onDragStopped = { velocity ->
+                        drag.dragging = false
+                        if (sheetDismiss(drag.rawOffsetPx, velocity, density.density)) {
+                            drag.dismissed = true   // 先冻结位移，同一事件里再关（不给回弹留一帧）
+                            state.close()
+                        }
+                    },
+                ),
+            elevation = SchedulesyncDefaults.Elevation.Floating,
+        ) {
+            // §3.8.3 grabber：12dp×4dp、divider 色、圆条、居中
+            Box(
+                Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = SchedulesyncDefaults.Space.S)
+                    .width(SheetGrabberWidthDp.dp)
+                    .height(SheetGrabberHeightDp.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(tokens.divider)
+                    .testTag(DetailGrabberTag),
+            )
             Column(
                 Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -390,7 +585,7 @@ private fun CourseDetailCard(course: CourseEntity?, state: AppState) {
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        TextButton(onClick = { state.close() }) { Text("关闭") }
+                        DetailCloseButton(state, tokens.textSecondary)
                     }
                 } else {
                     Row(
@@ -423,6 +618,7 @@ private fun CourseDetailCard(course: CourseEntity?, state: AppState) {
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        // §3.8.5「编辑」labelLarge + themeA（M3 TextButton 默认 contentColor = primary = themeA）
                         TextButton(onClick = {
                             state.open(
                                 Overlay.EditCourse(
@@ -432,9 +628,11 @@ private fun CourseDetailCard(course: CourseEntity?, state: AppState) {
                                     )
                                 )
                             )
-                        }) { Text("编辑") }
-                        Spacer(Modifier.width(8.dp))
-                        TextButton(onClick = { state.close() }) { Text("关闭") }
+                        }) {
+                            Text("编辑", style = MaterialTheme.typography.labelLarge)
+                        }
+                        Spacer(Modifier.width(SchedulesyncDefaults.Space.S))
+                        DetailCloseButton(state, tokens.textSecondary)
                     }
                 }
             }
@@ -442,15 +640,28 @@ private fun CourseDetailCard(course: CourseEntity?, state: AppState) {
     }
 }
 
-/** 详情一行：label + value；value 空/空串整行不显示。 */
+/** §3.8.5 关闭按钮：`labelLarge` + `textSecondary`（详情卡两个分支共用）。 */
+@Composable
+private fun DetailCloseButton(state: AppState, contentColor: Color) {
+    TextButton(
+        onClick = { state.close() },
+        colors = ButtonDefaults.textButtonColors(contentColor = contentColor),
+    ) {
+        Text("关闭", style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** 详情一行：label + value；value 空/空串整行不显示。副文案取 token（A-09 / §3.8.4）。 */
 @Composable
 private fun DetailRow(label: String, value: String?) {
     if (value.isNullOrBlank()) return
+    val tokens = LocalDesignTokens.current
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             label,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+            // A-09 / §3.8.4：原 onSurface.copy(alpha = 0.55f)（等效 3.84:1 < 4.5）→ textSecondary 实测档位
+            color = tokens.textSecondary,
         )
         Text(value, style = MaterialTheme.typography.bodyMedium)
     }

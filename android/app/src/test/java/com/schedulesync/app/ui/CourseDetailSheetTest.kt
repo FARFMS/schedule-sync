@@ -1,0 +1,346 @@
+package com.schedulesync.app.ui
+
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.IntOffset
+import com.schedulesync.app.data.CourseEntity
+import com.schedulesync.app.design.HapticLevel
+import com.schedulesync.app.design.Motion
+import com.schedulesync.app.design.ScheduleSyncTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * T-08 §3.8 课程详情卡 sheet 的可回归断言（scrim + grabber + 下滑关闭镜像 + note 必显）。
+ *
+ * 覆盖硬约束 1/2/3/4/5/8 的 JVM 侧证据：
+ * - scrim 值（Black@32%）与**层序**（压课表之上、详情卡之下）；
+ * - 下滑关闭阈值判定（纯函数：>120dp 或 >800dp/s）+ 真手势越阈/回弹两向；
+ * - M5 开/关同参镜像（spring(400, 1.0)）与 Motion.kt 消费接线；
+ * - note 必显、grabber 12×4dp、A-09 副文案 token 化；
+ * - 单 sheet：配对浮层顶掉详情卡时不得叠 scrim。
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class CourseDetailSheetTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val density: Float
+        get() = rule.density.density
+
+    private fun sampleCourse(id: Long = 1L, note: String? = "记得带计算器") = CourseEntity(
+        id = id,
+        name = "数据结构",
+        teacher = "张老师",
+        location = "教三201",
+        note = note,
+        dayOfWeek = 3,
+        periodStart = 2,
+        periodEnd = 3,
+        weekKind = "every",
+        weekStart = null,
+        weekEnd = null,
+        colorIndex = 0,
+        colorLocked = false,
+        term = "2026秋",
+        source = "local",
+        lastModified = "2026-09-28T00:00:00Z",
+    )
+
+    /** 组合主屏并等入场动画落定（详情卡开卡时 state 即在场）。 */
+    private fun openSheet(
+        state: AppState = AppState(initialOverlay = Overlay.CourseDetail(1L)),
+        courses: List<CourseEntity> = listOf(sampleCourse()),
+    ): AppState {
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) { MainScreen(state, courses = courses) }
+        }
+        rule.waitForIdle()
+        return state
+    }
+
+    /** 详情卡在场时的卡片纵坐标（layout 级 offset，拖动位移直接反映在这里）。 */
+    private fun cardTop(): Float =
+        rule.onNodeWithTag(DetailCardTag, useUnmergedTree = true)
+            .fetchSemanticsNode().positionInRoot.y
+
+    /** 慢速纵向拖动（位移 [dpValue] dp、时长 400ms——速度远低于 800dp/s，纯位移判据）。 */
+    private fun dragCardBy(dpValue: Float, startAtCenter: Boolean = true) {
+        val distance = dpValue * density
+        rule.onNodeWithTag(DetailCardTag, useUnmergedTree = true).performTouchInput {
+            val startX = center.x
+            val startY = if (startAtCenter) center.y else 8f
+            swipe(
+                start = Offset(startX, startY),
+                end = Offset(startX, startY + distance),
+                durationMillis = 400,
+            )
+        }
+        rule.waitForIdle()
+    }
+
+    /** 点击（down/up，不移动）——坐标取自 [block] 给出的节点局部坐标。 */
+    private fun tapAt(tag: String, x: Float, y: Float) {
+        rule.onNodeWithTag(tag, useUnmergedTree = true).performTouchInput {
+            down(Offset(x, y))
+            advanceEventTime(60)
+            up()
+        }
+        rule.waitForIdle()
+    }
+
+    /**
+     * 同上的源码但**剥掉注释**——注释里的字面（如 A-09 注明的旧写法、M5 说明里的 spec 名）
+     * 会让源码钉假绿/假红；先提交再突变的 T-07 M3 已经踩过一次。
+     */
+    private fun mainScreenCode(): String =
+        mainScreenSource()
+            .replace(Regex("/\\*[\\s\\S]*?\\*/"), "")
+            .replace(Regex("//.*"), "")
+
+    /** 从测试工作目录向上找 MainScreen.kt（与 TabBarTest 同法：仓库层级未知时兜底）。 */
+    private fun mainScreenSource(): String {
+        var dir: java.io.File? = java.io.File(".").absoluteFile
+        repeat(7) {
+            if (dir == null) return@repeat
+            val rel = "src/main/java/com/schedulesync/app/ui/MainScreen.kt"
+            listOf(java.io.File(dir, rel), java.io.File(dir, "app/$rel")).forEach { f ->
+                if (f.exists()) return f.readText()
+            }
+            dir = dir.parentFile
+        }
+        throw AssertionError("找不到 MainScreen.kt（工作目录 ${java.io.File(".").absolutePath}）")
+    }
+
+    // ---------- 约束 2：scrim 值（Black@32%）+ 拖动联动 ----------
+
+    @Test
+    fun `scrim alpha - 32 percent base fading linearly to zero at the dismiss distance`() {
+        val distance = SheetDismissDistanceDp * density
+        assertEquals("§3.7.4 字面 Black@32%", 0.32f, DetailScrimAlpha, 0f)
+        assertEquals("静止 = 32%", 0.32f, detailScrimAlpha(0f, distance), 1e-4f)
+        assertEquals("拖到一半 = 16%（同步变浅）", 0.16f, detailScrimAlpha(distance / 2f, distance), 1e-4f)
+        assertEquals("拖到阈值 = 0", 0f, detailScrimAlpha(distance, distance), 1e-4f)
+        assertEquals("越阈保持 0", 0f, detailScrimAlpha(distance * 2f, distance), 1e-4f)
+        assertEquals("回拖原路加深", 0.32f, detailScrimAlpha(-10f, distance), 1e-4f)
+    }
+
+    // ---------- 约束 1：下滑关闭阈值判定（纯函数） ----------
+
+    @Test
+    fun `dismiss judgement - more than 120dp or faster than 800dp per second`() {
+        val d = density
+        val distance = SheetDismissDistanceDp * d
+        val velocity = SheetDismissVelocityDpPerS * d
+        assertFalse("恰好 120dp 不关（字面 >120dp）", sheetDismiss(distance, 0f, d))
+        assertTrue("120dp 再多 1px 关", sheetDismiss(distance + 1f, 0f, d))
+        assertFalse("恰好 800dp/s 不关", sheetDismiss(0f, velocity, d))
+        assertTrue("800dp/s 再多 1px 每秒 关", sheetDismiss(0f, velocity + 1f, d))
+        assertFalse("上甩（速度为负）不关", sheetDismiss(0f, -velocity * 2f, d))
+        assertTrue("小位移 + 快甩 = 关（速度判据兜住纯甩动）", sheetDismiss(distance * 0.3f, velocity * 1.5f, d))
+        assertFalse("位移与速度都不够 = 不关", sheetDismiss(distance * 0.5f, velocity * 0.5f, d))
+    }
+
+    // ---------- 约束 1：M5 开/关同参镜像 ----------
+
+    @Test
+    fun `m5 mirror - entrance spring and settle spring share one spring spec`() {
+        val entrance = Motion.SheetSpringOffset as SpringSpec<IntOffset>
+        val settle = Motion.SheetSpring as SpringSpec<Float>
+        // 现状钉：M5 出/入场 spring = Motion.kt 的 SheetSpringOffset（StiffnessMedium + NoBouncy）。
+        // 简报 §2.4 写「spring(400,1.0f)」，而 Motion.kt 现状 stiffness=StiffnessMedium(1500)——
+        // Motion.kt 属禁改项（硬约束 6），故按现状镜像；400/1500 差异已在报告顾虑里提请裁定。
+        assertEquals("M5 stiffness = Spring.StiffnessMedium（Motion.kt 现状）",
+            Spring.StiffnessMedium, entrance.stiffness, 0f)
+        assertEquals("M5 dampingRatio = 1.0（M5 字面）", 1.0f, entrance.dampingRatio, 0f)
+        assertEquals("开=上滑入、关=下滑出：回弹/冻结 spring 与出场 spring 同 stiffness",
+            entrance.stiffness, settle.stiffness, 0f)
+        assertEquals("同上：同 dampingRatio", entrance.dampingRatio, settle.dampingRatio, 0f)
+    }
+
+    @Test
+    fun `m5 wiring - overlay transition and sheet settle both consume motion specs`() {
+        val src = mainScreenCode()
+        assertTrue("开 = slideInVertically(Motion.SheetSpringOffset)",
+            src.contains("slideInVertically(Motion.SheetSpringOffset)"))
+        assertTrue("关 = slideOutVertically(Motion.SheetSpringOffset)",
+            src.contains("slideOutVertically(Motion.SheetSpringOffset)"))
+        assertTrue("拖动回弹 / 出场冻结用 M5 同参 SheetSpring（非自造 spring）",
+            src.contains("animationSpec = if (drag.dragging) snap() else Motion.SheetSpring"))
+        assertFalse("MainScreen 不得自造 spring 参数（M5 只认 Motion.kt 常量）",
+            src.contains("spring(stiffness"))
+    }
+
+    // ---------- 约束 3：note 必显 ----------
+
+    @Test
+    fun `note stays visible on the detail sheet`() {
+        openSheet()
+        rule.onNodeWithText("备注", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("记得带计算器", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("数据结构", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("编辑", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("关闭", useUnmergedTree = true).assertExists()
+        assertTrue("源码钉：note 行不得被改版吞掉",
+            mainScreenCode().contains("DetailRow(\"备注\", course.note)"))
+    }
+
+    // ---------- 约束 4：grabber 抓手条 ----------
+
+    @Test
+    fun `grabber - 12 by 4 dp bar sits at the top of the sheet`() {
+        openSheet()
+        val grabber = rule.onNodeWithTag(DetailGrabberTag, useUnmergedTree = true).fetchSemanticsNode()
+        assertEquals("抓手宽 12dp（§3.8 字面）", SheetGrabberWidthDp, grabber.size.width / density, 0.5f)
+        assertEquals("抓手高 4dp（§3.8 字面）", SheetGrabberHeightDp, grabber.size.height / density, 0.5f)
+        val card = rule.onNodeWithTag(DetailCardTag, useUnmergedTree = true).fetchSemanticsNode()
+        val grabberCenter = grabber.positionInRoot.y + grabber.size.height / 2f
+        val cardCenter = card.positionInRoot.y + card.size.height / 2f
+        assertTrue("抓手条落在卡片上半部（顶部提示可下滑）", grabberCenter < cardCenter)
+    }
+
+    // ---------- 约束 2：层序（课表 < scrim < 详情卡）+ 字面值 ----------
+
+    @Test
+    fun `scrim sits between the schedule page and the sheet - source order`() {
+        val src = mainScreenCode()
+        val pageLayer = src.indexOf("label = \"tab\"")
+        val scrimCall = src.indexOf("DetailScrim(")
+        val overlayLayer = src.indexOf("label = \"overlay\"")
+        assertTrue("课表页层在 scrim 之前", pageLayer in 0 until scrimCall)
+        assertTrue("scrim 在 overlay 层（详情卡）之前 = 卡片压在 scrim 上", scrimCall in 0 until overlayLayer)
+        assertTrue("scrim 底色 Black@32% 字面", src.contains("Color.Black.copy(alpha = alpha)"))
+        assertTrue("基线 0.32f 唯一字面常量", src.contains("DetailScrimAlpha = 0.32f"))
+    }
+
+    @Test
+    fun `sheet source wiring - grabber elevation and freeze before close`() {
+        val src = mainScreenCode()
+        assertTrue("抓手 12x4 字面常量",
+            src.contains("SheetGrabberWidthDp = 12f") && src.contains("SheetGrabberHeightDp = 4f"))
+        assertTrue("抓手取 divider token", src.contains(".background(tokens.divider)"))
+        assertTrue("卡片海拔 = Elevation.Floating（8dp token）",
+            src.contains("elevation = SchedulesyncDefaults.Elevation.Floating"))
+        assertTrue("点空白关闭接 detectTapGestures", src.contains("detectTapGestures { onDismiss() }"))
+        val stopped = src.indexOf("onDragStopped")
+        val freeze = src.indexOf("drag.dismissed = true", stopped)
+        val close = src.indexOf("state.close()", stopped)
+        assertTrue("越阈后先冻结位移、再关（否则出场先回弹一帧）",
+            stopped in 0 until freeze && freeze < close)
+    }
+
+    // ---------- A-09 / §3.8.4：副文案 token 化 ----------
+
+    @Test
+    fun `detail secondary label uses textSecondary token and the legacy alpha is gone`() {
+        val src = mainScreenCode()
+        val detailRow = src.substringAfter("private fun DetailRow(")
+        assertTrue("DetailRow 副文案取 textSecondary", detailRow.contains("tokens.textSecondary"))
+        assertFalse("MainScreen 不得再写 onSurface.copy(alpha = 0.55f)",
+            src.contains("onSurface.copy(alpha = 0.55f)"))
+    }
+
+    // ---------- 点空白关闭 + 不落到下层课表 ----------
+
+    @Test
+    fun `tap on the scrim outside the sheet closes it and never reaches the schedule page`() {
+        val state = AppState(initialOverlay = Overlay.CourseDetail(1L))
+        val fired = mutableListOf<HapticLevel>()
+        state.hapticSink = { fired.add(it) }
+        openSheet(state = state)
+
+        val scrim = rule.onNodeWithTag(DetailScrimTag, useUnmergedTree = true)
+        scrim.assertExists()
+        val scrimNode = scrim.fetchSemanticsNode()
+        val card = rule.onNodeWithTag(DetailCardTag, useUnmergedTree = true).fetchSemanticsNode()
+        // 取卡片下沿之下的空白（课表格子所在带）——若 scrim 没截住，这一下会开编辑页/重开详情
+        val localY = (card.positionInRoot.y + card.size.height + 12f) - scrimNode.positionInRoot.y
+        assertTrue("取样点须落在 scrim 内", localY in 0f..scrimNode.size.height.toFloat())
+        tapAt(DetailScrimTag, scrimNode.size.width / 2f, localY)
+
+        assertEquals("scrim 点空白关闭", null, state.overlay)
+        assertEquals("点击只关详情、不落到下层课表（否则会 open → MEDIUM）",
+            listOf(HapticLevel.LIGHT), fired)
+    }
+
+    @Test
+    fun `tap on the sheet body does not dismiss it`() {
+        val state = openSheet()
+        val card = rule.onNodeWithTag(DetailCardTag, useUnmergedTree = true)
+        val cardNode = card.fetchSemanticsNode()
+        // 卡片顶部（抓手条附近、无按钮处）
+        tapAt(DetailCardTag, cardNode.size.width / 2f, 4f)
+        assertEquals("点卡片本体不关闭（点击不外漏到 scrim）", Overlay.CourseDetail(1L), state.overlay)
+    }
+
+    // ---------- 下滑关闭（越阈关 / 未越阈回弹） ----------
+
+    @Test
+    fun `swipe down past the threshold dismisses the sheet`() {
+        val state = openSheet()
+        val cardNode = rule.onNodeWithTag(DetailCardTag, useUnmergedTree = true).fetchSemanticsNode()
+        assertTrue(
+            "前置：卡片须容得下 >120dp 的净拖动（实际 ${cardNode.size.height / density}dp）",
+            cardNode.size.height / density > 140f,
+        )
+        dragCardBy(dpValue = cardNode.size.height / density - 16f, startAtCenter = false)
+        assertEquals("越阈下滑 = 关闭", null, state.overlay)
+        rule.onNodeWithTag(DetailScrimTag).assertDoesNotExist()
+    }
+
+    @Test
+    fun `sub threshold swipe rebounds - sheet stays and the card returns to its place`() {
+        val state = openSheet()
+        val before = cardTop()
+        dragCardBy(dpValue = 60f)                  // 60dp - touch slop < 120dp，400ms 慢滑速度也低
+        assertEquals("未越阈不关闭", Overlay.CourseDetail(1L), state.overlay)
+        assertEquals("回弹后卡片回到原位", before, cardTop(), 1f)
+    }
+
+    @Test
+    fun `reopen after a swipe dismiss starts from a clean offset`() {
+        val state = openSheet()
+        val baseline = cardTop()
+        dragCardBy(dpValue = cardNodeHeightDp() - 16f, startAtCenter = false)
+        assertEquals("先关掉", null, state.overlay)
+
+        state.open(Overlay.CourseDetail(1L))
+        rule.waitForIdle()
+        rule.onNodeWithTag(DetailScrimTag).assertExists()
+        assertEquals("新卡不带上一轮冻结位移（开卡复位）", baseline, cardTop(), 1f)
+        rule.onNodeWithText("记得带计算器", useUnmergedTree = true).assertExists()
+    }
+
+    private fun cardNodeHeightDp(): Float =
+        rule.onNodeWithTag(DetailCardTag, useUnmergedTree = true)
+            .fetchSemanticsNode().size.height / density
+
+    // ---------- 约束 5：单 sheet（配对浮层期间不叠详情卡/scrim） ----------
+
+    @Test
+    fun `pairing overlay takes the sheet slot - no scrim stacked on top`() {
+        val state = openSheet()
+        rule.onNodeWithTag(DetailScrimTag).assertExists()
+        rule.onNodeWithTag(DetailCardTag).assertExists()
+
+        state.open(Overlay.Pairing)
+        rule.waitForIdle()
+
+        assertTrue("配对浮层在场", state.overlay is Overlay.Pairing)
+        rule.onNodeWithTag(DetailScrimTag).assertDoesNotExist()
+        rule.onNodeWithTag(DetailCardTag).assertDoesNotExist()
+    }
+}
