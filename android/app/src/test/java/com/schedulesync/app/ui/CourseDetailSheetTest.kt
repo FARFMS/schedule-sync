@@ -184,8 +184,13 @@ class CourseDetailSheetTest {
             src.contains("slideInVertically(Motion.SheetSpringOffset)"))
         assertTrue("关 = slideOutVertically(Motion.SheetSpringOffset)",
             src.contains("slideOutVertically(Motion.SheetSpringOffset)"))
-        assertTrue("拖动回弹 / 出场冻结用 M5 同参 SheetSpring（非自造 spring）",
-            src.contains("animationSpec = if (drag.dragging) snap() else Motion.SheetSpring"))
+        // 分段钉：只改其中一处（卡片或 scrim）也要判红，全局 contains 会被另一半掩护
+        assertTrue("卡片回弹/冻结用 M5 同参 SheetSpring（非自造 spring）",
+            src.substringAfter("private fun CourseDetailCard(")
+                .contains("animationSpec = if (drag.dragging) snap() else Motion.SheetSpring"))
+        assertTrue("scrim 联动同样走 M5 同参 SheetSpring",
+            src.substringAfter("private fun DetailScrim(")
+                .contains("animationSpec = if (drag.dragging) snap() else Motion.SheetSpring"))
         assertFalse("MainScreen 不得自造 spring 参数（M5 只认 Motion.kt 常量）",
             src.contains("spring(stiffness"))
     }
