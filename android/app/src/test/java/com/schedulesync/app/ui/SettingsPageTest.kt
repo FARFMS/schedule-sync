@@ -391,6 +391,24 @@ class SettingsPageTest {
         assertTrue("AlertDialog 结构保持", src.contains("AlertDialog("))
     }
 
+    // ---------- §3.5.5 危险操作 warning 色（终审裁定归终审修复波） ----------
+
+    @Test
+    fun `reset trigger writes its label in the warning token`() {
+        val src = settingsSrc()
+        assertTrue(
+            "「重置全部课程色」文字取 tokens.warning（§3.5.5 危险操作色，回退即红）",
+            src.contains("Text(\"重置全部课程色\", color = tokens.warning)"),
+        )
+        // warning 是成对语义色，作文字必须两主题都过 4.5（落底 bgCard）
+        for ((name, t) in listOf("light" to DesignTokens.Light, "dark" to DesignTokens.Dark)) {
+            assertTrue(
+                "$name warning on bgCard 须 ≥4.5:1",
+                meetsTextContrast(t.warning, t.bgCard),
+            )
+        }
+    }
+
     // ---------- 7 §3.5.4 复制反馈 ----------
 
     @Test

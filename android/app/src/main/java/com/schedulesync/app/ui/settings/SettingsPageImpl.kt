@@ -249,10 +249,12 @@ fun SettingsPageImpl(
         AppCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(SchedulesyncDefaults.Space.M), verticalArrangement = Arrangement.spacedBy(SchedulesyncDefaults.Space.S)) {
                 SectionTitle("课程色")
-                Button(
+                // §3.5.5 危险操作：warning 色文字（文字按钮 + AlertDialog 兜底；warning 落底
+                // bgCard 亮 5.20 / 暗 9.83 ≥4.5，与 EditPage「删除」error 文字按钮同构）
+                TextButton(
                     onClick = { haptic(HapticLevel.WARNING); confirmReset = true },
                     enabled = courses.isNotEmpty() && onUpdateCourse != null,
-                ) { Text("重置全部课程色") }
+                ) { Text("重置全部课程色", color = tokens.warning) }
             }
         }
 
