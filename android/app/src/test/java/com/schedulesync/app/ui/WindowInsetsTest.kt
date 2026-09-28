@@ -1,5 +1,8 @@
 package com.schedulesync.app.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Insets
 import android.view.View
 import android.view.WindowInsets
@@ -15,6 +18,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import androidx.core.view.WindowCompat
+import com.schedulesync.app.StatusBarIconTint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -46,6 +51,9 @@ class WindowInsetsTest {
 
     /** 被测组合视图（setContent 内捕获），注入 insets 的目标。 */
     private lateinit var host: View
+
+    /** 图标反色断言的宿主（读 `isAppearanceLightStatusBars` 需要 window）。 */
+    private lateinit var activity: Activity
 
     private fun injectInsets(
         statusBarTop: Int = 0,
@@ -159,6 +167,38 @@ class WindowInsetsTest {
         // 门不变式：键盘让位后的底部条带仍被门全量消费，点击穿不到下层
         rule.onRoot().performTouchInput { click(Offset(centerX, height - 10f)) }
         assertFalse("键盘在场时门仍须消费底部点击（S-01 指针层不削弱）", underClicked)
+    }
+
+    /** 修复轮 R1（Minor#2）：图标反色的「主题→布尔」映射补覆盖（评审指其零测试）。 */
+    @Test
+    fun `status bar icon tint maps theme to flag with light true and dark false`() {
+        val darkState = androidx.compose.runtime.mutableStateOf(false)
+        rule.setContent {
+            host = LocalView.current
+            activity = host.context.findActivity()
+            StatusBarIconTint(dark = darkState.value)
+        }
+        rule.waitForIdle()
+        assertTrue(
+            "亮主题须写 isAppearanceLightStatusBars=true（根层背景随主题变亮 → 深色图标可读）",
+            lightStatusBarsFlag(),
+        )
+
+        darkState.value = true
+        rule.waitForIdle()
+        assertFalse(
+            "暗主题须写 isAppearanceLightStatusBars=false（根层背景随主题变暗 → 浅色图标可读）",
+            lightStatusBarsFlag(),
+        )
+    }
+
+    private fun lightStatusBarsFlag(): Boolean =
+        WindowCompat.getInsetsController(activity.window, host).isAppearanceLightStatusBars
+
+    private fun Context.findActivity(): Activity = when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> error("找不到 Activity：$this")
     }
 
     @Test
