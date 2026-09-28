@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -270,7 +271,9 @@ private fun TabBar(state: AppState) {
                 Box(
                     Modifier
                         .weight(1f)
-                        .height(48.dp)                               // §3.9.1 命中区 48dp（A-08 实测）
+                        // §3.9.1 命中区 48dp 下限（A-08 实测）。评审 Minor#3：内容 24+4+20=48 零余量，
+                        // fontScale>1 / CJK 行高略大须自然增高，否则链上 .clip() 会裁掉溢出的标签
+                        .heightIn(min = 48.dp)
                         .padding(horizontal = SchedulesyncDefaults.Space.Xs)   // 相邻命中区 8dp 间隙（ux-guidelines）
                         .clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Md))
                         .background(
