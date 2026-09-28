@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.vector.VectorGroup
 import androidx.compose.ui.graphics.vector.VectorPath
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +13,7 @@ import com.schedulesync.app.design.HapticLevel
 import com.schedulesync.app.design.ScheduleSyncTheme
 import com.schedulesync.app.design.TabIcons
 import com.schedulesync.app.design.relativeLuminance
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -41,8 +41,12 @@ class TabBarTest {
     @get:Rule
     val rule = createComposeRule()
 
-    /** 组合期取一次 density（px → dp 换算用，避免依赖 rule 的 API 形状）。 */
-    private var density = 1f
+    /**
+     * px → dp 换算用的 density：读 `rule.density`（ComposeTestRule 提供），不在组合期写字段——
+     * 评审 Minor#4：原「组合期内给 `var density` 赋值」是副作用进 composition，配置变更不重读。
+     */
+    private val density: Float
+        get() = rule.density.density
 
     private fun dp(px: Float): Float = px / density
 
@@ -50,7 +54,6 @@ class TabBarTest {
 
     private fun setBar() {
         rule.setContent {
-            density = LocalDensity.current.density
             ScheduleSyncTheme(darkTheme = false) { MainScreen(AppState()) }
         }
         rule.waitForIdle()
@@ -66,6 +69,12 @@ class TabBarTest {
             assertTrue(
                 "[$label] 命中高 ${dp(n.size.height)}dp 须 ≥48dp（A-08 / §3.9.1）",
                 dp(n.size.height) >= 48f - 0.5f,
+            )
+            // 评审 Minor#3 的「48dp 下限」须单独钉死：heightIn(min) 生效后，节点高 = max(min, 内容)，
+            // 而本环境内容天然 ≥48dp（实测 56–64dp），把 min 改小数值断言仍绿 → 源码钉住 heightIn(min=48.dp)
+            assertTrue(
+                "48dp 下限由 heightIn(min = 48.dp) 承担（数值断言会被内容高度掩盖）",
+                mainScreenSource().contains(".heightIn(min = 48.dp)"),
             )
             assertTrue(
                 "[$label] 命中宽 ${dp(n.size.width)}dp 须 ≥48dp",
@@ -181,12 +190,25 @@ class TabBarTest {
             pressed.relativeLuminance() < surface.relativeLuminance(),
         )
 
-        // 暗主题也必须“可见地变”（纯黑 8% 在 #1C1C1E 上只差 3/255，故叠加层取 onSurface）
+        // 暗主题也必须“可见地变”（叠加层取 onSurface；纯黑 8% 在 #1C1C1E 上只差 ~2/255，肉眼不可见）。
+        // 评审 Important#1：原「相对亮度不相等」是浮点精确不等，对「改回纯黑叠加」的退化完全不敏感
+        // （纯黑叠加后亮度确实变了 → 照样通过），故换成量化阈值：onSurface@8% 实测任一通道 +17/255、
+        // 亮度 +0.0147；阈值取 10/255 与 0.01（纯黑退化实测 2/255、0.00129 → 两条阈值各自判红）。
         val darkBase = DesignTokens.Dark.bgCard
         val darkPressed = over(tabPressedOverlay(DesignTokens.Dark.textPrimary, 1f), darkBase)
+        val lumShift = abs(darkPressed.relativeLuminance() - darkBase.relativeLuminance())
         assertTrue(
-            "暗主题按下态须与静止态不同（可见反馈）",
-            darkPressed.relativeLuminance() != darkBase.relativeLuminance(),
+            "暗主题按下态相对亮度须变化 ≥0.01（可见反馈；纯黑 8% 退化实测 0.00129 判红），实际 $lumShift",
+            lumShift >= 0.01,
+        )
+        val channelShift = maxOf(
+            abs(darkPressed.red - darkBase.red),
+            abs(darkPressed.green - darkBase.green),
+            abs(darkPressed.blue - darkBase.blue),
+        )
+        assertTrue(
+            "暗主题按下态任一通道须变化 ≥10/255（可见反馈），实际 ${channelShift * 255f}/255",
+            channelShift >= 10f / 255f,
         )
     }
 
@@ -206,16 +228,18 @@ class TabBarTest {
     @Test
     fun `tab click keeps the login exemption line verbatim and adds no haptic`() {
         val src = mainScreenSource()
-        assertTrue(
-            "P40 豁免行必须一字不动地留在页签点选里",
-            src.contains("if (state.overlay != null && state.overlay !is Overlay.Login) state.close()"),
-        )
-        assertTrue("页签点选仍走 state.go(p)", src.contains("state.go(p)"))
-
+        // 评审 Minor#2：豁免行/go() 断言原先落在全文件作用域——同测试已切出 tabBar 子串，
+        // 必须用它，否则 MainScreen 其它位置出现同串也会误判为「页签点选里有」。
         val tabBar = src
             .substringAfter("private fun TabBar(")
             .substringBefore("/** 指示 chip")
         assertTrue("TabBar 须在场（下面几条断言才有意义）", tabBar.isNotEmpty() && tabBar.length < src.length)
+        assertTrue(
+            "P40 豁免行必须一字不动地留在页签点选里（TabBar 段内）",
+            tabBar.contains("if (state.overlay != null && state.overlay !is Overlay.Login) state.close()"),
+        )
+        assertTrue("页签点选仍走 state.go(p)（TabBar 段内）", tabBar.contains("state.go(p)"))
+
         assertFalse(
             "P29：TabBar 不得自带 haptic——震动只经 AppState.go 的「切到其它页」打",
             tabBar.contains("hapticSink"),
@@ -246,7 +270,6 @@ class TabBarTest {
         val state = AppState()
         state.hapticSink = { fired.add(it) }
         rule.setContent {
-            density = LocalDensity.current.density
             ScheduleSyncTheme(darkTheme = false) { MainScreen(state) }
         }
         rule.waitForIdle()
@@ -272,7 +295,6 @@ class TabBarTest {
         val state = AppState(initialOverlay = Overlay.Login)
         state.hapticSink = { fired.add(it) }
         rule.setContent {
-            density = LocalDensity.current.density
             ScheduleSyncTheme(darkTheme = false) { MainScreen(state) }
         }
         rule.waitForIdle()
@@ -296,7 +318,6 @@ class TabBarTest {
     fun `tab tap during a content overlay switches page and closes overlay`() {
         val state = AppState(initialOverlay = Overlay.CourseDetail(courseId = 1))
         rule.setContent {
-            density = LocalDensity.current.density
             ScheduleSyncTheme(darkTheme = false) { MainScreen(state) }
         }
         rule.waitForIdle()
