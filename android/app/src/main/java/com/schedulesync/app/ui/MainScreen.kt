@@ -204,11 +204,13 @@ fun MainScreen(
                 transitionSpec = {
                     // T-09 §3.7.1：编辑页与详情卡同为**纵向弹层**，开合共用同一组 M5 现有常量
                     // （Motion.SheetSpringOffset，与详情卡同参镜像；参数归 T-13，Motion.kt 不碰）；
-                    // 配对/登录两支保持横推 ScreenPush 不动。
+                    // T-10 §3.6：配对浮层 sheet 化后同为纵向弹层（同参镜像）；登录保持横推 ScreenPush。
                     val verticalSheet = targetState is Overlay.CourseDetail ||
                         initialState is Overlay.CourseDetail ||
                         targetState is Overlay.EditCourse ||
-                        initialState is Overlay.EditCourse
+                        initialState is Overlay.EditCourse ||
+                        targetState is Overlay.Pairing ||
+                        initialState is Overlay.Pairing
                     if (verticalSheet) {
                         slideInVertically(Motion.SheetSpringOffset) { it } togetherWith
                             slideOutVertically(Motion.SheetSpringOffset) { it }
