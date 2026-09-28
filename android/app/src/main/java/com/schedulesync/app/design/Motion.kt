@@ -4,6 +4,7 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.unit.IntOffset
@@ -40,4 +41,20 @@ object Motion {
         stiffness = Spring.StiffnessMedium,
         dampingRatio = Spring.DampingRatioNoBouncy,
     )
+
+    // ---------- T-06 §2.4（本任务唯一动效授权：M6 / M9 两项） ----------
+
+    /**
+     * M6 横滑切周（档 A，§3.1.8）：跟手阶段 1:1 无动画；松手越阈 `spring(400, 0.8f)` 并
+     * **传入释放初速**（apple-design「Pass the pointer's release velocity as the spring's
+     * initial velocity」），未越阈同参回弹。 stiffness/dampingRatio 为字面 400/0.8【判断】，
+     * 真机手感可调（MotionTest 钉字面）。
+     */
+    val PageSettle: SpringSpec<Float> = spring(stiffness = 400f, dampingRatio = 0.8f)
+
+    /**
+     * M9 边界阻尼归位：拖拽撞到第一周/整页超界的渐近阻尼后，松手 `spring(400, 1.0f)`
+     * 临界阻尼归位（不过冲回中线，不带初速——边界回拉带初速会越过中线冲进可翻区）。
+     */
+    val PageEdgeSettle: SpringSpec<Float> = spring(stiffness = 400f, dampingRatio = 1.0f)
 }
