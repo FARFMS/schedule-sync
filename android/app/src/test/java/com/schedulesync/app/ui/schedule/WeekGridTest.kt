@@ -5,10 +5,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -19,7 +21,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import com.schedulesync.app.data.CourseEntity
 import com.schedulesync.app.data.Periods
+import com.schedulesync.app.design.DesignTokens
 import com.schedulesync.app.design.ScheduleSyncTheme
+import com.schedulesync.app.design.ScheduleSyncTypography
 import com.schedulesync.app.design.SchedulesyncDefaults
 import com.schedulesync.app.design.contrastRatio
 import org.junit.Assert.assertEquals
@@ -48,7 +52,9 @@ private val GridMonday = LocalDate.of(2026, 9, 28)
  * - O3：列头 sticky——滚动后仍钉在顶部（控制组：首行确已滚出视口）；
  * - A-18：今日第二线索（列头 Semibold + 整列 bgCell 条带）+ 红线走 nowLine、只在今日节内；
  * - A-07：课块文字按底色亮度择黑/白，≥4.5:1、不回退白字；
- * - T4：格高 ≥52dp、纵滚在场、整表无横向滚动、空格/色块 tap 手势不变式。
+ * - T4：格高 ≥52dp、纵滚在场、整表无横向滚动、空格/色块 tap 手势不变式；
+ * - T-05：午休/晚休通栏恒显（空课表同现 ×2）、整行不拆 7 列、锚在第 4/8 节后、
+ *   高 32dp 恒比课程格矮、文字 `textPrimary` on `bgChip`（bodyMedium 居中）。
  *
  * 注：Robolectric 取不到像素（T-03 实测），颜色/接线类断言走「节点语义 + 源码钉」。
  */
@@ -215,14 +221,25 @@ class WeekGridTest {
      * 评审 Important #1：`isNotEmpty()` 只能证明"有条带"，证不了"11 行全有"也证不了"连续"。
      * LazyColumn 惰性组合（实测首帧仅 7 行在树），故逐节滚动遍历 11 行：
      * 每行都须被条带完整覆盖，且每帧视口内相邻段首尾相接（行间 gap 已被条带盖过）。
+     *
+     * T-05 注：行序里插了 2 条通栏 → ① 滚动下标要按 [gridRows] 的行号换算（行号 ≠ 节号）；
+     * ② 通栏不分日列，条带在通栏处必然断开——断口必须**恰好**由一条通栏 chip 占位
+     * （有据可查的分段，不是布局裂缝），否则仍按断言失败处理。
      */
     @Test
     fun `今日条带覆盖列头与全部11行且行间连续 - A18`() {
         setGrid()
+        val rows = gridRows(breakAfter = GridBreakAnchors)
 
         fun stripsNow() = rule.onAllNodesWithTag(TodayColumnTag, useUnmergedTree = true)
             .fetchSemanticsNodes()
             .sortedBy { it.positionInRoot.y }
+
+        fun breaksNow() = rule.onAllNodesWithTag(BreakRowTag, useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .map { it.positionInRoot.y.toFloat() to (it.positionInRoot.y + it.size.height).toFloat() }
+
+        val gapPx = with(rule.density) { GridRowGap.toPx() }
 
         // ① 未滚动帧：列头段须顶天立地（否则列头↔首行之间是断口）
         val header = rule.onNodeWithTag(WeekHeaderTag).fetchSemanticsNode()
@@ -244,11 +261,19 @@ class WeekGridTest {
                 val cur = frame[i]
                 val curTop = cur.positionInRoot.y.toFloat()
                 val prevBottom = prev.positionInRoot.y.toFloat() + prev.size.height
-                assertTrue(
-                    "$where：第 ${i + 1} 段与上一段出现 ${curTop - prevBottom}px 断口" +
-                        "（行间 gap 未被条带盖住 → 条带不连续）",
-                    curTop - prevBottom <= 1f,
-                )
+                val gap = curTop - prevBottom
+                if (gap > 1f) {
+                    // 唯一合法断口 = 一条通栏 chip（chip 顶贴上一行行底，chip 底 + 行内 gap 贴下一行行顶）
+                    val explained = breaksNow().any { (chipTop, chipBottom) ->
+                        kotlin.math.abs(chipTop - prevBottom) <= 2f &&
+                            kotlin.math.abs(curTop - chipBottom) <= gapPx + 2f
+                    }
+                    assertTrue(
+                        "$where：第 ${i + 1} 段与上一段出现 $gap px 断口，且不与任何通栏 chip 对齐" +
+                            "（通栏行内 gap 或布局裂缝）",
+                        explained,
+                    )
+                }
                 assertEquals(
                     "$where：第 ${i + 1} 段须与上一段同列（left 错位）",
                     prev.positionInRoot.x,
@@ -261,7 +286,7 @@ class WeekGridTest {
 
         // ② 逐节滚动：11 行每行的今日列都须有条带，且该帧相邻段连续
         for (p in 1..Periods.MAX_PERIOD) {
-            rule.onNode(hasScrollAction()).performScrollToIndex(p)
+            rule.onNode(hasScrollAction()).performScrollToIndex(rows.indexOf(GridRow.Period(p)))
             rule.waitForIdle()
             val cell = rule.onNodeWithTag(cellTag(1, p)).fetchSemanticsNode()
             val cellTop = cell.positionInRoot.y.toFloat()
@@ -374,6 +399,185 @@ class WeekGridTest {
             "三行时间须各有完整高度、不被行高压扁（实测各段 ${heights.map { dp(it) }}dp）",
             heights.all { it > 0 },
         )
+    }
+
+    // ---------- T-05：休整通栏（午休 / 晚休） ----------
+
+    /**
+     * 滚到第 [afterP] 节行（行号 ≠ 节号，须按 [gridRows] 换算），返回「第 [afterP] 节格 →
+     * 其下方通栏 chip → 第 [afterP]+1 节格」三节点——通栏几何断言的公共取景。
+     */
+    private fun breakSight(afterP: Int): Triple<SemanticsNode, SemanticsNode, SemanticsNode> {
+        val rows = gridRows(breakAfter = GridBreakAnchors)
+        rule.onNode(hasScrollAction()).performScrollToIndex(rows.indexOf(GridRow.Period(afterP)))
+        rule.waitForIdle()
+        val afterCell = rule.onNodeWithTag(cellTag(1, afterP), useUnmergedTree = true)
+            .fetchSemanticsNode()
+        val nextCell = rule.onNodeWithTag(cellTag(1, afterP + 1), useUnmergedTree = true)
+            .fetchSemanticsNode()
+        val midY = (afterCell.positionInRoot.y + afterCell.size.height + nextCell.positionInRoot.y) / 2f
+        val chip = rule.onAllNodesWithTag(BreakRowTag, useUnmergedTree = true).fetchSemanticsNodes()
+            .minByOrNull { c -> kotlin.math.abs(c.positionInRoot.y + c.size.height / 2f - midY) }
+            ?: throw AssertionError("第 $afterP 节后无通栏 chip（T-05 恒显缺失）")
+        return Triple(chip, afterCell, nextCell)
+    }
+
+    @Test
+    fun `午休晚休通栏恒显且空课表也显示 - T05`() {
+        setGrid(courses = emptyList())   // §3.10：空课表也显示（通栏是表格结构不是数据）
+        val rows = gridRows(breakAfter = GridBreakAnchors)
+        assertEquals("11 节 + 2 通栏 = 13 行", 13, rows.size)
+        var maxChips = 0
+        val seen = mutableSetOf<String>()
+        for (i in rows.indices) {
+            rule.onNode(hasScrollAction()).performScrollToIndex(i)
+            rule.waitForIdle()
+            maxChips = maxOf(
+                maxChips,
+                rule.onAllNodesWithTag(BreakRowTag, useUnmergedTree = true).fetchSemanticsNodes().size,
+            )
+            for (label in listOf("午休", "晚休")) {
+                if (rule.onAllNodesWithText(label, useUnmergedTree = true)
+                        .fetchSemanticsNodes().isNotEmpty()
+                ) {
+                    seen += label
+                }
+            }
+        }
+        assertEquals("须有某一帧同现 2 条通栏 chip（BreakRow×2）", 2, maxChips)
+        assertEquals("午休/晚休两条文字都须渲染过", setOf("午休", "晚休"), seen)
+
+        val src = weekGridSource()
+        assertTrue(
+            "行序接线须传锚点（恒显与 courses 无关）",
+            src.contains("gridRows(breakAfter = GridBreakAnchors)"),
+        )
+        assertTrue(
+            "Break 分支必须真渲染（传参已扣高，空渲染 = 2×32dp 空白，硬约束 #1）",
+            src.contains("is GridRow.Break -> BreakRow(row.label)"),
+        )
+        assertTrue(
+            "均分扣高须取自行序里的通栏数（公式含 2 通栏）",
+            src.contains("rows.count { it is GridRow.Break }"),
+        )
+    }
+
+    @Test
+    fun `满课表下通栏仍恒显 - 与数据无关 - T05`() {
+        setGrid(
+            courses = listOf(
+                course(id = 1, name = "高等数学", day = 1, ps = 1, pe = 4, colorIndex = 0, location = "教301"),
+                course(id = 2, name = "大学英语", day = 2, ps = 5, pe = 8, colorIndex = 1),
+                course(id = 3, name = "数据结构", day = 3, ps = 9, pe = 11, colorIndex = 2),
+            ),
+        )
+        breakSight(4)
+        rule.onNodeWithText("午休").assertExists()
+        breakSight(8)
+        rule.onNodeWithText("晚休").assertExists()
+    }
+
+    @Test
+    fun `通栏整行一通到底不拆7列 - T05`() {
+        setGrid()
+        val (chip, _, _) = breakSight(4)
+        val header = rule.onNodeWithTag(WeekHeaderTag).fetchSemanticsNode()
+        assertEquals(
+            "通栏宽度 = 整行宽（含时间列区域，不从第 1 天列才开始）",
+            header.size.width.toFloat(),
+            chip.size.width.toFloat(),
+            1f,
+        )
+        assertEquals(
+            "通栏左缘须与整行左缘对齐",
+            header.positionInRoot.x,
+            chip.positionInRoot.x,
+            1f,
+        )
+        // 通栏带内不得落进任何节次格（一条就是一条，不按 7 列拆格/不与课程串行）
+        val top = chip.positionInRoot.y.toFloat()
+        val bottom = top + chip.size.height
+        var checkedCells = 0
+        for (d in 1..7) for (p in intArrayOf(4, 5)) {
+            val node = runCatching {
+                rule.onNodeWithTag(cellTag(d, p), useUnmergedTree = true).fetchSemanticsNode()
+            }.getOrNull() ?: continue
+            checkedCells++
+            val cy = node.positionInRoot.y.toFloat()
+            assertTrue(
+                "第 $d 天第 $p 节格与通栏带重叠（通栏串行/拆列）",
+                cy + node.size.height <= top + 1f || cy >= bottom - 1f,
+            )
+        }
+        assertTrue("须实际检查过通栏带邻近的节次格（防空转）", checkedCells >= 2)
+        // 同一带内只允许 1 条 chip（若按 7 列拆格，同带会出现 7 段）
+        val inBand = rule.onAllNodesWithTag(BreakRowTag, useUnmergedTree = true).fetchSemanticsNodes()
+            .count {
+                val y = it.positionInRoot.y.toFloat()
+                y < bottom && y + it.size.height > top
+            }
+        assertEquals("同一通栏带内只有 1 条 chip（不拆列）", 1, inBand)
+    }
+
+    @Test
+    fun `通栏文字textPrimary居中且bodyMedium - T05`() {
+        setGrid()
+        val (chip, _, _) = breakSight(4)
+        val style = styleOf("午休")
+        assertEquals(
+            "控制器 T-01 裁定：通栏文字须 textPrimary on bgChip",
+            DesignTokens.Light.textPrimary,
+            style.color,
+        )
+        assertNotEquals(
+            "textSecondary on bgChip 实测 4.44:1 <4.5 不达标，不得用（T-01 known-below 承接本实现）",
+            DesignTokens.Light.textSecondary,
+            style.color,
+        )
+        assertEquals("字号须 bodyMedium（简报 §3.1.5 保留）", ScheduleSyncTypography.bodyMedium.fontSize, style.fontSize)
+        val ratio = contrastRatio(DesignTokens.Light.textPrimary, DesignTokens.Light.bgChip)
+        assertTrue("textPrimary on bgChip 对比 $ratio 须 ≥4.5:1", ratio >= 4.5)
+
+        val text = rule.onNodeWithText("午休", useUnmergedTree = true).fetchSemanticsNode()
+        val chipCx = chip.positionInRoot.x + chip.size.width / 2f
+        val chipCy = chip.positionInRoot.y + chip.size.height / 2f
+        val textCx = text.positionInRoot.x + text.size.width / 2f
+        val textCy = text.positionInRoot.y + text.size.height / 2f
+        assertTrue("文字须水平居中（偏差 ${textCx - chipCx}px）", kotlin.math.abs(textCx - chipCx) <= 3f)
+        assertTrue("文字须垂直居中（偏差 ${textCy - chipCy}px）", kotlin.math.abs(textCy - chipCy) <= 3f)
+
+        val body = weekGridSource().substringAfter("private fun BreakRow")
+            .substringBefore("private fun WeekHeader")
+        assertTrue("通栏底须 bgChip token", body.contains("tokens.bgChip"))
+        assertTrue("通栏圆角须 R-sm(8dp)", body.contains("SchedulesyncDefaults.Radius.Sm"))
+        assertTrue("通栏须整行 fillMaxWidth（不拆列）", body.contains("fillMaxWidth()"))
+        assertFalse("通栏文字不得残留 textSecondary", body.contains("tokens.textSecondary"))
+    }
+
+    @Test
+    fun `通栏锚在第4与第8节后且高度恒比课程格矮 - T05`() {
+        setGrid()
+        val gapPx = with(rule.density) { GridRowGap.toPx() }
+        for (afterP in intArrayOf(4, 8)) {
+            val (chip, afterCell, nextCell) = breakSight(afterP)
+            assertEquals(
+                "第 $afterP 节后：通栏顶须紧贴该节行行底（格底 + 行内 gap）",
+                afterCell.positionInRoot.y + afterCell.size.height + gapPx,
+                chip.positionInRoot.y.toFloat(),
+                2f,
+            )
+            assertEquals(
+                "第 $afterP 节后：通栏底 + 行内 gap = 下一节行行顶（无缝无叠）",
+                chip.positionInRoot.y + chip.size.height + gapPx,
+                nextCell.positionInRoot.y.toFloat(),
+                2f,
+            )
+            assertEquals("通栏高须 = GridBreakHeight(32dp)", 32f, dp(chip.size.height), 1f)
+            assertTrue(
+                "通栏 ${dp(chip.size.height)}dp 须比课程格 ${dp(afterCell.size.height)}dp 矮（§3.1.5）",
+                dp(chip.size.height) < dp(afterCell.size.height),
+            )
+        }
     }
 
     // ---------- 手势不变式（spec 5.3，红线） ----------

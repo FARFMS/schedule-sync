@@ -84,7 +84,11 @@ internal fun gridMinCellHeight(fontScale: Float): Dp =
 /** §3.1.1 行间 gap 4dp。 */
 internal val GridRowGap = 4.dp
 
-/** §3.1.1 休整通栏高 32dp（恒比课程格矮）——T-05 渲染用，T-04 只入行模型与均分公式。 */
+/**
+ * §3.1.1 休整通栏高 32dp（恒比课程格矮——下限 [GridCellMinHeight]=52dp 保证恒成立）。
+ * T-04 入行模型与均分公式，T-05 渲染消费（[BreakRow]）；简报 0.55×cellH【判断】在
+ * 52dp 下限处约合 0.6、真机可微调，取值由本常量单点收口。
+ */
 internal val GridBreakHeight = 32.dp
 
 /** 断言定位用 tag（WeekGridTest 消费）。 */
@@ -93,12 +97,15 @@ internal const val GridCellTag = "grid_cell"
 internal const val TodayColumnTag = "today_column"
 internal const val NowLineTag = "now_line"
 
+/** 休整通栏 chip 的 tag（WeekGridTest 消费：恒显 / 整行不拆列 / 高度 / 位置断言）。 */
+internal const val BreakRowTag = "break_row"
+
 /**
- * 网格行模型（T-04 结构预留 / O1）：节次行 + 休整通栏行。
+ * 网格行模型（T-04 结构预留 / O1，T-05 收口）：节次行 + 休整通栏行。
  *
  * - [Period]：1..11 节（O1 保 11 节，不裁目标图 10 节）；
- * - [Break]：休整通栏（§3.1.5 整行一通到底、不拆 7 列）——**T-05 才渲染**，
- *   本轮 [gridRows] 不产生它，但行序、均分公式与 `items` 分支都已容纳。
+ * - [Break]：休整通栏（§3.1.5 整行一通到底、不拆 7 列）——**T-05 已渲染**（[BreakRow]），
+ *   行序、均分公式（[gridHeights] 按 breakCount 扣高）与 `items` 分支同轮接线，无 ~64dp 空白陷阱。
  */
 internal sealed interface GridRow {
     /** 一节次一行：时间列 + 7 天格。 */
@@ -109,10 +116,19 @@ internal sealed interface GridRow {
 }
 
 /**
+ * §3.1.5 休整通栏锚点（T-05）：第 4 节后「午休」、第 8 节后「晚休」。
+ *
+ * 锚的是 `Periods.kt` 真实空档——第 4 节 11:40 收 → 第 5 节 14:00 起、
+ * 第 8 节 17:40 收 → 第 9 节 19:00 起（数据零改动，O1 保 11 节）；
+ * 用意即「上/下午/晚上三段被分隔开」（A-04 / hig layout.md › Visual hierarchy）。
+ */
+internal val GridBreakAnchors: Map<Int, String> = mapOf(4 to "午休", 8 to "晚休")
+
+/**
  * 行序构造：1..periods 逐节，锚点命中则在其后插通栏行。
  *
- * T-04 调 `gridRows()`（保 11 节、无通栏）；T-05 只需改传参
- * `gridRows(breakAfter = mapOf(4 to "午休", 8 to "晚休"))`，其余结构不动。
+ * 默认入参不带锚点（纯函数无副作用）；生产接线在 [WeekGrid] ——
+ * `gridRows(breakAfter = GridBreakAnchors)`，与 `courses` 无关 → 空课表恒显（§3.10）。
  */
 internal fun gridRows(
     periods: Int = Periods.MAX_PERIOD,
@@ -182,6 +198,10 @@ internal fun courseBlockTextColor(bg: Color): Color =
  * - **行高按可用高均分（§3.1.1；下限 ≥52dp，[gridMinCellHeight] 随 fontScale 抬高）**：吃满屏、超出走纵滚（A-03/T4）；
  * - **左右不溢出（§3.1.2）**：每行 = 时间列(48dp 固定) + 7×`weight(1f)`，整表无横向滚动，
  *   切周只靠外层横滑手势（T-06 在 `SchedulePageImpl`，本层不做）；
+ * - **休整通栏（§3.1.5 / A-04，T-05）**：第 4 节后「午休」、第 8 节后「晚休」整行一通到底
+ *   （不拆 7 列，宽度=整行），底 `bgChip` + 圆角 R-sm + `bodyMedium` `textPrimary` 居中，
+ *   高 [GridBreakHeight] 恒比课程格矮；**恒显**——行序只由 [GridBreakAnchors] 决定，
+ *   与 `courses` 无关，空课表也显示（它是表格结构不是数据，§3.10）；
  * - **课块**：底色 `CoursePalette[colorIndex]` 不动；文字按亮度择黑白（A-07）、
  *   `labelSmall` + `maxLines = 2` 省略；空格底 `bgCell`（A-09）；
  * - **红线**：保留 60s tick，色走语义 token `nowLine`（A-18 硬编码归零）。
@@ -227,7 +247,8 @@ fun WeekGrid(
             // 列头实测高：stickyHeader 与行同住滚动容器，从可用高里扣掉才是 §3.1.1 的 H。
             // 首帧量到 0 → 帧间回算一次收敛（列头高度与 cellH 无关，不构成布局循环）。
             var headerPx by remember { mutableStateOf(0) }
-            val rows = remember { gridRows() }     // T-05：此处传 breakAfter 锚点即插通栏
+            // T-05：传锚点即插通栏（恒显——只由锚点决定，与 courses 无关，空课表也显示）
+            val rows = remember { gridRows(breakAfter = GridBreakAnchors) }
             val periodCount = rows.count { it is GridRow.Period }
             val breakCount = rows.count { it is GridRow.Break }
             val heights = gridHeights(
@@ -253,8 +274,9 @@ fun WeekGrid(
                 items(rows) { row ->
                     when (row) {
                         // T-05 落点：午休/晚休通栏（bgChip + R-sm + bodyMedium 居中、恒显）。
-                        // 本轮 gridRows() 不产生 Break → 不渲染（O1 保 11 节，节奏由 T-05 收口）。
-                        is GridRow.Break -> {}
+                        // 与上面 gridRows(breakAfter=…) 的传参同轮落地——gridHeights 已按
+                        // breakCount 扣高，此处若空渲染就会留下 2×32dp 空白（简报硬约束 #1）。
+                        is GridRow.Break -> BreakRow(row.label)
 
                         is GridRow.Period -> {
                             val p = row.n
@@ -410,6 +432,45 @@ fun WeekGrid(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * 休整通栏（§3.1.5 / A-04，T-05）：午休（第 4 节后）/ 晚休（第 8 节后）的整行一通到底灰条。
+ *
+ * - **整行不拆 7 列**：外层 `Row` 与节次行同宽（时间列区域也在通栏里），chip `fillMaxWidth()`，
+ *   不做 `weight` 分格、不加时间列缩进——一条就是一条（评审重点；目标效果图同此）；
+ * - **高 [GridBreakHeight]（32dp）恒比课程格矮**（行高下限 [GridCellMinHeight]=52dp 恒成立）；
+ *   行内尾随 [GridRowGap] 与节次行同构 → 与 `gridHeights` 的
+ *   `cell×11 + breakH×2 + gap×13` 逐项对得上（不产生空白/重叠）；
+ * - **用色（控制器 T-01 裁定，覆盖 §2.2 字面）**：底 `bgChip` + 文字 **`textPrimary`**
+ *   （`textSecondary` on `bgChip` 实测 4.44:1 < 4.5 不达标；T-01 埋的 known-below 守护注释
+ *   「休整栏用色规则改 textPrimary on bgChip，承接于 T-05」即指本处）；
+ * - **恒显**：不读 `courses`，空课表照常渲染（§3.10：它是表格结构不是数据）。
+ */
+@Composable
+private fun BreakRow(label: String) {
+    val tokens = LocalDesignTokens.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(GridBreakHeight + GridRowGap),   // 内容 32dp + 行内尾随 gap（同节次行）
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(GridBreakHeight)
+                .clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Sm))
+                .background(tokens.bgChip)
+                .testTag(BreakRowTag),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = tokens.textPrimary,   // T-01 裁定：不取 textSecondary（4.44:1 不达标）
+            )
         }
     }
 }

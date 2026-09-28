@@ -12,12 +12,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalTime
 
 /**
  * T-04 §3.1 结构纯函数断言（Dp/Color/ColorScheme 都是纯 JVM 对象，不起 Robolectric）：
  *
- * - 行高均分：吃满可用高（A-03/T4）、52dp 下限触发纵滚、休整通栏占位参与均分（T-05 预留）；
- * - 行模型：O1 保 11 节、通栏行只预留不渲染、T-05 锚点在第 4/8 节后；
+ * - 行高均分：吃满可用高（A-03/T4）、52dp 下限触发纵滚、休整通栏占位参与均分（T-05：breakCount=2）；
+ * - 行模型：O1 保 11 节、通栏锚在第 4/8 节后且对齐 `Periods` 真实空档（T-05）；
  * - A-07 课块文字色：8 色板全部 ≥4.5:1 且不回退白字（白字 8/8 不达标）；
  * - A-18 今日列头底色（bgCell）上 themeA 的文字对比度（两主题）。
  */
@@ -64,7 +65,11 @@ class WeekGridStructureTest {
     }
 
     @Test
-    fun `休整通栏占位参与均分 - T05 预留`() {
+    fun `均分公式含2通栏占位且通栏恒比课程格矮 - T05`() {
+        assertTrue(
+            "通栏高 ${GridBreakHeight} 须恒比课程格下限 ${GridCellMinHeight} 矮（§3.1.5）",
+            GridBreakHeight < GridCellMinHeight,
+        )
         val withBreaks = gridHeights(
             available = 760.dp,
             periods = Periods.MAX_PERIOD,
@@ -93,10 +98,10 @@ class WeekGridStructureTest {
         )
     }
 
-    // ---------- 行模型（O1 保 11 节 + T-05 通栏预留） ----------
+    // ---------- 行模型（O1 保 11 节 + T-05 通栏锚点） ----------
 
     @Test
-    fun `行模型默认保11节且不含通栏`() {
+    fun `行模型默认入参不带锚点且保11节`() {
         val rows = gridRows()
         assertEquals("O1：数据保 11 节，不做目标图 10 节裁剪", Periods.MAX_PERIOD, rows.size)
         assertEquals(
@@ -104,12 +109,15 @@ class WeekGridStructureTest {
             (1..Periods.MAX_PERIOD).toList(),
             rows.filterIsInstance<GridRow.Period>().map { it.n },
         )
-        assertTrue("T-04 不渲染通栏（T-05 才插）", rows.none { it is GridRow.Break })
+        assertTrue(
+            "纯函数默认入参不带锚点（通栏由 WeekGrid 显式传 GridBreakAnchors，见 WeekGridTest 源码钉）",
+            rows.none { it is GridRow.Break },
+        )
     }
 
     @Test
-    fun `通栏行可按锚点插入 - T05 预留`() {
-        val rows = gridRows(breakAfter = mapOf(4 to "午休", 8 to "晚休"))
+    fun `通栏行按锚点插在第4后与第8后 - T05`() {
+        val rows = gridRows(breakAfter = GridBreakAnchors)
         assertEquals("11 节 + 2 通栏 = 13 行", 13, rows.size)
         assertEquals(GridRow.Period(1), rows[0])
         assertEquals(GridRow.Period(4), rows[3])
@@ -119,6 +127,36 @@ class WeekGridStructureTest {
         assertEquals("晚休通栏落在第 8 节后", GridRow.Break(8, "晚休"), rows[9])
         assertEquals(GridRow.Period(9), rows[10])
         assertEquals(GridRow.Period(11), rows[12])
+        assertEquals(
+            "通栏恰好 2 条（= gridHeights 的 breakCount，均分公式按 2 条扣高）",
+            2,
+            rows.count { it is GridRow.Break },
+        )
+        assertEquals(
+            "锚点常量钉死为 {4:午休, 8:晚休}",
+            mapOf(4 to "午休", 8 to "晚休"),
+            GridBreakAnchors,
+        )
+    }
+
+    @Test
+    fun `锚点对齐Periods真实空档且数据零改动 - T05`() {
+        // 硬约束 #5：锚 = Periods.kt 的真实空档（11:40→14:00 / 17:40→19:00），Periods 数据零改动
+        assertEquals("第 4 节 11:40 收（午休空档起点）", LocalTime.of(11, 40), Periods.timeOf(4).second)
+        assertEquals("第 5 节 14:00 起（午休空档终点）", LocalTime.of(14, 0), Periods.timeOf(5).first)
+        assertEquals("第 8 节 17:40 收（晚休空档起点）", LocalTime.of(17, 40), Periods.timeOf(8).second)
+        assertEquals("第 9 节 19:00 起（晚休空档终点）", LocalTime.of(19, 0), Periods.timeOf(9).first)
+        assertEquals("O1 保 11 节", 11, Periods.MAX_PERIOD)
+        // 锚点两侧必须是真空档（不在任何节次区间内），否则通栏会盖住课程
+        for (n in 1..Periods.MAX_PERIOD) {
+            val (s, e) = Periods.timeOf(n)
+            for (gapMid in listOf(LocalTime.of(12, 50), LocalTime.of(18, 20))) {
+                assertTrue(
+                    "$gapMid 不得落在第 $n 节区间 $s-$e 内（锚点须是真空档）",
+                    gapMid.isBefore(s) || !gapMid.isBefore(e),
+                )
+            }
+        }
     }
 
     @Test

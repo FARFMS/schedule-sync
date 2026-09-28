@@ -114,7 +114,8 @@ class ThemeContrastTest {
         }
         // known-below 反向守护（R1）：亮色 outline/textTertiary 在分组底 2.92、chip 底 2.77 均 <3，
         // 故控件描边与 ≥18sp 大字只准落页面/卡片底——任一将来变得达标或更差都会红。
-        // §2.2 休整栏用色规则将改 textPrimary on bgChip，承接于 T-05（控制器裁定）；本守护钉住当前规范矛盾。
+        // §2.2 休整栏用色规则改 textPrimary on bgChip——承接方 T-05 已落地于 WeekGrid.BreakRow
+        // （`color = tokens.textPrimary` on `tokens.bgChip`）；本守护钉住 textSecondary 的规范矛盾。
         assertKnownBelow(t.outline, t.bgCell, 3.0, 2.92, "亮 outline/bgCell")
         assertKnownBelow(t.outline, t.bgChip, 3.0, 2.77, "亮 outline/bgChip")
         assertKnownBelow(t.textTertiary, t.bgCell, 3.0, 2.92, "亮 textTertiary/bgCell")
@@ -189,7 +190,8 @@ class ThemeContrastTest {
         // known-below 反向守护 + 数值 pin（R1，镜像 themeB 的 <4.5 范式）：
         // 三组已知 <4.5 的 chip 底组合被降档放行，这里补反向断言——将来 textSecondary/warning/themeA
         // 任一取值漂移（变达标或更差）都会红，逼人重新审视规范矛盾，而不是让 4.5 线事实上消失。
-        // §2.2 休整栏用色规则将改 textPrimary on bgChip，承接于 T-05（控制器裁定）；本守护钉住当前规范矛盾。
+        // §2.2 休整栏用色规则改 textPrimary on bgChip——承接方 T-05 已落地于 WeekGrid.BreakRow
+        // （`color = tokens.textPrimary` on `tokens.bgChip`）；本守护钉住 textSecondary 的规范矛盾。
         assertKnownBelow(t.textSecondary, t.bgChip, 4.5, 4.44, "亮 textSecondary/bgChip")
         assertKnownBelow(t.warning, t.bgChip, 4.5, 4.41, "亮 warning/bgChip")
         assertKnownBelow(SchedulesyncDefaults.PairColorA, t.bgChip, 4.5, 4.34, "themeA 亮/bgChip")
