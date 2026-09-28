@@ -32,9 +32,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -43,6 +45,7 @@ import com.schedulesync.app.auth.AuthRepository
 import com.schedulesync.app.design.AppCard
 import com.schedulesync.app.design.HapticLevel
 import com.schedulesync.app.design.Motion
+import com.schedulesync.app.design.SchedulesyncDefaults
 import com.schedulesync.app.network.ApiException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -62,6 +65,17 @@ internal fun loginErrorText(code: String?): String = when (code) {
     "bad_credentials" -> "用户名或密码不对"
     else -> "网络异常，稍后再试"
 }
+
+/**
+ * 行内动态校验（§3.2.4「失焦即校验，扩展到输入即校验」）：**空值不报错**——
+ * 还没输入不算错（提交时由按钮的严格校验兜底），非空才判格式。
+ * 用户名镜像服务端 [UsernameRegex]，密码 ≥6 位；文案与提交态一致（同一套措辞）。
+ */
+internal fun liveUsernameError(value: String): String? =
+    if (value.isNotEmpty() && !UsernameRegex.matches(value)) "3-32 位，小写字母/数字/下划线" else null
+
+internal fun livePasswordError(value: String): String? =
+    if (value.isNotEmpty() && value.length < 6) "密码至少 6 位" else null
 
 /**
  * 登录/注册 overlay（简报结构级规格）：居中 AppCard，登录/注册两 tab 切换（Motion.TabMorph）；
@@ -101,61 +115,84 @@ fun LoginOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                // 登录/注册 tab：胶囊随 Motion.TabMorph 滑动 morph
+                // 登录/注册 tab：胶囊随 Motion.TabMorph 滑动 morph（动效归 M3/T-13，消费保持现状）。
+                // T2/A-06 根因（§3.2.1 两套坐标系）：容器先收 R-md 内 padding，**滑块与两个
+                // weight(1f) tab 共用同一坐标**——BoxWithConstraints 的 maxWidth 就是内层坐标系，
+                // cellW = maxWidth/2 = 每个 tab 的分格，滑块 x 只有 0 / cellW 两档 →「注册」必在正中。
+                // 阴影 §2.3 a 方案：shadow(shape, clip = true) 先裁后影，容器 14dp 与滑块 10dp（同心）
+                // 四角同形，内侧直角消失。
                 BoxWithConstraints(
                     Modifier
                         .fillMaxWidth()
                         .height(46.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                        .shadow(
+                            elevation = SchedulesyncDefaults.Elevation.Floating,
+                            shape = RoundedCornerShape(SchedulesyncDefaults.Radius.Md),
+                            clip = true,
+                        )
+                        .clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Md))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(SchedulesyncDefaults.Space.Xs),   // §3.2.1 内 padding 4dp
                 ) {
-                    val half = maxWidth / 2
+                    val cellW = maxWidth / 2
                     val progress by animateFloatAsState(
                         targetValue = if (register) 1f else 0f,
                         animationSpec = Motion.TabMorph,
                         label = "loginTabMorph",
                     )
-                    Box(
-                        Modifier
-                            .align(Alignment.CenterStart)
-                            .padding(start = 4.dp, top = 4.dp, bottom = 4.dp)
-                            .offset { IntOffset((progress * (half - 8.dp).toPx()).roundToInt(), 0) }
-                            .width(half - 8.dp)
-                            .fillMaxHeight()
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(MaterialTheme.colorScheme.surface),
-                    )
-                    Row(Modifier.fillMaxSize()) {
-                        LoginTab(label = "登录", selected = !register, modifier = Modifier.weight(1f)) {
-                            register = false
-                            userError = null; passError = null; formError = null
-                        }
-                        LoginTab(label = "注册", selected = register, modifier = Modifier.weight(1f)) {
-                            register = true
-                            userError = null; passError = null; formError = null
+                    Box(Modifier.fillMaxSize()) {
+                        Box(
+                            Modifier
+                                .align(Alignment.CenterStart)
+                                .offset { IntOffset((progress * cellW.toPx()).roundToInt(), 0) }
+                                .width(cellW)
+                                .fillMaxHeight()
+                                .shadow(
+                                    elevation = SchedulesyncDefaults.Elevation.Floating,
+                                    // 10dp = R-md 14 − 内距 4：与容器外圈同心，内侧不再露直角
+                                    shape = RoundedCornerShape(SchedulesyncDefaults.Radius.Md - SchedulesyncDefaults.Space.Xs),
+                                    clip = true,
+                                )
+                                .clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Md - SchedulesyncDefaults.Space.Xs))
+                                .background(MaterialTheme.colorScheme.surface)
+                                .testTag("loginTabSlider"),
+                        )
+                        Row(Modifier.fillMaxSize()) {
+                            LoginTab(label = "登录", selected = !register, modifier = Modifier.weight(1f)) {
+                                register = false
+                                userError = null; passError = null; formError = null
+                            }
+                            LoginTab(label = "注册", selected = register, modifier = Modifier.weight(1f)) {
+                                register = true
+                                userError = null; passError = null; formError = null
+                            }
                         }
                     }
                 }
 
-                // 用户名：输入即滤非法字符；失焦校验镜像服务端
+                // 用户名：输入即滤非法字符；失焦/输入即校验（§3.2.4 动态校验，行内 bodySmall + error）
                 OutlinedTextField(
                     value = username,
                     onValueChange = { v ->
                         username = normalizeUsername(v)
-                        if (userError != null) userError = null
+                        userError = liveUsernameError(username)   // 输入即校验：改对即清除
                     },
                     label = { Text("用户名") },
                     singleLine = true,
                     isError = userError != null,
                     supportingText = userError?.let { msg ->
-                        { Text(msg, color = MaterialTheme.colorScheme.error) }
+                        {
+                            Text(
+                                msg,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
                         .onFocusEvent { f ->
-                            if (!f.isFocused && username.isNotEmpty() && !UsernameRegex.matches(username)) {
-                                userError = "3-32 位，小写字母/数字/下划线"
-                            }
+                            if (!f.isFocused) userError = liveUsernameError(username)   // 失焦即校验
                         },
                 )
 
@@ -164,7 +201,7 @@ fun LoginOverlay(
                     value = password,
                     onValueChange = { v ->
                         password = v
-                        if (passError != null) passError = null
+                        passError = livePasswordError(v)   // 输入即校验
                         if (formError != null) formError = null
                     },
                     label = { Text("密码") },
@@ -172,16 +209,20 @@ fun LoginOverlay(
                     visualTransformation = PasswordVisualTransformation(),
                     isError = passError != null,
                     supportingText = when {
-                        passError != null -> ({ Text(passError!!, color = MaterialTheme.colorScheme.error) })
-                        register -> ({ Text("至少 6 位") })
+                        passError != null -> ({
+                            Text(
+                                passError!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        })
+                        register -> ({ Text("至少 6 位", style = MaterialTheme.typography.bodySmall) })
                         else -> null
                     },
                     modifier = Modifier
                         .fillMaxWidth()
                         .onFocusEvent { f ->
-                            if (!f.isFocused && password.isNotEmpty() && password.length < 6) {
-                                passError = "密码至少 6 位"
-                            }
+                            if (!f.isFocused) passError = livePasswordError(password)   // 失焦即校验
                         },
                 )
 
