@@ -117,43 +117,45 @@ class LoginOverlayTest {
     @Test
     fun `capsule source - shared cell coordinates, shadow clip and R-md token`() {
         val src = loginOverlaySource()
+        // 先剥行内/整行注释再钉字面——否则注释里写的 `clip = true` 会把计数抬高（M3 突变实测存活）
+        val code = src.lines().joinToString("\n") { it.substringBefore("//") }
 
         // §3.2.1 坐标统一（A-06 根因修法）
-        assertTrue("滑块与 tab 须共用 BoxWithConstraints 的 cellW = maxWidth / 2", src.contains("cellW = maxWidth / 2"))
-        assertTrue("滑块位移只乘 cellW（x ∈ {0, cellW}）", src.contains("(progress * cellW.toPx())"))
-        assertFalse("旧两套坐标 `half - 8.dp` 必须消失", src.contains("half - 8.dp"))
-        assertFalse("旧 `val half` 分段必须消失", src.contains("val half"))
+        assertTrue("滑块与 tab 须共用 BoxWithConstraints 的 cellW = maxWidth / 2", code.contains("cellW = maxWidth / 2"))
+        assertTrue("滑块位移只乘 cellW（x ∈ {0, cellW}）", code.contains("(progress * cellW.toPx())"))
+        assertFalse("旧两套坐标 `half - 8.dp` 必须消失", code.contains("half - 8.dp"))
+        assertFalse("旧 `val half` 分段必须消失", code.contains("val half"))
 
         // §2.3 a 方案：先裁后影，容器与滑块各一处
-        assertEquals("容器与滑块各一处 .shadow(（a+b 同做）", 2, Regex("""\.shadow\(""").findAll(src).count())
+        assertEquals("容器与滑块各一处 .shadow(（a+b 同做）", 2, Regex("""\.shadow\(""").findAll(code).count())
         assertTrue(
             "两处 shadow 都必须 clip = true（阴影严格沿 shape 四角走，内侧直角消失）",
-            Regex("""clip = true""").findAll(src).count() >= 2,
+            Regex("""clip = true""").findAll(code).count() >= 2,
         )
 
         // R-md token 化（硬约束 4：12 → 14）
-        assertTrue("容器圆角须走 R-md token", src.contains("RoundedCornerShape(SchedulesyncDefaults.Radius.Md)"))
-        assertFalse("旧 12dp 硬编码必须消失", src.contains("12.dp"))
+        assertTrue("容器圆角须走 R-md token", code.contains("RoundedCornerShape(SchedulesyncDefaults.Radius.Md)"))
+        assertFalse("旧 12dp 硬编码必须消失", code.contains("12.dp"))
         assertTrue(
             "滑块圆角 10dp 须由 R-md − 内距推导（与容器同心）",
-            src.contains("RoundedCornerShape(SchedulesyncDefaults.Radius.Md - SchedulesyncDefaults.Space.Xs)"),
+            code.contains("RoundedCornerShape(SchedulesyncDefaults.Radius.Md - SchedulesyncDefaults.Space.Xs)"),
         )
-        assertTrue("内 padding 4dp 须走 Space.Xs token", src.contains(".padding(SchedulesyncDefaults.Space.Xs)"))
+        assertTrue("内 padding 4dp 须走 Space.Xs token", code.contains(".padding(SchedulesyncDefaults.Space.Xs)"))
 
         // §3.2.4 行内校验接线
-        assertTrue("用户名输入即校验", src.contains("userError = liveUsernameError(username)"))
-        assertTrue("密码输入即校验", src.contains("passError = livePasswordError(v)"))
-        assertTrue("错误行内用 bodySmall + error（不弹系统层）", src.contains("style = MaterialTheme.typography.bodySmall"))
+        assertTrue("用户名输入即校验", code.contains("userError = liveUsernameError(username)"))
+        assertTrue("密码输入即校验", code.contains("passError = livePasswordError(v)"))
+        assertTrue("错误行内用 bodySmall + error（不弹系统层）", code.contains("style = MaterialTheme.typography.bodySmall"))
 
         // 门语义源码哨兵（行为断言在 AppStateTest / WindowInsetsTest / TabBarTest）
-        assertTrue("门①不透明底", src.contains(".background(MaterialTheme.colorScheme.surface)"))
-        assertTrue("门②整屏 pointer 消费（no-op 吞点击）", src.contains(".pointerInput(Unit) { detectTapGestures { } }"))
+        assertTrue("门①不透明底", code.contains(".background(MaterialTheme.colorScheme.surface)"))
+        assertTrue("门②整屏 pointer 消费（no-op 吞点击）", code.contains(".pointerInput(Unit) { detectTapGestures { } }"))
         assertTrue(
             "门②' imePadding 在 pointerInput 之后（链序：底与消费仍是整个 fillMaxSize）",
-            src.indexOf(".pointerInput(Unit)") < src.indexOf(".imePadding()"),
+            code.indexOf(".pointerInput(Unit)") < code.indexOf(".imePadding()"),
         )
-        assertTrue("门③仅登录/注册成功才关闭（dismissGate 唯一出口）", src.contains("state.dismissGate()"))
-        assertTrue("动效仍消费 Motion.TabMorph（M3 归 T-13，未顺手改）", src.contains("animationSpec = Motion.TabMorph"))
+        assertTrue("门③仅登录/注册成功才关闭（dismissGate 唯一出口）", code.contains("state.dismissGate()"))
+        assertTrue("动效仍消费 Motion.TabMorph（M3 归 T-13，未顺手改）", code.contains("animationSpec = Motion.TabMorph"))
     }
 
     // ---------- §3.2.4 行内动态校验 ----------
