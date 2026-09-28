@@ -282,6 +282,8 @@ class PairingSheetTest {
 
         assertEquals("与详情卡同值（共用 DetailScrimAlpha 字面）", 0.32f, DetailScrimAlpha, 0f)
         assertTrue("配对 scrim 消费共享基线常量（非自造 0.32）", pairing.contains("DetailScrimAlpha"))
+        assertTrue("scrim 静止态 else 分支走共享基线字面（突变敏感）", pairing.contains("else -> DetailScrimAlpha"))
+        assertFalse("无自造 0.32 字面", pairing.contains("0.32"))
         assertTrue("配对 scrim 消费共享变浅映射", pairing.contains("detailScrimAlpha(drag.rawOffsetPx"))
         assertTrue("底色 Black@32% 字面", pairing.contains("Color.Black.copy(alpha = alpha)"))
         assertTrue(
