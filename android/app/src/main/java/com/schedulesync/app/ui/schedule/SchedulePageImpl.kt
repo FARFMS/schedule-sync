@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +32,7 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.schedulesync.app.data.CourseEntity
@@ -37,7 +40,9 @@ import com.schedulesync.app.data.Periods
 import com.schedulesync.app.data.TeachingWeek
 import com.schedulesync.app.design.HapticLevel
 import com.schedulesync.app.design.Haptics
+import com.schedulesync.app.design.LocalDesignTokens
 import com.schedulesync.app.design.Motion
+import com.schedulesync.app.design.SchedulesyncDefaults
 import com.schedulesync.app.ui.AppState
 import com.schedulesync.app.ui.EditDraft
 import com.schedulesync.app.ui.Overlay
@@ -252,6 +257,20 @@ fun SchedulePageImpl(
                 if (weekNumber >= 1) "第 $weekNumber 周" else "开学前",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
+            )
+        }
+
+        // ---- §3.10 空课表引导（A-15）：空课表不只顶栏「暂无课程」——引导行 + 网格照常渲染 ----
+        // 位置【判断】：字面是「列头下方」，而列头在 WeekGrid 内部（本任务不碰 WeekGrid、
+        // 77 空格子结构不动）→ 就近置于顶栏与网格之间；文案单源 [EmptyGuideText]（§3.10 逐字）。
+        if (courses.isEmpty()) {
+            EmptyScheduleGuide(
+                onNewCourse = {
+                    // 按钮是真行动引导：开建课页（默认今日、第 1-2 节——与空格 tap「2 节默认」同口径）
+                    state.open(
+                        Overlay.EditCourse(EditDraft(null, today.dayOfWeek.value, 1, 2)),
+                    )
+                },
             )
         }
 
@@ -473,4 +492,58 @@ private fun WeekPage(
             haptics.fire(HapticLevel.MEDIUM)
         },
     )
+}
+
+/**
+ * §3.10 空课表引导文案——**逐字出自方案字面，唯一来源**（约束 1：不发明第二文案源；
+ * 组合处只经 [EmptyScheduleGuide] 消费本对象，页面内不散落同字面）。
+ */
+internal object EmptyGuideText {
+    /** `headlineSmall` 主句 */
+    const val TITLE = "还没有课程"
+    /** `bodyMedium` 说明——把既有两条建课路径说出来（空格 tap / 长按拖拽，WeekGrid 既有） */
+    const val BODY = "点空格子新建，或长按拖出时长"
+    /** themeA 行动按钮 */
+    const val ACTION = "新建课程"
+}
+
+/** 空课表引导行的断言 tag（§3.10；ScheduleEmptyGuideTest 消费）。 */
+internal const val EmptyGuideTag = "empty_schedule_guide"
+
+/**
+ * §3.10 空课表引导行（A-15 修法）：`headlineSmall`「还没有课程」+ `bodyMedium` 说明 +
+ * themeA（`primary` 默认配色）「新建课程」按钮——「An empty screen is an invitation to act」。
+ * 网格本身照常渲染（用户要看到课表长什么样），本行只把既有路径说出来。
+ */
+@Composable
+internal fun EmptyScheduleGuide(onNewCourse: () -> Unit) {
+    val tokens = LocalDesignTokens.current
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .testTag(EmptyGuideTag)
+            .padding(
+                horizontal = SchedulesyncDefaults.Space.M,
+                vertical = SchedulesyncDefaults.Space.S,
+            ),
+    ) {
+        Text(
+            EmptyGuideText.TITLE,
+            style = MaterialTheme.typography.headlineSmall,
+            color = tokens.textPrimary,
+        )
+        Text(
+            EmptyGuideText.BODY,
+            style = MaterialTheme.typography.bodyMedium,
+            color = tokens.textSecondary,
+            modifier = Modifier.padding(top = SchedulesyncDefaults.Space.Xs),
+        )
+        Button(
+            onClick = onNewCourse,
+            shape = RoundedCornerShape(SchedulesyncDefaults.Radius.Md),
+            modifier = Modifier.padding(top = SchedulesyncDefaults.Space.S),
+        ) {
+            Text(EmptyGuideText.ACTION, style = MaterialTheme.typography.labelLarge)
+        }
+    }
 }
