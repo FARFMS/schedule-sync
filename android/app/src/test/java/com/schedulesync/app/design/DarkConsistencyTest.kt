@@ -235,21 +235,18 @@ class DarkConsistencyTest {
     /**
      * 硬约束 5「源码无 `alpha = 0.55f` 残留，注释除外」的落地钉。
      *
-     * 范围冲突记录（逐条，供控制器裁定）：主源码当前恰有 1 处命中——`LoginOverlay.kt` 的
-     * 登录页页签未选中标签，属硬约束 4 明文「不碰门控三文件」，且不在 A-09 站点清单内
-     * （方案 §1.3 表只点名 MainScreen:232 页签与三处副文案），故本任务不改、改在此钉住：
-     * 授权三处所在文件之外不得新增残留；该已知残留被收敛时本断言会红，需同步删除并更新报告。
+     * 口径变更（终审预授权收敛后）：原为「恰 1 处已知超范围残留（`LoginOverlay.kt › LoginTab`
+     * 未选中标签）」，该站点已按终审预授权一行收敛为 `colorScheme.onSurfaceVariant` →
+     * 本钉改为**断言残留清单为空**：保住对**新增**残留的盯防（任一命中即红），保留逐字匹配强度。
      */
     @Test
-    fun `T14 - main source keeps exactly one known out of scope alpha 0 55 residue`() {
+    fun `T14 - main source keeps zero alpha 0 55 residue`() {
         val hits = legacyAlphaResidue()
-        assertEquals(
-            "主源码 alpha = 0.55f（非注释）残留清单应恰为 LoginOverlay.kt 一处；" +
-                "多出命中 = 新增残留，命中消失 = 已收敛，请同步更新本守护与 task-T14 报告",
-            listOf("LoginOverlay.kt"),
-            hits.map { it.substringBefore(":") },
+        assertTrue(
+            "主源码 alpha = 0.55f（非注释）残留清单应为空；出现命中 = 新增残留，请同步处理并更新本守护：" +
+                hits.joinToString("；"),
+            hits.isEmpty(),
         )
-        assertEquals("残留恰 1 行", 1, hits.size)
     }
 
     // ================================================================

@@ -298,8 +298,10 @@ private fun LoginTab(label: String, selected: Boolean, modifier: Modifier, onCli
         Text(
             label,
             style = MaterialTheme.typography.titleSmall,
+            // 终审预授权：未选中标签 alpha=0.55「透明度碰运气」→ onSurfaceVariant token
+            // （scheme 内 = tokens.textSecondary，实测 bgCard 5.23/6.61、bgCell 4.69/5.42 ≥4.5）
             color = if (selected) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+            else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
