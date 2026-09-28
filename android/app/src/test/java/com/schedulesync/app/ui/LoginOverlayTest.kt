@@ -166,6 +166,21 @@ class LoginOverlayTest {
         assertTrue("动效仍消费 Motion.TabMorph（M3 归 T-13，未顺手改）", code.contains("animationSpec = Motion.TabMorph"))
     }
 
+    // ---------- §3.2.5 M8 按下态（终审裁定归终审修复波） ----------
+
+    @Test
+    fun `submit button carries the M8 press feedback`() {
+        val code = loginOverlaySource()
+        assertTrue(
+            "M8 时长/缓动字面：tween(100, easing = Motion.easeOutApple())",
+            code.contains("tween(100, easing = Motion.easeOutApple())"),
+        )
+        assertTrue("按下态取样：collectIsPressedAsState", code.contains("submitInteraction.collectIsPressedAsState()"))
+        assertTrue("提交按钮消费自己的 interactionSource", code.contains("interactionSource = submitInteraction"))
+        assertTrue("8% 叠加取 M8 常量 TabPressAlpha", code.contains("TabPressAlpha * submitPressT"))
+        assertTrue("叠加落点 = 按钮底色 containerColor", code.contains("containerColor = lerp("))
+    }
+
     // ---------- §3.2.4 行内动态校验 ----------
 
     @Test

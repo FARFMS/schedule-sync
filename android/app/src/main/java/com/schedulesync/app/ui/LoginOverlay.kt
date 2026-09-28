@@ -1,9 +1,12 @@
 package com.schedulesync.app.ui
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -34,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -241,6 +246,15 @@ fun LoginOverlay(
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
 
+                // §3.2.5 M8 按下态（终审裁定归终审修复波）：与 TabBar 同款三件——interactionSource +
+                // tween(100, easeOutApple) + 8% 底色叠加（onSurface 叠上按钮底，tabPressedOverlay 同值）
+                val submitInteraction = remember { MutableInteractionSource() }
+                val submitPressed by submitInteraction.collectIsPressedAsState()
+                val submitPressT by animateFloatAsState(
+                    targetValue = if (submitPressed == true) 1f else 0f,
+                    animationSpec = tween(100, easing = Motion.easeOutApple()),
+                    label = "submitPress",
+                )
                 Button(
                     onClick = {
                         val uErr = if (UsernameRegex.matches(username)) null else "3-32 位，小写字母/数字/下划线"
@@ -273,6 +287,15 @@ fun LoginOverlay(
                         }
                     },
                     enabled = !loading,
+                    interactionSource = submitInteraction,
+                    colors = ButtonDefaults.buttonColors(
+                        // 按下 = 底色向 onSurface 叠 TabPressAlpha(8%)；未按下 pressT=0 → 恒等于 primary
+                        containerColor = lerp(
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.onSurface,
+                            TabPressAlpha * submitPressT,
+                        ),
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     if (loading) {
