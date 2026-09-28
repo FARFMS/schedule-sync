@@ -148,7 +148,15 @@ class LoginOverlayTest {
         assertTrue("错误行内用 bodySmall + error（不弹系统层）", code.contains("style = MaterialTheme.typography.bodySmall"))
 
         // 门语义源码哨兵（行为断言在 AppStateTest / WindowInsetsTest / TabBarTest）
-        assertTrue("门①不透明底", code.contains(".background(MaterialTheme.colorScheme.surface)"))
+        // 锚到同一调用链：门底必须紧跟门自身的 fillMaxSize（160 字符内）。
+        // 裸 contains 会被滑块 LoginOverlay.kt:157 的同串 background 假阳性满足——
+        // 删掉门的不透明底仍绿，而这是红线唯一防线（Robolectric 测不了不透明）。
+        assertTrue(
+            "门①不透明底（须挂在门 fillMaxSize 链上，滑块背景不得顶替）",
+            Regex(
+                """\.fillMaxSize\(\)[\s\S]{0,160}?\.background\(MaterialTheme\.colorScheme\.surface\)""",
+            ).containsMatchIn(code),
+        )
         assertTrue("门②整屏 pointer 消费（no-op 吞点击）", code.contains(".pointerInput(Unit) { detectTapGestures { } }"))
         assertTrue(
             "门②' imePadding 在 pointerInput 之后（链序：底与消费仍是整个 fillMaxSize）",
