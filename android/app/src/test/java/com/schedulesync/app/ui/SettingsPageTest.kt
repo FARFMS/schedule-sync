@@ -290,6 +290,10 @@ class SettingsPageTest {
                 ".padding(horizontal = SchedulesyncDefaults.Space.M, vertical = SchedulesyncDefaults.Space.M)",
             ),
         )
+        assertTrue(
+            "T-11① 标题与首色块之间补 Space.S 起始留白（weight(1f) 吃掉 SpaceBetween 余量致 0 间距）",
+            src.contains(".padding(start = SchedulesyncDefaults.Space.S)"),
+        )
         assertFalse("12dp 分区间距清零", src.contains("spacedBy(12.dp)"))
         assertFalse("14dp 卡内距清零", src.contains("padding(14.dp)"))
         assertFalse("6dp 散间距清零", src.contains("spacedBy(6.dp)"))

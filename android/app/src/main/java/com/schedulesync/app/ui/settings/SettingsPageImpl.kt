@@ -349,9 +349,13 @@ private fun SwatchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
-        // 8×48dp 命中区横排超出卡内宽，横向滚动承接（同 T-09 编辑页色板）；weight 让标题留在左侧
+        // 8×48dp 命中区横排超出卡内宽，横向滚动承接（同 T-09 编辑页色板）；weight 让标题留在左侧。
+        // T-11①：weight(1f) 吃掉 SpaceBetween 的余量 → 标题与首色块 0 间距紧贴，补 Space.S 起始留白
         Row(
-            Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+            Modifier
+                .weight(1f)
+                .padding(start = SchedulesyncDefaults.Space.S)
+                .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(SchedulesyncDefaults.Space.S),
             verticalAlignment = Alignment.CenterVertically,
         ) {
