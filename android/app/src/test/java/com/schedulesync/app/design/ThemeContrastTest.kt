@@ -181,8 +181,8 @@ class ThemeContrastTest {
 
     @Test fun `secondary tones on chip ground keep graphic floor - known boundary`() {
         // 简报 §2.2「休整栏用 bodyMedium + textSecondary」与 bgChip 复算得 4.44:1（<4.5）；
-        // warning 4.41、themeA 4.34 同类。本测试锁兜底线（≥3）并把实测值钉在报告里，
-        // 由 T-06 消费时改用 textPrimary（chip 底专用文字）规避。
+        // warning 4.41、themeA 4.34 同类。本测试锁兜底线（≥3）并把实测值钉在报告里；
+        // textPrimary on bgChip 的规避已由 T-05 落地于 WeekGrid.BreakRow（见下方守护注释）。
         val t = DesignTokens.Light
         assertGraphic(t.textSecondary, t.bgChip, "亮 textSecondary/bgChip")
         assertGraphic(t.warning, t.bgChip, "亮 warning/bgChip")
