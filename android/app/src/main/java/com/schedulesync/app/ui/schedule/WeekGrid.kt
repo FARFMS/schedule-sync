@@ -3,15 +3,20 @@ package com.schedulesync.app.ui.schedule
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,13 +31,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.schedulesync.app.data.CourseEntity
 import com.schedulesync.app.data.Periods
+import com.schedulesync.app.design.LocalDesignTokens
 import com.schedulesync.app.design.SchedulesyncDefaults
+import com.schedulesync.app.design.asTextOn
+import com.schedulesync.app.design.contrastRatio
 import kotlinx.coroutines.delay
 import java.time.Clock
 import java.time.LocalDate
@@ -41,10 +53,118 @@ import kotlin.math.roundToInt
 
 private val DayLabels = listOf("一", "二", "三", "四", "五", "六", "日")
 
+/** §3.1.2 时间列固定宽 48dp（上行节次 + 下行起止时间，A-10）。 */
+internal val TimeColumnWidth = 48.dp
+
+/** §3.1.1 行高下限 52dp：11sp×2 行（课名+教室）+ 上下内距，同时满足 48dp 最小触控。 */
+internal val GridCellMinHeight = 52.dp
+
+/** §3.1.1 行间 gap 4dp。 */
+internal val GridRowGap = 4.dp
+
+/** §3.1.1 休整通栏高 32dp（恒比课程格矮）——T-05 渲染用，T-04 只入行模型与均分公式。 */
+internal val GridBreakHeight = 32.dp
+
+/** 断言定位用 tag（WeekGridTest 消费）。 */
+internal const val WeekHeaderTag = "week_header"
+internal const val GridCellTag = "grid_cell"
+internal const val TodayColumnTag = "today_column"
+internal const val NowLineTag = "now_line"
+
 /**
- * 周视图网格：7 列 × 11 节、今天列高亮、色块、当前时间红线（仅今天列，
- * `LaunchedEffect` 每 60s tick——只在页面组合期存在，无常驻服务）。
- * 手势：空格 tap=建课（2 节默认）、色块 tap=详情、空格长按拖拽=拖拽建课。
+ * 网格行模型（T-04 结构预留 / O1）：节次行 + 休整通栏行。
+ *
+ * - [Period]：1..11 节（O1 保 11 节，不裁目标图 10 节）；
+ * - [Break]：休整通栏（§3.1.5 整行一通到底、不拆 7 列）——**T-05 才渲染**，
+ *   本轮 [gridRows] 不产生它，但行序、均分公式与 `items` 分支都已容纳。
+ */
+internal sealed interface GridRow {
+    /** 一节次一行：时间列 + 7 天格。 */
+    data class Period(val n: Int) : GridRow
+
+    /** 休整通栏行：插在 [afterPeriod] 之后（午休=4 后、晚休=8 后）。 */
+    data class Break(val afterPeriod: Int, val label: String) : GridRow
+}
+
+/**
+ * 行序构造：1..periods 逐节，锚点命中则在其后插通栏行。
+ *
+ * T-04 调 `gridRows()`（保 11 节、无通栏）；T-05 只需改传参
+ * `gridRows(breakAfter = mapOf(4 to "午休", 8 to "晚休"))`，其余结构不动。
+ */
+internal fun gridRows(
+    periods: Int = Periods.MAX_PERIOD,
+    breakAfter: Map<Int, String> = emptyMap(),
+): List<GridRow> = (1..periods).flatMap { n ->
+    buildList {
+        add(GridRow.Period(n))
+        breakAfter[n]?.let { add(GridRow.Break(n, it)) }
+    }
+}
+
+/** [gridHeights] 的结果：cell = 节格行高，total = 内容总高（含行间 gap）。 */
+internal data class GridHeights(val cell: Dp, val total: Dp)
+
+/**
+ * §3.1.1 行高均分（纯函数，A-03/T4 的核心修法）：
+ *
+ * ```
+ * cell  = ((H − breakCount×breakH − gaps×gap) / periods).coerceAtLeast(52dp)
+ * total = periods×cell + breakCount×breakH + gaps×gap
+ * ```
+ *
+ * - **H = 扣除 insets/顶栏/列头之后的实际可用高**（列头实测高由调用方扣掉，T-02 已落根 insets）；
+ * - **gaps = 行数**：N−1 段行间 + 1 段「列头与首行」——stickyHeader 与行同住一个
+ *   `Arrangement.spacedBy(gap)` 容器（简报公式的 12 段为「11 节+2 通栏、列头在 H 之外」的口径，
+ *   本实现把列头放进滚动容器再按实测扣除，故多出列头那一段）；
+ * - 均分值被 52dp 下限抬起后 total 可能 > H → 内容超框，`LazyColumn` 纵滚接管
+ *   （**不是**把格子压小、也不是留白）——极矮屏走这条路径。
+ */
+internal fun gridHeights(
+    available: Dp,
+    periods: Int,
+    breakCount: Int,
+    breakHeight: Dp,
+    gap: Dp,
+    minHeight: Dp,
+): GridHeights {
+    val p = periods.coerceAtLeast(1)
+    val rows = (p + breakCount).coerceAtLeast(1)
+    val gaps = rows.toFloat()
+    val cell =
+        ((available - breakHeight * breakCount.toFloat() - gap * gaps) / p.toFloat())
+            .coerceAtLeast(minHeight)
+    return GridHeights(
+        cell = cell,
+        total = cell * p + breakHeight * breakCount.toFloat() + gap * gaps,
+    )
+}
+
+/**
+ * A-07 课块文字色：按底色亮度在黑/白之间择优（对比度高者）。
+ *
+ * 8 色课块底表是硬约束（colorIndex 0-7 零改动），白字在它上面 8/8 低于 4.5:1、
+ * 黑字 8/8 达标 → 消费点只换文字色策略，底表与相邻异色逻辑一行不动。
+ */
+internal fun courseBlockTextColor(bg: Color): Color =
+    if (contrastRatio(Color.Black, bg) >= contrastRatio(Color.White, bg)) Color.Black
+    else Color.White
+
+/**
+ * 周视图网格（T-04 结构重构，方案 §3.1）：
+ *
+ * - **列头 sticky（O3）**：上行「周X」`labelLarge` + 下行「M/d」`labelSmall`；
+ *   今日 = themeA 文字 + Semibold + 整列 `bgCell` 底（A-18 第二线索，不靠单一颜色）；
+ * - **时间列 48dp**：节次 + 起止两行（A-10，数据源 `Periods.timeOf`，不新增数据）；
+ * - **行高按可用高均分（§3.1.1，52dp 下限）**：吃满屏、超出走纵滚（A-03/T4）；
+ * - **左右不溢出（§3.1.2）**：每行 = 时间列(48dp 固定) + 7×`weight(1f)`，整表无横向滚动，
+ *   切周只靠外层横滑手势（T-06 在 `SchedulePageImpl`，本层不做）；
+ * - **课块**：底色 `CoursePalette[colorIndex]` 不动；文字按亮度择黑白（A-07）、
+ *   `labelSmall` + `maxLines = 2` 省略；空格底 `bgCell`（A-09）；
+ * - **红线**：保留 60s tick，色走语义 token `nowLine`（A-18 硬编码归零）。
+ *
+ * 手势不变式（spec 5.3，必须继续可用）：空格 tap=建课（2 节默认）、色块 tap=详情、
+ * 空格长按拖拽=拖拽建课——与 `LazyColumn` 纵滚并存，轴向仲裁见 `SchedulePageImpl`（T-06 预留）。
  */
 @Composable
 fun WeekGrid(
@@ -57,9 +177,8 @@ fun WeekGrid(
     onDragCommit: (day: Int, ps: Int, pe: Int) -> Unit,
     onDragStart: () -> Unit,
 ) {
-    val cellHeight = 44.dp
+    val tokens = LocalDesignTokens.current
     val density = LocalDensity.current
-    val cellPx = with(density) { cellHeight.toPx() }
     val dayCols = (0..6).map { displayMonday.plusDays(it.toLong()) }
 
     // 拖拽预览状态（P6②：局部累计 acc 驱动，无 accumulated 桩）
@@ -80,122 +199,247 @@ fun WeekGrid(
         !now.isBefore(s) && now.isBefore(e)
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
-        // 星期头（今天高亮居中——spec 5.3）
-        Row(Modifier.fillMaxWidth()) {
-            Box(Modifier.width(36.dp))
-            for (d in dayCols) {
-                val isToday = d == today
-                Box(Modifier.weight(1f).padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
-                    Text(
-                        "周${DayLabels[d.dayOfWeek.value - 1]}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (isToday) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+    Column(Modifier.fillMaxSize().padding(horizontal = SchedulesyncDefaults.Space.S)) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            // 列头实测高：stickyHeader 与行同住滚动容器，从可用高里扣掉才是 §3.1.1 的 H。
+            // 首帧量到 0 → 帧间回算一次收敛（列头高度与 cellH 无关，不构成布局循环）。
+            var headerPx by remember { mutableStateOf(0) }
+            val rows = remember { gridRows() }     // T-05：此处传 breakAfter 锚点即插通栏
+            val periodCount = rows.count { it is GridRow.Period }
+            val breakCount = rows.count { it is GridRow.Break }
+            val heights = gridHeights(
+                available = maxHeight - with(density) { headerPx.toFloat().toDp() },
+                periods = periodCount,
+                breakCount = breakCount,
+                breakHeight = GridBreakHeight,
+                gap = GridRowGap,
+                minHeight = GridCellMinHeight,
+            )
+            val cellHeight = heights.cell
+            val cellPx = with(density) { cellHeight.toPx() }
+
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(GridRowGap),
+            ) {
+                // O3 列头 sticky：固定在滚动容器顶部（滚动时始终可读「这列是周几/几号」）
+                stickyHeader {
+                    WeekHeader(
+                        dayCols = dayCols,
+                        today = today,
+                        onHeightChanged = { headerPx = it },
                     )
                 }
-            }
-        }
+                items(rows) { row ->
+                    when (row) {
+                        // T-05 落点：午休/晚休通栏（bgChip + R-sm + bodyMedium 居中、恒显）。
+                        // 本轮 gridRows() 不产生 Break → 不渲染（O1 保 11 节，节奏由 T-05 收口）。
+                        is GridRow.Break -> {}
 
-        // 网格体：11 行节次
-        Column(Modifier.fillMaxWidth()) {
-            for (p in 1..Periods.MAX_PERIOD) {
-                Row(Modifier.fillMaxWidth().height(cellHeight)) {
-                    // 节次刻度（钟点显示层映射：此处只显节号）
-                    Column(Modifier.width(36.dp), horizontalAlignment = Alignment.End) {
-                        Text(
-                            "$p",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
-                        )
-                    }
-                    for ((i, d) in dayCols.withIndex()) {
-                        val day = i + 1
-                        val block = courses.find { it.dayOfWeek == day && p in it.periodStart..it.periodEnd }
-                        val inDrag = dragDay == day && dragLo != null && dragHi != null &&
-                            p in dragLo!!..dragHi!!
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .padding(horizontal = 2.dp)
-                                .height(cellHeight)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(
-                                    when {
-                                        inDrag -> MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
-                                        block != null -> SchedulesyncDefaults.CoursePalette[
-                                            block.colorIndex.coerceIn(0, SchedulesyncDefaults.CoursePalette.lastIndex)]
-                                        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
+                        is GridRow.Period -> {
+                            val p = row.n
+                            Row(Modifier.fillMaxWidth().height(cellHeight)) {
+                                // A-10 时间列：节次 + 起止两行（Periods.timeOf 直取，不新增数据源）
+                                Column(
+                                    Modifier.width(TimeColumnWidth).fillMaxHeight(),
+                                    horizontalAlignment = Alignment.End,
+                                    verticalArrangement = Arrangement.Center,
+                                ) {
+                                    Text(
+                                        "$p",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = tokens.textPrimary,
+                                    )
+                                    val (start, end) = Periods.timeOf(p)
+                                    Text(
+                                        start.toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = tokens.textSecondary,
+                                    )
+                                    Text(
+                                        end.toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = tokens.textSecondary,
+                                    )
+                                }
+                                for ((i, d) in dayCols.withIndex()) {
+                                    val day = i + 1
+                                    val isToday = d == today
+                                    val block = courses.find {
+                                        it.dayOfWeek == day && p in it.periodStart..it.periodEnd
                                     }
-                                )
-                                // P6③：tap 与 drag 两个 pointerInput 并存，无 .then(Modifier) 残句
-                                .then(
-                                    if (block != null) Modifier.pointerInput(block.id) {
-                                        detectTapGestures { onTapCourse(block.id) }
-                                    } else Modifier.pointerInput(day to p) {
-                                        detectTapGestures { onTapEmpty(day, p) }
+                                    val inDrag = dragDay == day && dragLo != null &&
+                                        dragHi != null && p in dragLo!!..dragHi!!
+                                    Box(Modifier.weight(1f).fillMaxHeight()) {
+                                        // A-18 第二线索①：今日整列 bgCell 底——跨行连成一条（含行间
+                                        // gap），非「只有文字变色」；底色本身仍不动课块色表。
+                                        if (isToday) {
+                                            Box(
+                                                Modifier
+                                                    .matchParentSize()
+                                                    .background(tokens.bgCell)
+                                                    .testTag(TodayColumnTag),
+                                            )
+                                        }
+                                        Box(
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .fillMaxHeight()
+                                                .padding(horizontal = 2.dp)
+                                                .clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Sm))
+                                                .background(
+                                                    when {
+                                                        inDrag -> MaterialTheme.colorScheme.primary
+                                                            .copy(alpha = 0.18f)
+
+                                                        block != null -> SchedulesyncDefaults.CoursePalette[
+                                                            block.colorIndex.coerceIn(
+                                                                0,
+                                                                SchedulesyncDefaults.CoursePalette.lastIndex,
+                                                            ),
+                                                        ]
+
+                                                        else -> tokens.bgCell   // A-09：空格底 token，不再 alpha 碰运气
+                                                    },
+                                                )
+                                                .testTag("${GridCellTag}_${day}_$p")
+                                                // P6③：tap 与 drag 两个 pointerInput 并存，无 .then(Modifier) 残句
+                                                .then(
+                                                    if (block != null) Modifier.pointerInput(block.id) {
+                                                        detectTapGestures { onTapCourse(block.id) }
+                                                    } else Modifier.pointerInput(day to p) {
+                                                        detectTapGestures { onTapEmpty(day, p) }
+                                                    },
+                                                )
+                                                .then(
+                                                    if (block == null) Modifier.pointerInput(day to p) {
+                                                        // T9 R1（P33）：像素级累计 accPx——逐事件增量求和，
+                                                        // 读取时才按格取整（cellPx 现为均分行高，非固定 44dp）
+                                                        var accPx = 0f
+                                                        detectDragGesturesAfterLongPress(
+                                                            onDragStart = {
+                                                                accPx = 0f   // T9 R1：每次手势复位，防上次残留值致区间错位
+                                                                onDragStart()
+                                                                dragDay = day
+                                                                val (lo, hi) = DragCalc.rangeFrom(p, 0)
+                                                                dragLo = lo; dragHi = hi
+                                                            },
+                                                            onDrag = { change, dragAmount ->
+                                                                change.consume()
+                                                                accPx += dragAmount.y
+                                                                val acc = DragCalc.periodDeltaFromPx(accPx, cellPx)
+                                                                val (lo, hi) = DragCalc.rangeFrom(p, acc)
+                                                                dragLo = lo; dragHi = hi
+                                                            },
+                                                            onDragEnd = {
+                                                                val acc = DragCalc.periodDeltaFromPx(accPx, cellPx)
+                                                                val (ps, pe) = DragCalc.rangeFrom(p, acc)
+                                                                onDragCommit(day, ps, pe)
+                                                                dragDay = null; dragLo = null; dragHi = null
+                                                            },
+                                                            onDragCancel = {
+                                                                dragDay = null; dragLo = null; dragHi = null
+                                                            },
+                                                        )
+                                                    } else Modifier,
+                                                ),
+                                        ) {
+                                            if (block != null) {
+                                                val paletteIdx = block.colorIndex.coerceIn(
+                                                    0,
+                                                    SchedulesyncDefaults.CoursePalette.lastIndex,
+                                                )
+                                                val blockBg = SchedulesyncDefaults.CoursePalette[paletteIdx]
+                                                Text(
+                                                    block.name + (block.location?.let { "\n$it" } ?: ""),
+                                                    Modifier
+                                                        .align(Alignment.CenterStart)
+                                                        .padding(horizontal = 6.dp),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = courseBlockTextColor(blockBg),  // A-07：按底色亮度择黑/白
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                            // P6④ 当前时间红线：仅今天列、now 在第 p 节区间内；按节内进度定 y
+                                            if (isToday && p == currentPeriod) {
+                                                val (s, e) = Periods.timeOf(p)
+                                                val yFrac = ((now.toSecondOfDay() - s.toSecondOfDay()).toFloat() /
+                                                    (e.toSecondOfDay() - s.toSecondOfDay()).coerceAtLeast(1))
+                                                    .coerceIn(0f, 1f)
+                                                Box(
+                                                    Modifier
+                                                        .align(Alignment.TopStart)
+                                                        .fillMaxWidth()
+                                                        .offset { IntOffset(0, (cellPx * yFrac).roundToInt()) }
+                                                        .height(2.dp)
+                                                        .background(tokens.nowLine)   // A-18：硬编码红线色归零
+                                                        .testTag(NowLineTag),
+                                                )
+                                            }
+                                        }
                                     }
-                                )
-                                .then(
-                                    if (block == null) Modifier.pointerInput(day to p) {
-                                        // T9 R1（P33）：像素级累计 accPx——逐事件增量求和，读取时才按格取整
-                                        // （对总量取整 ≠ 逐事件取整求和，跨格吸附语义不变、DragCalc 接口零变）
-                                        var accPx = 0f
-                                        detectDragGesturesAfterLongPress(
-                                            onDragStart = {
-                                                accPx = 0f   // T9 R1：每次手势复位，防上次残留值致区间错位
-                                                onDragStart()
-                                                dragDay = day
-                                                val (lo, hi) = DragCalc.rangeFrom(p, 0)
-                                                dragLo = lo; dragHi = hi
-                                            },
-                                            onDrag = { change, dragAmount ->
-                                                change.consume()
-                                                accPx += dragAmount.y
-                                                val acc = DragCalc.periodDeltaFromPx(accPx, cellPx)
-                                                val (lo, hi) = DragCalc.rangeFrom(p, acc)
-                                                dragLo = lo; dragHi = hi
-                                            },
-                                            onDragEnd = {
-                                                val acc = DragCalc.periodDeltaFromPx(accPx, cellPx)
-                                                val (ps, pe) = DragCalc.rangeFrom(p, acc)
-                                                onDragCommit(day, ps, pe)
-                                                dragDay = null; dragLo = null; dragHi = null
-                                            },
-                                            onDragCancel = {
-                                                dragDay = null; dragLo = null; dragHi = null
-                                            },
-                                        )
-                                    } else Modifier
-                                )
-                        ) {
-                            if (block != null) {
-                                Text(
-                                    block.name + (block.location?.let { "\n$it" } ?: ""),
-                                    Modifier.align(Alignment.CenterStart).padding(horizontal = 6.dp),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White,
-                                    maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            // P6④ 当前时间红线：仅今天列、now 在第 p 节区间内；按节内进度定 y
-                            if (d == today && p == currentPeriod) {
-                                val (s, e) = Periods.timeOf(p)
-                                val yFrac = ((now.toSecondOfDay() - s.toSecondOfDay()).toFloat() /
-                                    (e.toSecondOfDay() - s.toSecondOfDay()).coerceAtLeast(1))
-                                    .coerceIn(0f, 1f)
-                                Box(
-                                    Modifier
-                                        .align(Alignment.TopStart)
-                                        .fillMaxWidth()
-                                        .offset { IntOffset(0, (cellPx * yFrac).roundToInt()) }
-                                        .height(2.dp)
-                                        .background(Color(0xFFE53935)),
-                                )
+                                }
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 列头（§3.1.3 sticky）：上行「周X」`labelLarge` + 下行「M/d」`labelSmall`。
+ *
+ * - 今日 = themeA 文字（`asTextOn` 过亮度闸门，自定义主题色失守时退 `textSecondary`）
+ *   + **Semibold** + 整列 `bgCell` 底 → A-18 第二线索（颜色 + 字重 + 连续条带，三重编码）；
+ * - 背景 `bgPage` 盖住滚过的行；实测高经 [onHeightChanged] 回报，供行高均分扣除（§3.1.1 的 H）。
+ */
+@Composable
+private fun WeekHeader(
+    dayCols: List<LocalDate>,
+    today: LocalDate,
+    onHeightChanged: (Int) -> Unit,
+) {
+    val tokens = LocalDesignTokens.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(tokens.bgPage)
+            .onSizeChanged { onHeightChanged(it.height) }
+            .testTag(WeekHeaderTag)
+            .padding(top = 6.dp, bottom = 6.dp),
+    ) {
+        Box(Modifier.width(TimeColumnWidth))   // 时间列头留空（角区）
+        for (d in dayCols) {
+            val isToday = d == today
+            Box(
+                Modifier
+                    .weight(1f)
+                    .then(if (isToday) Modifier.background(tokens.bgCell) else Modifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    val emphasis = if (isToday) FontWeight.SemiBold else null
+                    val ground = if (isToday) tokens.bgCell else tokens.bgPage
+                    val color = if (isToday) {
+                        MaterialTheme.colorScheme.primary.asTextOn(ground, tokens.textSecondary)
+                    } else {
+                        tokens.textSecondary
+                    }
+                    Text(
+                        "周${DayLabels[d.dayOfWeek.value - 1]}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = color,
+                        fontWeight = emphasis,
+                    )
+                    Text(
+                        "${d.monthValue}/${d.dayOfMonth}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = color,
+                        fontWeight = emphasis,
+                    )
                 }
             }
         }

@@ -105,6 +105,12 @@ fun SchedulePageImpl(
                 }
             }
         }
+        // T-06 容器分层预留（只读，不实现——横滑整页翻页是 T-06 的活）：
+        //  ① 外层 = 横滑切周手势层（本 pointerInput；轴向锁定 / nestedScroll 仲裁将在此接入）；
+        //  ② 中层 = 跟手平移层（下方 offset）；
+        //  ③ 内层 = WeekGrid 的 LazyColumn 纵滚层（T-04 已落）。
+        //  现状语义：detectHorizontalDragGestures 只在水平位移超 slop 后消费，纵向拖动让给纵滚；
+        //  格内长按拖拽（垂直）由子层 consume，不进本层——三层互不抢占的仲裁留给 T-06 收口。
         Box(
             Modifier
                 .fillMaxSize()
