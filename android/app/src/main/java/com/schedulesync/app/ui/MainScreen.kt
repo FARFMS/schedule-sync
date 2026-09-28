@@ -69,6 +69,7 @@ import com.schedulesync.app.design.LocalDesignTokens
 import com.schedulesync.app.design.Motion
 import com.schedulesync.app.design.SchedulesyncDefaults
 import com.schedulesync.app.design.TabIcons
+import com.schedulesync.app.design.asTextOn
 import com.schedulesync.app.network.CourseReq
 import com.schedulesync.app.sync.UiSyncState
 import com.schedulesync.app.ui.edit.EditPageImpl
@@ -306,6 +307,9 @@ private fun TabBar(state: AppState) {
             for (spec in TabBarSpecs) {
                 val p = spec.page
                 val selected = state.page == p
+                // §2.1.1 亮度闸门：选中态主题色（用户输入）作图标 tint + 标签文字，落底 = 页签条
+                // bgCard；失守自动降级 textPrimary（胶囊 primary@0.14 为装饰层，与 R7 图形钉同口径）
+                val selectedTint = MaterialTheme.colorScheme.primary.asTextOn(tokens.bgCard, tokens.textPrimary)
                 val interaction = remember { MutableInteractionSource() }
                 val pressed by interaction.collectIsPressedAsState()
                 val pressT by animateFloatAsState(
@@ -348,12 +352,12 @@ private fun TabBar(state: AppState) {
                             modifier = Modifier
                                 .size(24.dp)                          // §3.9.4 Consistent Icon Sizing
                                 .testTag(spec.iconTag),
-                            tint = if (selected) MaterialTheme.colorScheme.primary else tokens.textSecondary,
+                            tint = if (selected) selectedTint else tokens.textSecondary,
                         )
                         Text(
                             spec.label,
                             // A-09 token 收敛：原 onSurface@0.55「透明度碰运气」→ textSecondary 实测档位
-                            color = if (selected) MaterialTheme.colorScheme.primary else tokens.textSecondary,
+                            color = if (selected) selectedTint else tokens.textSecondary,
                             style = MaterialTheme.typography.titleSmall,
                         )
                     }
@@ -632,7 +636,8 @@ private fun CourseDetailCard(course: CourseEntity?, state: AppState, drag: Detai
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        // §3.8.5「编辑」labelLarge + themeA（M3 TextButton 默认 contentColor = primary = themeA）
+                        // §3.8.5「编辑」labelLarge + themeA（themeA 作文字过 §2.1.1 亮度闸门，
+                        // 落底 bgCard 失守即降级 textPrimary；默认色不受影响）
                         TextButton(onClick = {
                             state.open(
                                 Overlay.EditCourse(
@@ -643,7 +648,11 @@ private fun CourseDetailCard(course: CourseEntity?, state: AppState, drag: Detai
                                 )
                             )
                         }) {
-                            Text("编辑", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                "编辑",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary.asTextOn(tokens.bgCard, tokens.textPrimary),
+                            )
                         }
                         Spacer(Modifier.width(SchedulesyncDefaults.Space.S))
                         DetailCloseButton(state, tokens.textSecondary)

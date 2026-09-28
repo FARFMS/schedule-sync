@@ -384,13 +384,24 @@ class DarkConsistencyTest {
                 assertTrue("[$theme 图标色 textSecondary/$gn] = ${r2(r)}:1 < 3:1", r >= 3.0)
             }
         }
-        // 消费侧：唯一的 Icon tint（TabBar 页签图标）取 textSecondary，选中态取 primary
+        // 消费侧：TabBar 页签图标 tint 与选中标签文字都过 §2.1.1 亮度闸门（终审 Issue#1 四点之一），
+        // 未选中恒取 textSecondary（else 分支保持原字面）
         val mainScreen = main("ui/MainScreen.kt")
-        assertTrue("Icon tint = 选中 primary / 未选中 tokens.textSecondary",
+        assertTrue(
+            "选中态 = primary 过闸门（落底 bgCard，失守降级 textPrimary）",
             mainScreen.contains(
-                "tint = if (selected) MaterialTheme.colorScheme.primary else tokens.textSecondary",
-            ))
-        // 选中态 primary 是图形级：默认 A 两主题均 ≥3
+                "val selectedTint = MaterialTheme.colorScheme.primary.asTextOn(tokens.bgCard, tokens.textPrimary)",
+            ),
+        )
+        assertTrue(
+            "Icon tint = 选中（闸门色）/ 未选中 tokens.textSecondary",
+            mainScreen.contains("tint = if (selected) selectedTint else tokens.textSecondary"),
+        )
+        assertTrue(
+            "选中标签文字同源同色（与图标双编码一致）",
+            mainScreen.contains("color = if (selected) selectedTint else tokens.textSecondary"),
+        )
+        // 选中态默认色是图形级：默认 A 两主题均 ≥3
         assertGraphic(SchedulesyncDefaults.PairColorA, DesignTokens.Light.bgPage, "选中页签图标 亮", 5.11)
         assertGraphic(SchedulesyncDefaults.PairColorADark, DesignTokens.Dark.bgPage, "选中页签图标 暗", 6.78)
     }

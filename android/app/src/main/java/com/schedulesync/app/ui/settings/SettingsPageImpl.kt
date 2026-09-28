@@ -46,6 +46,7 @@ import com.schedulesync.app.design.AppCard
 import com.schedulesync.app.design.HapticLevel
 import com.schedulesync.app.design.LocalDesignTokens
 import com.schedulesync.app.design.SchedulesyncDefaults
+import com.schedulesync.app.design.asTextOn
 import com.schedulesync.app.network.CourseReq
 import com.schedulesync.app.sync.ColorResetter
 import kotlinx.coroutines.CancellationException
@@ -159,8 +160,13 @@ fun SettingsPageImpl(
                     }
                     val code = inviteCode
                     if (code != null) {
-                        // §3.5.4：大码字阶保持现状 + themeA（主题色当文字，判定在 token 层亮度闸门）
-                        Text(code, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                        // §3.5.4：大码字阶保持现状 + themeA；themeA 作文字过 §2.1.1 亮度闸门
+                        // （白底 CoursePalette 8 色 2.18–3.36 失守 → 自动降级 textPrimary）
+                        Text(
+                            code,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.primary.asTextOn(tokens.bgCard, tokens.textPrimary),
+                        )
                         var copied by remember(code) { mutableStateOf(false) }   // 行内确认（码变即复位）
                         TextButton(
                             onClick = {

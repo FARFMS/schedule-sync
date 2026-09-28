@@ -248,8 +248,12 @@ class SettingsPageTest {
             src.contains("titleSmall, color = MaterialTheme.colorScheme.primary"),
         )
         assertTrue(
-            "主题色让给强调位：邀请码大码仍用 colorScheme.primary",
-            src.contains("headlineMedium, color = MaterialTheme.colorScheme.primary"),
+            "主题色让给强调位：邀请码大码仍用 colorScheme.primary，且过 §2.1.1 亮度闸门" +
+                "（落底 bgCard，失守降级 textPrimary）",
+            src.contains("headlineMedium") &&
+                src.contains(
+                    "color = MaterialTheme.colorScheme.primary.asTextOn(tokens.bgCard, tokens.textPrimary)",
+                ),
         )
         // 分区标题色在两套主题的卡片底都要 ≥4.5:1（token 层已有值，此处钉消费合法性）
         for ((name, t) in listOf("light" to DesignTokens.Light, "dark" to DesignTokens.Dark)) {

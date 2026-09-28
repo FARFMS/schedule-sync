@@ -283,6 +283,23 @@ class CourseDetailSheetTest {
             src.contains("onSurface.copy(alpha = 0.55f)"))
     }
 
+    // ---------- 终审 Issue#1：主题色作文字过 §2.1.1 亮度闸门（四点之一） ----------
+
+    /**
+     * 详情卡「编辑」是 themeA 作文字的站点：primary 必须经 `asTextOn(bgCard, textPrimary)`，
+     * 用户换色失守（白底 8 色 2.18–3.36）即降级 textPrimary——回退闸门本断言红。
+     */
+    @Test
+    fun `edit action label passes the text contrast gate`() {
+        val src = mainScreenCode()
+        assertTrue(
+            "「编辑」= primary.asTextOn(tokens.bgCard, tokens.textPrimary)（§2.1.1 亮度闸门）",
+            src.contains(
+                "color = MaterialTheme.colorScheme.primary.asTextOn(tokens.bgCard, tokens.textPrimary)",
+            ),
+        )
+    }
+
     // ---------- 点空白关闭 + 不落到下层课表 ----------
 
     @Test
