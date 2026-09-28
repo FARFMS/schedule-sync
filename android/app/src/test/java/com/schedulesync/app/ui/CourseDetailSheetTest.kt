@@ -4,8 +4,11 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.IntOffset
@@ -13,6 +16,7 @@ import com.schedulesync.app.data.CourseEntity
 import com.schedulesync.app.design.HapticLevel
 import com.schedulesync.app.design.Motion
 import com.schedulesync.app.design.ScheduleSyncTheme
+import com.schedulesync.app.ui.schedule.GridCellTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -143,6 +147,8 @@ class CourseDetailSheetTest {
     @Test
     fun `dismiss judgement - more than 120dp or faster than 800dp per second`() {
         val d = density
+        assertEquals("位移阈值 120dp 字面（§3.8）", 120f, SheetDismissDistanceDp, 0f)
+        assertEquals("速度阈值 800dp/s 字面【判断】", 800f, SheetDismissVelocityDpPerS, 0f)
         val distance = SheetDismissDistanceDp * d
         val velocity = SheetDismissVelocityDpPerS * d
         assertFalse("恰好 120dp 不关（字面 >120dp）", sheetDismiss(distance, 0f, d))
@@ -204,8 +210,10 @@ class CourseDetailSheetTest {
     fun `grabber - 12 by 4 dp bar sits at the top of the sheet`() {
         openSheet()
         val grabber = rule.onNodeWithTag(DetailGrabberTag, useUnmergedTree = true).fetchSemanticsNode()
-        assertEquals("抓手宽 12dp（§3.8 字面）", SheetGrabberWidthDp, grabber.size.width / density, 0.5f)
-        assertEquals("抓手高 4dp（§3.8 字面）", SheetGrabberHeightDp, grabber.size.height / density, 0.5f)
+        assertEquals("抓手宽字面 12dp（§3.8）", 12f, SheetGrabberWidthDp, 0f)
+        assertEquals("抓手高字面 4dp（§3.8）", 4f, SheetGrabberHeightDp, 0f)
+        assertEquals("抓手渲染宽 12dp", SheetGrabberWidthDp, grabber.size.width / density, 0.5f)
+        assertEquals("抓手渲染高 4dp", SheetGrabberHeightDp, grabber.size.height / density, 0.5f)
         val card = rule.onNodeWithTag(DetailCardTag, useUnmergedTree = true).fetchSemanticsNode()
         val grabberCenter = grabber.positionInRoot.y + grabber.size.height / 2f
         val cardCenter = card.positionInRoot.y + card.size.height / 2f
@@ -327,6 +335,27 @@ class CourseDetailSheetTest {
     private fun cardNodeHeightDp(): Float =
         rule.onNodeWithTag(DetailCardTag, useUnmergedTree = true)
             .fetchSemanticsNode().size.height / density
+
+    // ---------- scrim 只在详情在场时存在（否则会挡住整页点击） ----------
+
+    @Test
+    fun `no detail open - the scrim leaves the tree and page taps still land`() {
+        val state = AppState()
+        openSheet(state = state, courses = emptyList())
+        rule.onNodeWithTag(DetailScrimTag).assertDoesNotExist()
+
+        // 点课表空格（无课时开建课页）——点击路径没被详情层挡住
+        val rootWidth = rule.onRoot().fetchSemanticsNode().size.width
+        val cells = rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        val idx = cells.indexOfFirst {
+            it.positionInRoot.x >= -1f && it.positionInRoot.x + it.size.width <= rootWidth + 1f
+        }
+        assertTrue("视口内应有一个 1周1节 空格（共 ${cells.size} 个）", idx >= 0)
+        rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)[idx].performClick()
+        rule.waitForIdle()
+        assertTrue("空格 tap 仍开建课页（点击未被挡住）", state.overlay is Overlay.EditCourse)
+    }
 
     // ---------- 约束 5：单 sheet（配对浮层期间不叠详情卡/scrim） ----------
 
