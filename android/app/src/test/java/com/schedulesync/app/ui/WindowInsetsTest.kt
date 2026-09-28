@@ -31,8 +31,9 @@ import org.robolectric.annotation.Config
  * 用 **delta 法**（同一布局在 0 与 N 两档 insets 下的位置差）断言让位量，
  * 与 density、行内 padding 无关，不依赖 Robolectric 的默认 insets 值。
  *
- * 覆盖三行规范：
- * - 根 `Column` 吃 `statusBarsPadding`（标题整体下移 = 状态栏高）；
+ * 覆盖 §3.3 四行规范：
+ * - 根 `Column` 吃 `statusBarsPadding`（标题整体下移 = 状态栏高；同档 cutout 顶值不重复内缩）；
+ * - 根 `Column` 吃 `displayCutoutPadding`（横屏左挖孔 → 内容右移）；
  * - `TabBar` 吃 `navigationBarsPadding`（页签上移 = 手势条高）；
  * - 登录门吃 `imePadding`（卡片上移让位）**且**门不变式不削弱——
  *   键盘让位只收缩子内容，底部条带的点击仍被门消费，落不到下层。
@@ -48,13 +49,14 @@ class WindowInsetsTest {
 
     private fun injectInsets(
         statusBarTop: Int = 0,
+        cutoutLeft: Int = 0,
         navigationBottom: Int = 0,
         imeBottom: Int = 0,
     ) {
         rule.runOnIdle {
             val insets = WindowInsets.Builder()
                 .setInsets(WindowInsets.Type.statusBars(), Insets.of(0, statusBarTop, 0, 0))
-                .setInsets(WindowInsets.Type.displayCutout(), Insets.of(0, statusBarTop, 0, 0))
+                .setInsets(WindowInsets.Type.displayCutout(), Insets.of(cutoutLeft, statusBarTop, 0, 0))
                 .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, navigationBottom))
                 .setInsets(WindowInsets.Type.ime(), Insets.of(0, 0, 0, imeBottom))
                 .build()
@@ -66,6 +68,10 @@ class WindowInsetsTest {
     /** 课表顶栏标题的根坐标 y（px）。 */
     private fun titleY(): Float =
         rule.onNodeWithText("schedule-sync").fetchSemanticsNode().positionInRoot.y
+
+/** 课表顶栏标题的根坐标 x（px）。 */
+    private fun titleX(): Float =
+        rule.onNodeWithText("schedule-sync").fetchSemanticsNode().positionInRoot.x
 
     /** 「设置」页签文字底边的根坐标 y（px）。 */
     private fun tabBottomY(): Float =
@@ -85,6 +91,22 @@ class WindowInsetsTest {
         val shifted = titleY()
 
         assertEquals("标题须随 statusBarsPadding 整体下移 100px（T3 让位）", 100f, shifted - base, 1f)
+    }
+
+    @Test
+    fun `root column shifts content right by the left display cutout`() {
+        rule.setContent {
+            host = LocalView.current
+            MainScreen(state = AppState())
+        }
+        rule.waitForIdle()
+
+        injectInsets()                      // 无 cutout、无 statusBars 的基线
+        val base = titleX()
+        injectInsets(cutoutLeft = 50)       // 横屏：挖孔在左侧，statusBars 不覆盖
+        val shifted = titleX()
+
+        assertEquals("横屏左挖孔须让位 50px（displayCutoutPadding）", 50f, shifted - base, 1f)
     }
 
     @Test

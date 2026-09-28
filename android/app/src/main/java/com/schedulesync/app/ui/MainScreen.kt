@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -92,9 +93,11 @@ fun MainScreen(
     }
     val clock = remember { Clock.systemDefaultZone() }
     val scope = rememberCoroutineScope()
-    // T-02 §3.3：edge-to-edge 后根容器整体下移让位（状态栏 + 挖孔 portrait 计入 statusBars）——
+    // T-02 §3.3：edge-to-edge 后根容器整体下移让位（状态栏 + 竖屏挖孔计入 statusBars）——
     // 下方内容区（含 overlay 层、TabBar）都在安全区里；T-04 的行高均分拿的就是扣除后的可用高。
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    // 挖孔行同表：横屏时状态栏不再覆盖左右两侧挖孔 → 另加 displayCutoutPadding()（竖屏双档
+    // 由 WindowInsets 的消费机制避免重复内缩，见 WindowInsetsTest 的 status/cutout 断言）。
+    Column(Modifier.fillMaxSize().statusBarsPadding().displayCutoutPadding()) {
         // 指示条（简报：内容区顶部，有才显示）：离线=中性 chip；未配对=点击开配对 overlay
         if (sync != null && (sync.offline || sync.unpaired)) {
             Row(
