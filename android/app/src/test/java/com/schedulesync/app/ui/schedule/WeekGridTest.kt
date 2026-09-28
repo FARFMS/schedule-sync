@@ -1,7 +1,9 @@
 package com.schedulesync.app.ui.schedule
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasScrollAction
@@ -14,7 +16,9 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import com.schedulesync.app.data.CourseEntity
+import com.schedulesync.app.data.Periods
 import com.schedulesync.app.design.ScheduleSyncTheme
 import com.schedulesync.app.design.SchedulesyncDefaults
 import com.schedulesync.app.design.contrastRatio
@@ -60,6 +64,9 @@ class WeekGridTest {
      */
     private var clockState = mutableStateOf(clockAt(LocalTime.of(3, 0)))
 
+    /** 组合期实测到的 fontScale（诊断注入是否真正到达 WeekGrid）。 */
+    private var seenFontScale = 1f
+
     /**
      * 把「此刻」折算进目标时刻的注入时钟。
      *
@@ -92,21 +99,27 @@ class WeekGridTest {
         courses: List<CourseEntity> = emptyList(),
         today: LocalDate = GridMonday,
         displayMonday: LocalDate = GridMonday,
+        fontScale: Float = 1f,
         onTapCourse: (Long) -> Unit = {},
         onTapEmpty: (day: Int, period: Int) -> Unit = { _, _ -> },
     ) {
         rule.setContent {
             ScheduleSyncTheme(darkTheme = false) {
-                WeekGrid(
-                    courses = courses,
-                    today = today,
-                    displayMonday = displayMonday,
-                    clock = clockState.value,
-                    onTapCourse = onTapCourse,
-                    onTapEmpty = onTapEmpty,
-                    onDragCommit = { _, _, _ -> },
-                    onDragStart = {},
-                )
+                // 评审 Important #2：字体缩放注入点——只改 fontScale，density 不动
+                val base = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale)) {
+                    seenFontScale = LocalDensity.current.fontScale
+                    WeekGrid(
+                        courses = courses,
+                        today = today,
+                        displayMonday = displayMonday,
+                        clock = clockState.value,
+                        onTapCourse = onTapCourse,
+                        onTapEmpty = onTapEmpty,
+                        onDragCommit = { _, _, _ -> },
+                        onDragStart = {},
+                    )
+                }
             }
         }
         rule.waitForIdle()
@@ -198,6 +211,75 @@ class WeekGridTest {
         assertTrue("今日条带底必须是 bgCell token（源码钉）", src.contains(".background(tokens.bgCell)"))
     }
 
+    /**
+     * 评审 Important #1：`isNotEmpty()` 只能证明"有条带"，证不了"11 行全有"也证不了"连续"。
+     * LazyColumn 惰性组合（实测首帧仅 7 行在树），故逐节滚动遍历 11 行：
+     * 每行都须被条带完整覆盖，且每帧视口内相邻段首尾相接（行间 gap 已被条带盖过）。
+     */
+    @Test
+    fun `今日条带覆盖列头与全部11行且行间连续 - A18`() {
+        setGrid()
+
+        fun stripsNow() = rule.onAllNodesWithTag(TodayColumnTag, useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .sortedBy { it.positionInRoot.y }
+
+        // ① 未滚动帧：列头段须顶天立地（否则列头↔首行之间是断口）
+        val header = rule.onNodeWithTag(WeekHeaderTag).fetchSemanticsNode()
+        val hTop = header.positionInRoot.y.toFloat()
+        val hBottom = hTop + header.size.height
+        val frame0 = stripsNow()
+        assertTrue("未滚动帧须含列头条带 + 至少一段行条带（否则连续性无从断言）", frame0.size >= 2)
+        assertEquals("首段顶须对齐列头顶", hTop, frame0[0].positionInRoot.y.toFloat(), 1f)
+        assertEquals(
+            "列头段须盖满列头高",
+            hBottom,
+            frame0[0].positionInRoot.y.toFloat() + frame0[0].size.height,
+            1f,
+        )
+        var adjacentPairs = 0
+        fun assertChain(frame: List<androidx.compose.ui.semantics.SemanticsNode>, where: String) {
+            for (i in 1 until frame.size) {
+                val prev = frame[i - 1]
+                val cur = frame[i]
+                val curTop = cur.positionInRoot.y.toFloat()
+                val prevBottom = prev.positionInRoot.y.toFloat() + prev.size.height
+                assertTrue(
+                    "$where：第 ${i + 1} 段与上一段出现 ${curTop - prevBottom}px 断口" +
+                        "（行间 gap 未被条带盖住 → 条带不连续）",
+                    curTop - prevBottom <= 1f,
+                )
+                assertEquals(
+                    "$where：第 ${i + 1} 段须与上一段同列（left 错位）",
+                    prev.positionInRoot.x,
+                    cur.positionInRoot.x,
+                )
+                adjacentPairs++
+            }
+        }
+        assertChain(frame0, "首帧")
+
+        // ② 逐节滚动：11 行每行的今日列都须有条带，且该帧相邻段连续
+        for (p in 1..Periods.MAX_PERIOD) {
+            rule.onNode(hasScrollAction()).performScrollToIndex(p)
+            rule.waitForIdle()
+            val cell = rule.onNodeWithTag(cellTag(1, p)).fetchSemanticsNode()
+            val cellTop = cell.positionInRoot.y.toFloat()
+            val cellBottom = cellTop + cell.size.height
+            val frame = stripsNow()
+            assertTrue("滚到第 $p 节帧须含 ≥2 段条带（否则该帧连续性断言空转）", frame.size >= 2)
+            assertChain(frame, "第 $p 节帧")
+            assertTrue(
+                "第 $p 节行的今日列条带缺失或未覆盖整行（11 行须全有条带）",
+                frame.any { s ->
+                    val t = s.positionInRoot.y.toFloat()
+                    t <= cellTop + 1f && t + s.size.height >= cellBottom - 1f
+                },
+            )
+        }
+        assertTrue("须实际断言过相邻段连续性（防空转）", adjacentPairs >= 11)
+    }
+
     @Test
     fun `今日红线走 nowLine 且只在今日节内 - A18`() {
         setGrid()
@@ -267,6 +349,31 @@ class WeekGridTest {
             )
         }
         assertFalse("源码不得出现横向滚动 API", weekGridSource().contains("horizontalScroll"))
+    }
+
+    /**
+     * 评审 Important #2：时间列三行（节号 labelLarge 行高 20sp + 起/止 labelSmall 行高 16sp×2 = 52sp）
+     * 在固定 52dp 行高下零余量——fontScale=1.5 时内容 78dp 必溢出（实测第三行时间被压到 0px）。
+     * 断言：fontScale=1.5 时实际格高须容下 78dp 内容，且三行时间各有完整高度（不被行高压扁）。
+     * （78dp 是独立口径：52sp×1.5，与实现的下限函数解耦；字阶钉在结构测试里对 ScheduleSyncTypography。）
+     */
+    @Test
+    fun `字体放大1点5倍时行高自适应容下时间列三行 - FontScale`() {
+        setGrid(fontScale = 1.5f)
+        assertEquals("注入须到达 WeekGrid（否则本用例空转）", 1.5f, seenFontScale, 0.001f)
+        val heights = listOf("1", "08:00", "08:45").map {
+            rule.onNodeWithText(it, useUnmergedTree = true).fetchSemanticsNode().size.height
+        }
+        val cell = rule.onNodeWithTag(cellTag(1, 1)).fetchSemanticsNode()
+        assertTrue(
+            "fontScale=1.5 时格高 ${dp(cell.size.height)}dp 须 ≥ 时间列三行内容 78dp（52sp×1.5）" +
+                "——否则字号放大即压邻行/串行",
+            dp(cell.size.height) >= 78f - 1f,
+        )
+        assertTrue(
+            "三行时间须各有完整高度、不被行高压扁（实测各段 ${heights.map { dp(it) }}dp）",
+            heights.all { it > 0 },
+        )
     }
 
     // ---------- 手势不变式（spec 5.3，红线） ----------

@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.schedulesync.app.data.Periods
 import com.schedulesync.app.design.DesignTokens
+import com.schedulesync.app.design.ScheduleSyncTypography
 import com.schedulesync.app.design.SchedulesyncDefaults
 import com.schedulesync.app.design.contrastRatio
 import com.schedulesync.app.design.scheduleSyncColorScheme
@@ -118,6 +119,40 @@ class WeekGridStructureTest {
         assertEquals("晚休通栏落在第 8 节后", GridRow.Break(8, "晚休"), rows[9])
         assertEquals(GridRow.Period(9), rows[10])
         assertEquals(GridRow.Period(11), rows[12])
+    }
+
+    @Test
+    fun `行高下限随字体缩放抬高以容下时间列三行 - FontScale`() {
+        // 字阶钉：时间列内容 sp 常量须与 ScheduleSyncTypography 逐行一致（防常量与字阶漂移）
+        assertEquals(
+            "时间列三行 sp 常量须 = labelLarge 行高 + 2×labelSmall 行高",
+            ScheduleSyncTypography.labelLarge.lineHeight.value +
+                2f * ScheduleSyncTypography.labelSmall.lineHeight.value,
+            TimeColumnContentSp,
+            0.01f,
+        )
+        assertEquals("fontScale=1 下限仍是 52dp（不回退既有触控/可读下限）", GridCellMinHeight, gridMinCellHeight(1f))
+        for (fs in listOf(1f, 1.5f, 2f)) {
+            val content = timeColumnContentHeight(fs)
+            val floor = gridMinCellHeight(fs)
+            assertTrue(
+                "fontScale=$fs 行高下限 $floor 须 ≥ 时间列三行内容高 $content（评审 Important #2）",
+                floor >= content,
+            )
+            val h = gridHeights(
+                available = 300.dp,
+                periods = Periods.MAX_PERIOD,
+                breakCount = 0,
+                breakHeight = GridBreakHeight,
+                gap = GridRowGap,
+                minHeight = floor,
+            )
+            assertTrue(
+                "fontScale=$fs 矮屏触底行高 ${h.cell} 须 ≥ 内容高 $content（否则时间列压邻行/串行）",
+                h.cell >= content,
+            )
+        }
+        assertTrue("fontScale=1.5 内容高须 = 78dp（52sp×1.5）", timeColumnContentHeight(1.5f) == 78.dp)
     }
 
     // ---------- A-07 课块文字色 ----------
