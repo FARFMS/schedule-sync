@@ -255,6 +255,25 @@ class CourseDetailSheetTest {
             stopped in 0 until freeze && freeze < close)
     }
 
+    // ---------- 拖动联动 / 松手速度两处接线（R1 补证：改恒定值或漏传速度须判红） ----------
+
+    @Test
+    fun `drag wiring - scrim follows the raw offset and the stop velocity reaches dismiss judgement`() {
+        val src = mainScreenCode()
+        // ① DetailScrim 的拖动分支必须消费 rawOffsetPx——改成恒定 DetailScrimAlpha 即红
+        assertTrue(
+            "DetailScrim 拖动/冻结分支接 detailScrimAlpha(drag.rawOffsetPx, …)（联动非恒定）",
+            src.substringAfter("private fun DetailScrim(")
+                .contains("detailScrimAlpha(drag.rawOffsetPx"),
+        )
+        // ② onDragStopped 必须把 velocity 传进 sheetDismiss——改 0f / 漏传即红
+        assertTrue(
+            "onDragStopped 把松手速度传给 sheetDismiss(drag.rawOffsetPx, velocity, …)",
+            src.substringAfter("onDragStopped")
+                .contains("sheetDismiss(drag.rawOffsetPx, velocity"),
+        )
+    }
+
     // ---------- A-09 / §3.8.4：副文案 token 化 ----------
 
     @Test
