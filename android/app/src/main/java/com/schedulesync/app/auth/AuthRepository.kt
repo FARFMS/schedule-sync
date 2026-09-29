@@ -7,11 +7,13 @@ import com.schedulesync.app.network.RegisterReq
 import com.schedulesync.app.network.TokenPair
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 class AuthRepository(
     private val api: AuthApi,
@@ -44,7 +46,11 @@ class AuthRepository(
      * 传输层异常（CIO 离线 IOException 等）→ 保底 LOGGED_IN + 保留 token，不崩、不清。
      */
     suspend fun bootstrap() {
-        if (store.currentAccess() == null) {
+        // D4（冷启动 b 项优化）：安全存储首触（EncryptedSharedPreferences 文件读 + Keystore 密钥）
+        // 挪到 IO 线程——原先在 LaunchedEffect(Main) 上同步读盘，恰落在首帧后的卡顿窗口；
+        // 网络（api.me/refresh）与 Room 均为挂起或后台执行，本就不阻塞首帧。
+        val hasAccess = withContext(Dispatchers.IO) { store.currentAccess() }
+        if (hasAccess == null) {
             _session.value = SessionState.LOGGED_OUT
             return
         }

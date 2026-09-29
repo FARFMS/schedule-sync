@@ -3,6 +3,8 @@ package com.schedulesync.app
 import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.SystemClock
+import android.util.Log
 import androidx.room.Room
 import com.schedulesync.app.auth.EncryptedTokenStore
 import com.schedulesync.app.auth.AuthRepository
@@ -17,6 +19,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import java.time.Clock
+
+/** D4 冷启动打点：阶段耗时统一 tag（真机 `adb logcat -s StartupTrace` 直读）。 */
+private const val StartupTraceTag = "StartupTrace"
 
 object AppContainer {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -37,6 +42,7 @@ object AppContainer {
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        val containerStartedAt = SystemClock.elapsedRealtime()
         AppContainer.context = this
         val base = BuildConfig.DEFAULT_BASE_URL.trimEnd('/')
         val store = EncryptedTokenStore(this)
@@ -56,5 +62,7 @@ class App : Application() {
         )
         AppContainer.coordinator = SyncCoordinator(AppContainer.syncEngine)
         AppContainer.pairApi = PairApi(http, base, store)
+        // D4 打点①：容器构造（同步、跑在主线程）耗时——定位 a/b/c 的第一段
+        Log.d(StartupTraceTag, "AppContainer init ${SystemClock.elapsedRealtime() - containerStartedAt}ms")
     }
 }
