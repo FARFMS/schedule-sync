@@ -25,8 +25,8 @@ import org.robolectric.annotation.Config
  * - **T2 现象 A（滑块左偏）**：滑块与两个 `weight(1f)` tab 共用同一坐标系——
  *   登录态滑块压在「登录」页签上、注册态整格平移到「注册」页签下且**文字居滑块正中**
  *   （A-06 根因是两套坐标：4dp 内缩 + half−8dp 与 tab 的 half 不同源）；
- * - **T2 现象 B（阴影内侧直角）**：容器与滑块都走 `shadow(…, clip = true)`（先裁后影）+
- *   R-md 14dp token —— Robolectric 拿不到阴影像素，走源码字面钉（与 TabBarTest 同法）；
+ * - **T2 现象 B → D1（真机 R2 处置=直接删除）**：原容器与滑块两处 `shadow(…, clip = true)`
+ *   已整块移除，源码字面钉 `.shadow(` 计数归零；R-md 圆角 token 改由 `clip` 承接
  * - **§3.2.4 行内动态校验**：输入即校验的显示与清除、空值不报错、提交态严格校验兜底；
  * - **门语义源码兜底**：不透明底 / 整屏 pointer 消费 / 仅成功关闭 / imePadding 链序——
  *   行为断言在 AppStateTest、WindowInsetsTest、TabBarTest，这里只做源码级回归哨兵。
@@ -112,10 +112,10 @@ class LoginOverlayTest {
         )
     }
 
-    // ---------- T2 现象 B + R-md：源码字面钉（Robolectric 拿不到阴影像素） ----------
+    // ---------- T2 现象 B → D1 阴影归零 + R-md：源码字面钉（行内计数由源码字面断言） ----------
 
     @Test
-    fun `capsule source - shared cell coordinates, shadow clip and R-md token`() {
+    fun `capsule source - shared cell coordinates, zero shadow and R-md token`() {
         val src = loginOverlaySource()
         // 先剥行内/整行注释再钉字面——否则注释里写的 `clip = true` 会把计数抬高（M3 突变实测存活）
         val code = src.lines().joinToString("\n") { it.substringBefore("//") }
@@ -126,11 +126,15 @@ class LoginOverlayTest {
         assertFalse("旧两套坐标 `half - 8.dp` 必须消失", code.contains("half - 8.dp"))
         assertFalse("旧 `val half` 分段必须消失", code.contains("val half"))
 
-        // §2.3 a 方案：先裁后影，容器与滑块各一处
-        assertEquals("容器与滑块各一处 .shadow(（a+b 同做）", 2, Regex("""\.shadow\(""").findAll(code).count())
+        // D1（真机 R2 处置=直接删除）：容器与滑块的 .shadow( 两处整块移除 → 源码计数必须为 0
+        assertEquals(
+            "D1：LoginOverlay 源码不得再出现 .shadow(（胶囊+滑块阴影已删）",
+            0,
+            Regex("""\.shadow\(""").findAll(code).count(),
+        )
         assertTrue(
-            "两处 shadow 都必须 clip = true（阴影严格沿 shape 四角走，内侧直角消失）",
-            Regex("""clip = true""").findAll(code).count() >= 2,
+            "圆角裁剪 .clip( 保留（R-md 圆角不随阴影一起删）",
+            code.contains(".clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Md)"),
         )
 
         // R-md token 化（硬约束 4：12 → 14）

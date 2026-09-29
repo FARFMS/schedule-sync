@@ -36,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -124,17 +123,12 @@ fun LoginOverlay(
                 // T2/A-06 根因（§3.2.1 两套坐标系）：容器先收 R-md 内 padding，**滑块与两个
                 // weight(1f) tab 共用同一坐标**——BoxWithConstraints 的 maxWidth 就是内层坐标系，
                 // cellW = maxWidth/2 = 每个 tab 的分格，滑块 x 只有 0 / cellW 两档 →「注册」必在正中。
-                // 阴影 §2.3 a 方案：shadow(shape, clip = true) 先裁后影，容器 14dp 与滑块 10dp（同心）
-                // 四角同形，内侧直角消失。
+                // D1（真机 R2 处置=直接删除）：原 §2.3 a 方案的 shadow(shape, clip = true) 两处
+                // （容器 + 滑块）整块移除——只保留 clip 圆角裁剪，胶囊/滑块不再投影。
                 BoxWithConstraints(
                     Modifier
                         .fillMaxWidth()
                         .height(46.dp)
-                        .shadow(
-                            elevation = SchedulesyncDefaults.Elevation.Floating,
-                            shape = RoundedCornerShape(SchedulesyncDefaults.Radius.Md),
-                            clip = true,
-                        )
                         .clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Md))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .padding(SchedulesyncDefaults.Space.Xs),   // §3.2.1 内 padding 4dp
@@ -152,12 +146,6 @@ fun LoginOverlay(
                                 .offset { IntOffset((progress * cellW.toPx()).roundToInt(), 0) }
                                 .width(cellW)
                                 .fillMaxHeight()
-                                .shadow(
-                                    elevation = SchedulesyncDefaults.Elevation.Floating,
-                                    // 10dp = R-md 14 − 内距 4：与容器外圈同心，内侧不再露直角
-                                    shape = RoundedCornerShape(SchedulesyncDefaults.Radius.Md - SchedulesyncDefaults.Space.Xs),
-                                    clip = true,
-                                )
                                 .clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Md - SchedulesyncDefaults.Space.Xs))
                                 .background(MaterialTheme.colorScheme.surface)
                                 .testTag("loginTabSlider"),
