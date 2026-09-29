@@ -41,6 +41,17 @@ class AuthRepository(
     }
 
     /**
+     * 条 4（退出登录 / 切换账号）：本地清退 = 清 token + session → [SessionState.LOGGED_OUT]。
+     *
+     * **门五语义零动**：本方法只改存储与 session 状态，回登录门由 MainActivity 既有的
+     * `LaunchedEffect(session)`（LOGGED_OUT → `state.open(Overlay.Login)`）与首帧
+     * `initialOverlayFor(session)` 完成——不新造绕行，`dismissGate`/`loginGateShowing`/
+     * 门守卫一字未动。纯本地、不发网络请求；切换账号 = 退出后重新注册/登录
+     * （§10.2：无多账号切换器）。
+     */
+    suspend fun logout() = expireSession()
+
+    /**
      * 启动静默续期（spec 5.2 无感登录）。
      * P22 定型 catch（先鉴权类、再兜底类，CancellationException 直接透传）：
      * 传输层异常（CIO 离线 IOException 等）→ 保底 LOGGED_IN + 保留 token，不崩、不清。
@@ -157,7 +168,10 @@ class AuthRepository(
         }
     }
 
-    /** 仅鉴权确认失败时调用（P22）。 */
+    /**
+     * 本地清退唯一路径（P22 鉴权确认失败 + 条 4 主动退出共用）：清 token + LOGGED_OUT。
+     * 门的开合始终由 MainActivity 的 session 观察者完成，本方法不碰门五语义的任何一环。
+     */
     private suspend fun expireSession() {
         store.clear()
         _session.value = SessionState.LOGGED_OUT

@@ -93,6 +93,7 @@ class SettingsPageTest {
         pairing: PairingController? = null,
         courses: List<CourseEntity> = listOf(sampleCourse()),
         darkMode: String = SettingsKeys.DARK_SYSTEM,
+        onLogout: (suspend () -> Unit)? = null,
     ) {
         haptics.clear()
         prefs.clear()
@@ -105,6 +106,7 @@ class SettingsPageTest {
                     onPrefChange = { k, v -> prefs[k] = v },
                     onUpdateCourse = { _, _ -> },
                     onAfterReset = {},
+                    onLogout = onLogout,
                     haptic = { haptics.add(it) },
                 )
             }
@@ -481,5 +483,88 @@ class SettingsPageTest {
             src.contains("Switch(checked = anni, onCheckedChange = {") &&
                 Regex("""haptic\(HapticLevel\.LIGHT""").findAll(src).count() == 2,
         )
+    }
+
+    // ---------- 条 4：退出登录 / 切换账号 ----------
+
+    @Test
+    fun `logout entry uses a warning text button and only the dialog confirm invokes the host`() {
+        var loggedOut = 0
+        settings(onLogout = { loggedOut++ })
+
+        val trigger = rule.onNodeWithText("退出登录").performScrollTo()
+        trigger.performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithText("退出登录？").assertExists()   // 问句式标题（与「重置全部课程色？」同构）
+        rule.onNodeWithText("退出").assertExists()
+        rule.onNodeWithText("取消").assertExists()
+        assertEquals("打开确认框不得先执行退出", 0, loggedOut)
+
+        rule.onNodeWithText("取消").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("退出登录？").assertDoesNotExist()
+        assertEquals("取消不得执行退出", 0, loggedOut)
+
+        rule.onNodeWithText("退出登录").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("退出").performClick()
+        rule.waitForIdle()
+        assertEquals("确认后调用宿主退出回调恰一次", 1, loggedOut)
+        rule.onNodeWithText("退出登录？").assertDoesNotExist()
+
+        assertEquals(
+            "退出登录不新增震动点（§2.5 震动表本轮未授权新增）",
+            emptyList<HapticLevel>(),
+            haptics,
+        )
+
+        val src = settingsSrc()
+        assertTrue(
+            "入口 = warning 语义文字按钮（§3.5.5 危险操作色，同「重置全部课程色」）",
+            src.contains("Text(\"退出登录\", color = tokens.warning)"),
+        )
+        assertTrue(
+            "入口命中区 48dp（同复制按钮口径）",
+            src.contains("Modifier.heightIn(min = 48.dp)"),
+        )
+        assertTrue(
+            "宿主未注入时按钮禁用（不摆点了没反应的按钮，A-14 同口径）",
+            src.contains("enabled = onLogout != null"),
+        )
+        assertTrue("确认后走注入回调（本页不自持 session）", src.contains("scope.launch { logout() }"))
+    }
+
+    /**
+     * 条 4 的链路钉：设置页只调用注入回调 → 宿主接 `authRepo.logout` → 既有 session 门见
+     * LOGGED_OUT 开登录门、LOGGED_IN 走 `dismissGate`（门五语义零动：只调用、不修改）。
+     */
+    @Test
+    fun `logout wiring - settings calls the host, the host clears the session, the existing gate opens`() {
+        settings()
+
+        val settings = settingsSrc()
+        assertTrue(
+            "设置页把退出交给注入的回调（不直接碰 AuthRepository/AppState）",
+            settings.contains("onLogout: (suspend () -> Unit)? = null") &&
+                settings.contains("scope.launch { logout() }"),
+        )
+
+        val main = sourceOf("src/main/java/com/schedulesync/app/MainActivity.kt")
+        assertTrue(
+            "宿主把 authRepo.logout 接到设置页",
+            main.contains("onLogout = { AppContainer.authRepo.logout() }"),
+        )
+        assertTrue(
+            "既有 session 门：LOGGED_OUT → 开登录门（退出后回门的唯一路径，未新增）",
+            main.contains("if (session == SessionState.LOGGED_OUT) state.open(Overlay.Login)"),
+        )
+        assertTrue(
+            "既有解门链保持：LOGGED_IN → dismissGate（再登录成功链不动）",
+            main.contains("state.dismissGate()"),
+        )
+
+        val repo = sourceOf("src/main/java/com/schedulesync/app/auth/AuthRepository.kt")
+        assertTrue("退出只经本地清退（clear + LOGGED_OUT）", repo.contains("suspend fun logout() = expireSession()"))
     }
 }

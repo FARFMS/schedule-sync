@@ -79,7 +79,7 @@ internal const val SettingsSwatchHitTag = "settings_swatch_hit_"
 internal const val SettingsSwatchColorTag = "settings_swatch_color_"
 
 /**
- * 设置页（spec 5.3 页面③，六分区）：配对 / 外观 / 课程色 / 教务导入 / 纪念日挂件 / 关于。
+ * 设置页（spec 5.3 页面③）：配对 / 外观 / 学期 / 课程色 / 教务导入 / 纪念日挂件 / 账号 / 关于。
  * 数据流（courses、配对状态、PairApi、DataStore、engine）全部经参数注入——Task 11 宿主接线，
  * 未注入时为可空占位；写 prefs 的动作统一走 [SettingsKeys] 键 + onPrefChange 缝。
  *
@@ -107,6 +107,7 @@ fun SettingsPageImpl(
     onPrefChange: (key: String, value: String) -> Unit = { _, _ -> },
     onUpdateCourse: (suspend (Long, CourseReq) -> Unit)? = null,   // Task 11：engine.updateLocal
     onAfterReset: (suspend () -> Unit)? = null,                     // Task 11：replayPending + refresh
+    onLogout: (suspend () -> Unit)? = null,                         // 条 4：退出登录（清 token → 回登录门）
     haptic: (HapticLevel) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
@@ -121,6 +122,7 @@ fun SettingsPageImpl(
     var termStartError by remember { mutableStateOf(false) }
     var inviteCode by remember { mutableStateOf<String?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
+    var confirmLogout by remember { mutableStateOf(false) }   // 条 4：退出登录确认（问句式）
 
     Column(
         Modifier
@@ -288,6 +290,20 @@ fun SettingsPageImpl(
             }
         }
 
+        // 5.5 账号（条 4 退出登录 / 切换账号）：warning 语义文字按钮 + 问句式确认——
+        //   与「重置全部课程色」同构（§3.5.5 危险操作 + §3.5 分组节奏）；
+        //   确认后由宿主清 token/session → 既有登录门（门五语义零动，本页只调用回调）
+        AppCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(SchedulesyncDefaults.Space.M), verticalArrangement = Arrangement.spacedBy(SchedulesyncDefaults.Space.S)) {
+                SectionTitle("账号")
+                TextButton(
+                    onClick = { confirmLogout = true },
+                    enabled = onLogout != null,        // 宿主未注入时不出「点了没反应」的按钮（A-14 同口径）
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text("退出登录", color = tokens.warning) }
+            }
+        }
+
         // 6 关于
         AppCard(Modifier.fillMaxWidth()) {
             Row(
@@ -321,6 +337,24 @@ fun SettingsPageImpl(
             },
             dismissButton = {
                 TextButton(onClick = { confirmReset = false }) { Text("取消") }
+            },
+        )
+    }
+
+    // 条 4：退出登录确认（问句式 AlertDialog，与「重置全部课程色？」同构）
+    if (confirmLogout) {
+        AlertDialog(
+            onDismissRequest = { confirmLogout = false },
+            title = { Text("退出登录？") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmLogout = false
+                    val logout = onLogout ?: return@TextButton
+                    scope.launch { logout() }
+                }) { Text("退出") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmLogout = false }) { Text("取消") }
             },
         )
     }
