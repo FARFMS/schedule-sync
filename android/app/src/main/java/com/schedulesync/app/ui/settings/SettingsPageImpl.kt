@@ -1,11 +1,6 @@
 package com.schedulesync.app.ui.settings
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,10 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -36,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
@@ -74,10 +66,6 @@ private val DarkOptions = listOf(
     SettingsKeys.DARK_DARK to "深色",
 )
 
-/** 测试定位 tag 前缀：设置页主题色块**命中区**（48dp 外框）/ **视觉**（26dp 圆），后接序号。 */
-internal const val SettingsSwatchHitTag = "settings_swatch_hit_"
-internal const val SettingsSwatchColorTag = "settings_swatch_color_"
-
 /**
  * 设置页（spec 5.3 页面③）：配对 / 外观 / 学期 / 课程色 / 教务导入 / 纪念日挂件 / 账号 / 关于。
  * 数据流（courses、配对状态、PairApi、DataStore、engine）全部经参数注入——Task 11 宿主接线，
@@ -86,11 +74,14 @@ internal const val SettingsSwatchColorTag = "settings_swatch_color_"
  * T-11 §3.5 落点（纯视觉）：
  * - 间距节奏：分区间距 `Space.L`(24dp)、卡内距 `Space.M`(16dp)，散值 12/14/10/6 收敛到 token；
  * - 分区标题 `titleSmall` + `textSecondary`——不再用主题色，消除「标题 vs 选中」同色两义；
- * - 主题色块命中区 26→48dp（A-14，视觉 26dp 圆居中，选色逻辑与亮度闸门消费零改动）；
+ * - **条 8（§10.2）：主题色自配置区（8 色块 + 选中态 + 选中 LIGHT）整体删除**——外观卡
+ *   只留深色模式三选（跟随系统/浅色/深色）；`themeColorA/B` 参数仅保留宿主接线面，
+ *   颜色值与 `asTextOn` 闸门消费点一律不碰（条 9 才改配色）；
  * - 「教务导入」占位卡降为一行灰字说明（A-14：不摆点了没反应的按钮，不实现功能）。
  * - 邀请码复制：`labelLarge` 文字按钮 + 48dp 命中 + 复制成功行内确认（§3.5.4 字面，无新增震动）。
  *
- * 保持不动：暗色三选（默认 system）、删除确认 `WARNING` 震动字面、`AlertDialog` 结构。
+ * 保持不动：暗色三选（默认 system）、删除确认 `WARNING` 震动字面、`AlertDialog` 结构、
+ * 退出登录确认（条 4，与重置同构、不新增震动点）。
  */
 @Composable
 fun SettingsPageImpl(
@@ -115,8 +106,7 @@ fun SettingsPageImpl(
     val tokens = LocalDesignTokens.current   // 屏内不判主题，取当前 token 套（T-01）
     // 页内即时预览态（根主题的「立即预览」由 Task 11 在 ScheduleSyncTheme 处消费回传值）
     var dark by remember(darkMode) { mutableStateOf(darkMode) }
-    var colorA by remember(themeColorA) { mutableStateOf(themeColorA) }
-    var colorB by remember(themeColorB) { mutableStateOf(themeColorB) }
+    // 条 8：主题色自配置删除 → themeColorA/B 参数仅保留宿主接线面（本页不再渲染、不再回写）
     var anni by remember(anniversaryEnabled) { mutableStateOf(anniversaryEnabled) }
     var termStart by remember(termStartMonday) { mutableStateOf(termStartMonday) }
     var termStartError by remember { mutableStateOf(false) }
@@ -192,12 +182,8 @@ fun SettingsPageImpl(
         AppCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(SchedulesyncDefaults.Space.M), verticalArrangement = Arrangement.spacedBy(SchedulesyncDefaults.Space.S)) {
                 SectionTitle("外观")
-                SwatchRow("主题色 A", colorA, haptic) { hex ->
-                    colorA = hex; onPrefChange(SettingsKeys.THEME_COLOR_A, hex)
-                }
-                SwatchRow("主题色 B", colorB, haptic) { hex ->
-                    colorB = hex; onPrefChange(SettingsKeys.THEME_COLOR_B, hex)
-                }
+                // 条 8（§10.2）：主题色自配置区（8 色块 + 选中态 + 选中 LIGHT 震动）整体删除——
+                // 外观卡只留深色模式三选；颜色值与根主题消费链一字不碰（条 9 才改配色）。
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -368,51 +354,3 @@ fun SettingsPageImpl(
 @Composable
 private fun SectionTitle(t: String) =
     Text(t, style = MaterialTheme.typography.titleSmall, color = LocalDesignTokens.current.textSecondary)
-
-/** 主题色一行：标题 + 色块选择器（点选写入缝、页内即时高亮）。 */
-@Composable
-private fun SwatchRow(
-    title: String,
-    selectedHex: String,
-    haptic: (HapticLevel) -> Unit,
-    onSelect: (String) -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
-        // 8×48dp 命中区横排超出卡内宽，横向滚动承接（同 T-09 编辑页色板）；weight 让标题留在左侧。
-        // T-11①：weight(1f) 吃掉 SpaceBetween 的余量 → 标题与首色块 0 间距紧贴，补 Space.S 起始留白
-        Row(
-            Modifier
-                .weight(1f)
-                .padding(start = SchedulesyncDefaults.Space.S)
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(SchedulesyncDefaults.Space.S),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            for ((i, c) in SchedulesyncDefaults.CoursePalette.withIndex()) {
-                val hex = colorHex(c)
-                val selected = hex == selectedHex
-                var swatch = Modifier
-                    .size(26.dp)
-                    .clip(CircleShape)
-                    .background(c)
-                if (selected) swatch = swatch.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                // A-14：命中区 48dp（外框承接点击），视觉仍 26dp 圆居中；选色逻辑与亮度闸门消费零改动
-                Box(
-                    Modifier
-                        .size(48.dp)
-                        // §2.5 色块选中 LIGHT（T-13 新增）：可见反馈=2dp 选中描边
-                        .clickable { haptic(HapticLevel.LIGHT); onSelect(hex) }
-                        .testTag(SettingsSwatchHitTag + i),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(swatch.testTag(SettingsSwatchColorTag + i)) {}
-                }
-            }
-        }
-    }
-}

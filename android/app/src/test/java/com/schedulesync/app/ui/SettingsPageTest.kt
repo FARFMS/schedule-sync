@@ -20,8 +20,6 @@ import com.schedulesync.app.network.TokenProvider
 import com.schedulesync.app.ui.settings.PairingController
 import com.schedulesync.app.ui.settings.SettingsKeys
 import com.schedulesync.app.ui.settings.SettingsPageImpl
-import com.schedulesync.app.ui.settings.SettingsSwatchColorTag
-import com.schedulesync.app.ui.settings.SettingsSwatchHitTag
 import com.schedulesync.app.ui.settings.colorHex
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -43,16 +41,16 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * T-11 §3.5 设置页的可回归断言（间距 token / 分区标题色 / 色块 48dp 命中 / 占位卡降级 / 复制反馈）。
+ * T-11 §3.5 设置页的可回归断言（间距 token / 分区标题色 / 占位卡降级 / 复制反馈）+ 条 4 退出登录 + 条 8 外观精简。
  *
  * 覆盖硬约束 1–5、7 的 JVM 侧证据：
- * - 色块命中区 ≥48dp（数值）+ 视觉 26dp 不变 + 选色仍走 onPrefChange 缝（选色逻辑零改动）；
+ * - 条 8：主题色自配置区已删（外观卡只剩深色三选），色块命中/选色缝/选中态钉随功能一并撤；
  * - 分区标题 `titleSmall` + `textSecondary`（分区色不再两义），两套主题均达文字级 4.5:1；
  * - 间距 token：分区间距 L(24dp)、卡内距 M(16dp)，12/14/10/6 散值清零；
  * - 「教务导入」一行灰字 + 源码无禁用按钮（不实现功能）；
  * - 暗色三选入口与 system 默认字面未变，写入缝仍落 `prefs_dark_mode`；
  * - 删除确认震动保持 WARNING、AlertDialog 问句标题与「重置/取消」未动；
- * - T-13 §2.5/§3.5.6 新增两处 LIGHT：色块选中与开关切换（各恰好一发 + 可见反馈核对）；
+ * - T-13 §2.5/§3.5.6 的 LIGHT 钉收敛为一处：开关切换（色块选中随条 8 删除而撤，§2.5 新增行同步撤）；
  * - 复制反馈：`labelLarge` 文字按钮 + 48dp 命中 + 行内「已复制」，`setPrimaryClip` 真落剪贴板。
  *
  * 源码读取与剥注释同 PairingSheetTest / EditPageSheetTest。
@@ -164,75 +162,6 @@ class SettingsPageTest {
 
     private fun settingsSrc(): String = stripped(settingsSource())
 
-    /** 第 [index] 个色块的命中区节点（外观卡有 A/B 两行，同序号先 A 后 B）。 */
-    private fun swatchHit(index: Int, row: Int = 0) =
-        rule.onAllNodesWithTag(SettingsSwatchHitTag + index, useUnmergedTree = true).get(row)
-
-    // ---------- 1 A-14：色块命中 48dp + 视觉 26dp + 选色缝零改动 ----------
-
-    @Test
-    fun `swatch hit box is 48dp wide and tall while the visual circle stays 26dp`() {
-        settings()
-
-        for (i in 0 until SchedulesyncDefaults.CoursePalette.size) {
-            val hits = rule.onAllNodesWithTag(SettingsSwatchHitTag + i, useUnmergedTree = true)
-                .fetchSemanticsNodes()
-            assertEquals("色块 $i 在主题色 A/B 两行各一个命中区", 2, hits.size)
-            for (hit in hits) {
-                assertTrue(
-                    "色块 $i 命中宽须 ≥48dp（实际 ${hit.size.width / density}dp）",
-                    hit.size.width >= 48f * density - 1f,
-                )
-                assertTrue(
-                    "色块 $i 命中高须 ≥48dp（实际 ${hit.size.height / density}dp）",
-                    hit.size.height >= 48f * density - 1f,
-                )
-            }
-        }
-        val visuals = rule.onAllNodesWithTag(SettingsSwatchColorTag + "0", useUnmergedTree = true)
-            .fetchSemanticsNodes()
-        assertEquals("视觉圆 A/B 两行各一", 2, visuals.size)
-        for (v in visuals) {
-            assertEquals("视觉 26dp 不变", 26f, v.size.width / density, 0.5f)
-            assertEquals("视觉 26dp 不变", 26f, v.size.height / density, 0.5f)
-        }
-
-        val src = settingsSrc()
-        assertTrue(
-            "命中区由 48dp 外框承接点击（T-09 同构：外框 clickable + 内圆居中；T-13 接 LIGHT）",
-            src.contains(".size(48.dp)") && src.contains(".clickable { haptic(HapticLevel.LIGHT); onSelect(hex) }"),
-        )
-        assertTrue("视觉仍 26dp", src.contains(".size(26.dp)"))
-        assertTrue(
-            "内圆挂在 48dp 命中区里（非外框上色）",
-            src.contains("Box(swatch.testTag(SettingsSwatchColorTag + i)) {}"),
-        )
-    }
-
-    @Test
-    fun `swatch click still writes the selected hex through the pref seam`() {
-        settings()
-
-        swatchHit(0, row = 0).performClick()   // 主题色 A 行第一个
-        rule.waitForIdle()
-        assertEquals(
-            "选色逻辑零改动：写 THEME_COLOR_A 的 8 位大写 hex",
-            colorHex(SchedulesyncDefaults.CoursePalette[0]),
-            prefs[SettingsKeys.THEME_COLOR_A],
-        )
-
-        swatchHit(1, row = 1).performClick()   // 主题色 B 行第二个
-        rule.waitForIdle()
-        assertEquals(
-            "主题色 B 同缝",
-            colorHex(SchedulesyncDefaults.CoursePalette[1]),
-            prefs[SettingsKeys.THEME_COLOR_B],
-        )
-        assertEquals(
-            "§2.5 色块选中（T-13 新增）：两次点选各 fire 一次 LIGHT，无多震动",
-            listOf(HapticLevel.LIGHT, HapticLevel.LIGHT), haptics,
-        )
-    }
 
     // ---------- 2 §3.5.1 分区标题色不再两义 ----------
 
@@ -291,10 +220,6 @@ class SettingsPageTest {
             src.contains(
                 ".padding(horizontal = SchedulesyncDefaults.Space.M, vertical = SchedulesyncDefaults.Space.M)",
             ),
-        )
-        assertTrue(
-            "T-11① 标题与首色块之间补 Space.S 起始留白（weight(1f) 吃掉 SpaceBetween 余量致 0 间距）",
-            src.contains(".padding(start = SchedulesyncDefaults.Space.S)"),
         )
         assertFalse("12dp 分区间距清零", src.contains("spacedBy(12.dp)"))
         assertFalse("14dp 卡内距清零", src.contains("padding(14.dp)"))
@@ -384,13 +309,13 @@ class SettingsPageTest {
             src.contains("onClick = { haptic(HapticLevel.WARNING); confirmReset = true }"),
         )
         assertEquals(
-            "设置页震动调用点=3：WARNING 重置 + LIGHT 色块 + LIGHT 开关（§2.5/§3.5.6 新增两处）",
-            3,
+            "设置页震动调用点=2：WARNING 重置 + LIGHT 开关（色块 LIGHT 随条 8 删除而撤）",
+            2,
             Regex("""haptic\(HapticLevel""").findAll(src).count(),
         )
         assertEquals(
-            "LIGHT 调用点恰为两处（色块选中 / 开关切换）",
-            2,
+            "LIGHT 调用点恰剩一处：开关切换（色块选中已随条 8 删除）",
+            1,
             Regex("""haptic\(HapticLevel\.LIGHT""").findAll(src).count(),
         )
         assertFalse("无新增 SUCCESS 级别", src.contains("HapticLevel.SUCCESS"))
@@ -453,8 +378,8 @@ class SettingsPageTest {
             src.contains("if (copied) \"已复制\" else \"复制\""),
         )
         assertEquals(
-            "复制反馈不新增震动；全文件震动调用点=3（WARNING 色重置 + LIGHT 色块 + LIGHT 开关）",
-            3,
+            "复制反馈不新增震动；全文件震动调用点=2（WARNING 色重置 + LIGHT 开关）",
+            2,
             Regex("""haptic\(HapticLevel""").findAll(src).count(),
         )
     }
@@ -481,7 +406,7 @@ class SettingsPageTest {
         assertTrue(
             "§3.5.6 字面：Switch 的 onCheckedChange 内先打 LIGHT",
             src.contains("Switch(checked = anni, onCheckedChange = {") &&
-                Regex("""haptic\(HapticLevel\.LIGHT""").findAll(src).count() == 2,
+                Regex("""haptic\(HapticLevel\.LIGHT""").findAll(src).count() == 1,
         )
     }
 
