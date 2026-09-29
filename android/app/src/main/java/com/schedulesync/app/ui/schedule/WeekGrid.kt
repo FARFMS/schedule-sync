@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -94,7 +95,19 @@ internal val GridBreakHeight = 32.dp
 /** 断言定位用 tag（WeekGridTest 消费）。 */
 internal const val WeekHeaderTag = "week_header"
 internal const val GridCellTag = "grid_cell"
+
+/** 今日列头注释块的 tag：**只挂列头**（列身高亮已按需求条 2 取消，故全页仅此一处）。 */
 internal const val TodayColumnTag = "today_column"
+
+/** 今日列头日期下短横线的 tag（需求条 2 / §10.2）。 */
+internal const val TodayUnderlineTag = "today_underline"
+
+/**
+ * 今日列头短横线粗细：**2dp**（简报口径「约 2-4dp 宽」取下限，目标图上是细横线）；
+ * 长度与「M/d」文字同宽（列头组取 `IntrinsicSize.Min`，见 [WeekHeader]）。
+ */
+internal val TodayUnderlineThickness = 2.dp
+
 internal const val NowLineTag = "now_line"
 
 /** 休整通栏 chip 的 tag（WeekGridTest 消费：恒显 / 整行不拆列 / 高度 / 位置断言）。 */
@@ -193,7 +206,8 @@ internal fun courseBlockTextColor(bg: Color): Color =
  * 周视图网格（T-04 结构重构，方案 §3.1）：
  *
  * - **列头 sticky（O3）**：上行「周X」`labelLarge` + 下行「M/d」`labelSmall`；
- *   今日 = themeA 文字 + Semibold + 整列 `bgCell` 底（A-18 第二线索，不靠单一颜色）；
+ *   今日 = **仅列头注释**（需求条 2 / §10.2）：`primary` 文字 + Semibold + 日期下短横线，
+ *   列头底与普通列同为 `bgPage`，**列身高亮全部取消**（今日可识别仍由颜色+字重+横线三重编码）；
  * - **时间列 48dp**：节次 + 起止两行（A-10，数据源 `Periods.timeOf`，不新增数据）；
  * - **行高按可用高均分（§3.1.1；下限 ≥52dp，[gridMinCellHeight] 随 fontScale 抬高）**：吃满屏、超出走纵滚（A-03/T4）；
  * - **左右不溢出（§3.1.2）**：每行 = 时间列(48dp 固定) + 7×`weight(1f)`，整表无横向滚动，
@@ -280,8 +294,8 @@ fun WeekGrid(
 
                         is GridRow.Period -> {
                             val p = row.n
-                            // 行高含行内尾随 gap：条带（matchParentSize）因此盖过 gap → 行间连续；
-                            // 课块/时间列等实际内容仍只占 cellHeight（内容不跨进 gap）。
+                            // 行高含行内尾随 gap；课块/时间列等实际内容仍只占 cellHeight
+                            // （内容不跨进 gap；今日列身条带已按需求条 2 删除，gap 段不再有底色条）
                             Row(Modifier.fillMaxWidth().height(cellHeight + GridRowGap)) {
                                 // A-10 时间列：节次 + 起止两行（Periods.timeOf 直取，不新增数据源）；
                                 // 口径按 A-10/目标图两行时间，简报 §3.1.4 的 `08:00 / 08:45` 单行是简写
@@ -316,22 +330,14 @@ fun WeekGrid(
                                     val inDrag = dragDay == day && dragLo != null &&
                                         dragHi != null && p in dragLo!!..dragHi!!
                                     Box(Modifier.weight(1f).fillMaxHeight()) {
-                                        // A-18 第二线索①：今日整列 bgCell 底。本 Box 高 = cell + 行内
-                                        // gap，matchParentSize 因此**盖过行间 gap**，与相邻行/列头的
-                                        // 条带首尾相接成一条（评审 Important #1 的修法 a）；
-                                        // 底色本身仍不动课块色表。
-                                        if (isToday) {
-                                            Box(
-                                                Modifier
-                                                    .matchParentSize()
-                                                    .background(tokens.bgCell)
-                                                    .testTag(TodayColumnTag),
-                                            )
-                                        }
+                                        // 需求条 2（§10.2）：**列身今日高亮全部取消**——原先整列
+                                        // bgCell 条带（matchParentSize 铺过行间 gap）已删，空闲块
+                                        // 与格子底回到普通列同一分支（`else -> tokens.bgCell`）；
+                                        // 今日可识别只靠列头注释 + 下方当前时间红线。
                                         Box(
                                             Modifier
                                                 .fillMaxWidth()
-                                                .height(cellHeight)   // 内容只占 cell，gap 段留给条带
+                                                .height(cellHeight)   // 内容只占 cell，gap 段留白
                                                 .padding(horizontal = 2.dp)
                                                 .clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Sm))
                                                 .background(
@@ -478,10 +484,12 @@ private fun BreakRow(label: String) {
 /**
  * 列头（§3.1.3 sticky）：上行「周X」`labelLarge` + 下行「M/d」`labelSmall`。
  *
- * - 今日 = themeA 文字（`asTextOn` 过亮度闸门，自定义主题色失守时退 `textSecondary`）
- *   + **Semibold** + 整列 `bgCell` 底 → A-18 第二线索（颜色 + 字重 + 连续条带，三重编码）；
- *   `bgCell` 位于 Row 级（上下 padding 下放到内层 Column）→ 条带盖满列头全高、与首行条带
- *   首尾相接（评审 Important #1：列头↔首行不得断口），并挂 [TodayColumnTag] 供连续性断言；
+ * - **今日 = 仅列头注释**（需求条 2 / §10.2 三轮确认，2026-09-29）：
+ *   ① 「周几」与「M/d」文字取 `primary`（过 §2.1.1 亮度闸门，落底 `bgPage`，失守降级
+ *   `textSecondary`）+ **Semibold**；② 日期下方 **短横线**（[TodayUnderlineThickness]=2dp，
+ *   长度与日期文字同宽——列头组走 `IntrinsicSize.Min`）同色；③ **列头底不再加深**（与普通列
+ *   同为 `bgPage`）、**列身今日高亮全部取消**——「今日可识别」仍由颜色 + 字重 + 横线三重编码
+ *   保留，当前时间红线（[NowLineTag]，行内）不受影响；
  * - 背景 `bgPage` 盖住滚过的行；实测高经 [onHeightChanged] 回报，供行高均分扣除（§3.1.1 的 H）。
  */
 @Composable
@@ -496,21 +504,16 @@ private fun WeekHeader(
             .fillMaxWidth()
             .background(tokens.bgPage)
             .onSizeChanged { onHeightChanged(it.height) }
-            .testTag(WeekHeaderTag),   // padding 下放到内层：今日 bgCell 须盖满列头全高（Important #1）
+            .testTag(WeekHeaderTag),   // padding 下放到内层：列头组自成一体，底色全列统一 bgPage
     ) {
         Box(Modifier.width(TimeColumnWidth))   // 时间列头留空（角区）
         for (d in dayCols) {
             val isToday = d == today
             Box(
+                // 今日标记只挂注释块（列身条带已删 → 全页恰一处，WeekGridTest 断言）
                 Modifier
                     .weight(1f)
-                    .then(
-                        if (isToday) {
-                            Modifier.background(tokens.bgCell).testTag(TodayColumnTag)
-                        } else {
-                            Modifier
-                        },
-                    ),
+                    .then(if (isToday) Modifier.testTag(TodayColumnTag) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(
@@ -518,9 +521,8 @@ private fun WeekHeader(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     val emphasis = if (isToday) FontWeight.SemiBold else null
-                    val ground = if (isToday) tokens.bgCell else tokens.bgPage
                     val color = if (isToday) {
-                        MaterialTheme.colorScheme.primary.asTextOn(ground, tokens.textSecondary)
+                        MaterialTheme.colorScheme.primary.asTextOn(tokens.bgPage, tokens.textSecondary)
                     } else {
                         tokens.textSecondary
                     }
@@ -530,12 +532,30 @@ private fun WeekHeader(
                         color = color,
                         fontWeight = emphasis,
                     )
-                    Text(
-                        "${d.monthValue}/${d.dayOfMonth}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = color,
-                        fontWeight = emphasis,
-                    )
+                    // 日期 + 今日短横线同组：组宽 = 日期文字 min 内在宽 → 横线 fillMaxWidth 即同宽
+                    Column(
+                        Modifier.then(
+                            if (isToday) Modifier.width(IntrinsicSize.Min) else Modifier,
+                        ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            "${d.monthValue}/${d.dayOfMonth}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = color,
+                            fontWeight = emphasis,
+                        )
+                        if (isToday) {
+                            Box(
+                                Modifier
+                                    .padding(top = 2.dp)
+                                    .fillMaxWidth()
+                                    .height(TodayUnderlineThickness)
+                                    .background(color)
+                                    .testTag(TodayUnderlineTag),
+                            )
+                        }
+                    }
                 }
             }
         }

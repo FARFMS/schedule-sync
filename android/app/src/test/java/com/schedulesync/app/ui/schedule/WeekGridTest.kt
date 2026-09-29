@@ -25,7 +25,9 @@ import com.schedulesync.app.design.DesignTokens
 import com.schedulesync.app.design.ScheduleSyncTheme
 import com.schedulesync.app.design.ScheduleSyncTypography
 import com.schedulesync.app.design.SchedulesyncDefaults
+import com.schedulesync.app.design.asTextOn
 import com.schedulesync.app.design.contrastRatio
+import com.schedulesync.app.design.scheduleSyncColorScheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -50,7 +52,8 @@ private val GridMonday = LocalDate.of(2026, 9, 28)
  *
  * - A-10：时间列「节次 + 起止两行」、列头「周几 + M/d」；
  * - O3：列头 sticky——滚动后仍钉在顶部（控制组：首行确已滚出视口）；
- * - A-18：今日第二线索（列头 Semibold + 整列 bgCell 条带）+ 红线走 nowLine、只在今日节内；
+ * - 需求条 2（§10.2）：今日**仅列头注释**（primary 文字 + Semibold + 日期下短横线，
+ *   列头底=bgPage）、**列身高亮取消**（全页今日标记恰一处）+ 红线走 nowLine、只在今日节内；
  * - A-07：课块文字按底色亮度择黑/白，≥4.5:1、不回退白字；
  * - T4：格高 ≥52dp、纵滚在场、整表无横向滚动、空格/色块 tap 手势不变式；
  * - T-05：午休/晚休通栏恒显（空课表同现 ×2）、整行不拆 7 列、锚在第 4/8 节后、
@@ -196,113 +199,122 @@ class WeekGridTest {
         rule.onNodeWithTag(cellTag(1, 1)).assertDoesNotExist()
     }
 
-    // ---------- A-18：今日第二线索 ----------
+    // ---------- 需求条 2：今日仅列头注释（§10.2 逐字） ----------
 
     @Test
-    fun `今日列第二线索 - 列头 Semibold 加整列 bgCell - A18`() {
+    fun `今日列头主题色文字加日期下短横线 - 列头底与普通列同 - 条2`() {
         setGrid()
+        // ① 今日文字 = primary 过 §2.1.1 亮度闸门（落底 bgPage，失守降级 textSecondary）
+        val expected = scheduleSyncColorScheme(
+            SchedulesyncDefaults.PairColorA,
+            SchedulesyncDefaults.PairColorB,
+            dark = false,
+        ).primary.asTextOn(DesignTokens.Light.bgPage, DesignTokens.Light.textSecondary)
+        assertEquals("今日列头「周几」须取主题色 primary（闸门后）", expected, styleOf("周一").color)
+        assertEquals("今日「M/d」同色", expected, styleOf("9/28").color)
+        assertEquals("非今日列头保持 textSecondary", DesignTokens.Light.textSecondary, styleOf("周二").color)
+        assertEquals("非今日日期同色", DesignTokens.Light.textSecondary, styleOf("9/29").color)
+        assertNotEquals("今日不得退成与普通列同色（否则只剩字重与横线）", DesignTokens.Light.textSecondary, expected)
+
+        // ② Semibold 仍只在今日（今日可识别的第二线索，不删）
         assertEquals("今日列头须 Semibold", FontWeight.SemiBold, styleOf("周一").fontWeight)
         assertNotEquals(
             "非今日列头不得 Semibold（否则第二线索只剩颜色）",
             FontWeight.SemiBold,
             styleOf("周二").fontWeight,
         )
+
+        // ③ 日期下短横线：全页恰一条，落在今日列头内、紧贴日期下方，粗细 2dp、与日期文字同宽
+        val lines = rule.onAllNodesWithTag(TodayUnderlineTag, useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        assertEquals("短横线只在今日列（其余 6 列没有）", 1, lines.size)
+        val line = lines[0]
+        val date = rule.onNodeWithText("9/28", useUnmergedTree = true).fetchSemanticsNode()
+        assertEquals("横线粗细 = 2dp", 2f, line.size.height / density, 0.5f)
         assertTrue(
-            "今日整列 bgCell 条带须在场（跨行连成一条底）",
-            rule.onAllNodesWithTag(TodayColumnTag).fetchSemanticsNodes().isNotEmpty(),
+            "横线须与日期文字同宽（横线 ${line.size.width}px vs 文字 ${date.size.width}px）",
+            kotlin.math.abs(line.size.width - date.size.width) <= 2f,
         )
-        val src = weekGridSource()
-        assertTrue("列头底 bgPage 须盖住滚过的内容", src.contains("background(tokens.bgPage)"))
-        assertTrue("今日条带必须铺满整格高度（源码钉）", src.contains("matchParentSize()"))
-        assertTrue("今日条带底必须是 bgCell token（源码钉）", src.contains(".background(tokens.bgCell)"))
+        assertTrue(
+            "横线须落在日期文字正下方（间距 2dp padding）",
+            line.positionInRoot.y >= date.positionInRoot.y + date.size.height,
+        )
+        assertTrue(
+            "横线须与日期文字同列居中",
+            kotlin.math.abs(
+                (line.positionInRoot.x + line.size.width / 2f) -
+                    (date.positionInRoot.x + date.size.width / 2f),
+            ) <= 2f,
+        )
+
+        // ④ 源码钉：列头底不再加深、色走 primary 闸门、横线接线
+        val header = weekGridSource().substringAfter("private fun WeekHeader")
+        assertTrue(
+            "今日列头色 = primary 过亮度闸门（落底 bgPage）",
+            header.contains("colorScheme.primary.asTextOn(tokens.bgPage, tokens.textSecondary)"),
+        )
+        assertTrue("横线底色 = 同一 color 变量（primary 闸门后）", header.contains(".background(color)"))
+        assertTrue(
+            "横线粗细取 TodayUnderlineThickness 常量（2dp 单点收口）",
+            header.contains("TodayUnderlineThickness"),
+        )
+        assertTrue(
+            "日期与横线同组取 IntrinsicSize.Min → 横线与文字同宽",
+            header.contains("Modifier.width(IntrinsicSize.Min)"),
+        )
+        assertFalse("列头今日底已删（列头底全列统一 bgPage）", header.contains(".background(tokens.bgCell)"))
     }
 
     /**
-     * 评审 Important #1：`isNotEmpty()` 只能证明"有条带"，证不了"11 行全有"也证不了"连续"。
-     * LazyColumn 惰性组合（实测首帧仅 7 行在树），故逐节滚动遍历 11 行：
-     * 每行都须被条带完整覆盖，且每帧视口内相邻段首尾相接（行间 gap 已被条带盖过）。
-     *
-     * T-05 注：行序里插了 2 条通栏 → ① 滚动下标要按 [gridRows] 的行号换算（行号 ≠ 节号）；
-     * ② 通栏不分日列，条带在通栏处必然断开——断口必须**恰好**由一条通栏 chip 占位
-     * （有据可查的分段，不是布局裂缝），否则仍按断言失败处理。
+     * 列身高亮取消的行为证据：[TodayColumnTag] 现在只挂列头注释块——首帧与逐节滚动的 11 帧里
+     * 每帧都恰一处、且高度不超过列头（原实现是列头 + 每行条带同 tag，行条带帧内 ≥2 处）。
      */
     @Test
-    fun `今日条带覆盖列头与全部11行且行间连续 - A18`() {
+    fun `今日标记只在列头不进列身 - 逐11行扫描 - 条2`() {
         setGrid()
         val rows = gridRows(breakAfter = GridBreakAnchors)
 
-        fun stripsNow() = rule.onAllNodesWithTag(TodayColumnTag, useUnmergedTree = true)
+        fun todayNodes() = rule.onAllNodesWithTag(TodayColumnTag, useUnmergedTree = true)
             .fetchSemanticsNodes()
-            .sortedBy { it.positionInRoot.y }
 
-        fun breaksNow() = rule.onAllNodesWithTag(BreakRowTag, useUnmergedTree = true)
-            .fetchSemanticsNodes()
-            .map { it.positionInRoot.y.toFloat() to (it.positionInRoot.y + it.size.height).toFloat() }
-
-        val gapPx = with(rule.density) { GridRowGap.toPx() }
-
-        // ① 未滚动帧：列头段须顶天立地（否则列头↔首行之间是断口）
         val header = rule.onNodeWithTag(WeekHeaderTag).fetchSemanticsNode()
-        val hTop = header.positionInRoot.y.toFloat()
-        val hBottom = hTop + header.size.height
-        val frame0 = stripsNow()
-        assertTrue("未滚动帧须含列头条带 + 至少一段行条带（否则连续性无从断言）", frame0.size >= 2)
-        assertEquals("首段顶须对齐列头顶", hTop, frame0[0].positionInRoot.y.toFloat(), 1f)
-        assertEquals(
-            "列头段须盖满列头高",
-            hBottom,
-            frame0[0].positionInRoot.y.toFloat() + frame0[0].size.height,
-            1f,
-        )
-        var adjacentPairs = 0
-        fun assertChain(frame: List<androidx.compose.ui.semantics.SemanticsNode>, where: String) {
-            for (i in 1 until frame.size) {
-                val prev = frame[i - 1]
-                val cur = frame[i]
-                val curTop = cur.positionInRoot.y.toFloat()
-                val prevBottom = prev.positionInRoot.y.toFloat() + prev.size.height
-                val gap = curTop - prevBottom
-                if (gap > 1f) {
-                    // 唯一合法断口 = 一条通栏 chip（chip 顶贴上一行行底，chip 底 + 行内 gap 贴下一行行顶）
-                    val explained = breaksNow().any { (chipTop, chipBottom) ->
-                        kotlin.math.abs(chipTop - prevBottom) <= 2f &&
-                            kotlin.math.abs(curTop - chipBottom) <= gapPx + 2f
-                    }
-                    assertTrue(
-                        "$where：第 ${i + 1} 段与上一段出现 $gap px 断口，且不与任何通栏 chip 对齐" +
-                            "（通栏行内 gap 或布局裂缝）",
-                        explained,
-                    )
-                }
-                assertEquals(
-                    "$where：第 ${i + 1} 段须与上一段同列（left 错位）",
-                    prev.positionInRoot.x,
-                    cur.positionInRoot.x,
-                )
-                adjacentPairs++
-            }
+        fun assertHeaderOnly(where: String) {
+            val nodes = todayNodes()
+            assertEquals("$where：列身条带已删 → 今日标记恰一处（sticky 列头）", 1, nodes.size)
+            val n = nodes[0]
+            assertTrue(
+                "$where：今日标记须在列头范围内（y 偏差 ${n.positionInRoot.y - header.positionInRoot.y}px）",
+                kotlin.math.abs(n.positionInRoot.y - header.positionInRoot.y) <= 1f,
+            )
+            assertTrue(
+                "$where：今日标记高 ${n.size.height}px 不得超过列头高 ${header.size.height}px（不得铺进列身）",
+                n.size.height <= header.size.height + 1,
+            )
         }
-        assertChain(frame0, "首帧")
 
-        // ② 逐节滚动：11 行每行的今日列都须有条带，且该帧相邻段连续
+        assertHeaderOnly("未滚动帧")
         for (p in 1..Periods.MAX_PERIOD) {
             rule.onNode(hasScrollAction()).performScrollToIndex(rows.indexOf(GridRow.Period(p)))
             rule.waitForIdle()
-            val cell = rule.onNodeWithTag(cellTag(1, p)).fetchSemanticsNode()
-            val cellTop = cell.positionInRoot.y.toFloat()
-            val cellBottom = cellTop + cell.size.height
-            val frame = stripsNow()
-            assertTrue("滚到第 $p 节帧须含 ≥2 段条带（否则该帧连续性断言空转）", frame.size >= 2)
-            assertChain(frame, "第 $p 节帧")
-            assertTrue(
-                "第 $p 节行的今日列条带缺失或未覆盖整行（11 行须全有条带）",
-                frame.any { s ->
-                    val t = s.positionInRoot.y.toFloat()
-                    t <= cellTop + 1f && t + s.size.height >= cellBottom - 1f
-                },
-            )
+            assertHeaderOnly("第 $p 节帧")
         }
-        assertTrue("须实际断言过相邻段连续性（防空转）", adjacentPairs >= 11)
+
+        // 源码钉：列身条带与列头今日底两处高亮都已删，空格底仍与普通列同源
+        val src = weekGridSource()
+        assertFalse("列身今日条带已删（全源码无 matchParentSize）", src.contains("matchParentSize()"))
+        assertFalse(
+            "列头今日底已删（全源码无 .background(tokens.bgCell)）",
+            src.contains(".background(tokens.bgCell)"),
+        )
+        assertEquals(
+            "TodayColumnTag 只接线一处（除常量声明外仅列头）",
+            1,
+            src.split("testTag(TodayColumnTag)").size - 1,
+        )
+        assertTrue("空格底仍走 bgCell token（与普通列同一分支，A-09）", src.contains("else -> tokens.bgCell"))
+        // 列身体域（WeekGrid 网格体，不含列头注释）不得再按 isToday 分叉出底色
+        val body = src.substringAfter("fun WeekGrid(").substringBefore("private fun BreakRow")
+        assertFalse("列身渲染不得再按 isToday 分叉出底色", body.contains("if (isToday) {"))
     }
 
     @Test
