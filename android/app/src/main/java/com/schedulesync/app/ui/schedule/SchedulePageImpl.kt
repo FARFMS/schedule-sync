@@ -67,6 +67,48 @@ internal fun axisDecision(totalDx: Float, totalDy: Float, thresholdPx: Float): S
     else -> SwipeAxis.UNDECIDED
 }
 
+/**
+ * 条 3（§10.2）：松手即提交的**位移补偿** = [dampedOffset] 的精确反函数——求 `raw` 使
+ * `dampedOffset(raw, widthPx, …) == target`。
+ *
+ * 用在哪：翻周提交后，早/当/晚三页的周集合整体平移一格；要让提交当帧**屏上像素逐点不变**，
+ * 显示位移必须从 `shown` 平移到 `shown + dir×页宽`。但 `raw → shown` 中间隔着 M9 阻尼
+ * （拖过一整页或撞边时非线性），直接 `raw += dir×页宽` 会在提交当帧跳一下；故按目标显示值
+ * 反解 raw：
+ * - 自由区（|target| ≤ 页宽）→ 恒等；
+ * - 越过整页 → 从页宽起补阻尼段，用 `edgeResistance` 的反函数 `x = L·y/(L−y)` 解回；
+ * - 受阻方向 → 同式（`resist` 值域 [0, L)，而 `target` 恒在值域内，故必有解）。
+ *
+ * 纯函数（JVM 可断言，WeekPagerTest 消费）；[dampedOffset] 本体一字未动。
+ */
+internal fun dampedOffsetForTarget(
+    target: Float,
+    widthPx: Float,
+    canPageEarlier: Boolean,
+    canPageLater: Boolean,
+): Float {
+    if (target == 0f || widthPx <= 0f) return 0f
+    val limit = widthPx * PageEdgeResistanceFraction
+    if (limit <= 0f) return 0f
+    val sign = if (target > 0f) 1f else -1f
+    val magnitude = abs(target)
+    val canMove = if (target > 0f) canPageEarlier else canPageLater
+    val rawMagnitude = when {
+        canMove && magnitude <= widthPx -> magnitude
+        canMove -> {
+            // target = 页宽 + resist(x) → x = L·y/(L−y)（y = target − 页宽 < L，分母恒正）
+            val y = magnitude - widthPx
+            widthPx + limit * y / (limit - y)
+        }
+        else -> {
+            // 受阻方向：target = resist(raw)，y < L 恒成立；边界处夹到 L 内侧防除零
+            val y = magnitude.coerceAtMost(limit * (1f - 1e-4f))
+            limit * y / (limit - y)
+        }
+    }
+    return sign * rawMagnitude
+}
+
 /** 越阈位移判据：位移 > 屏宽 25%（§3.1.8【判断】，真机可调）。 */
 internal const val PageCommitWidthFraction = 0.25f
 
@@ -189,8 +231,11 @@ internal class FlingVelocity {
  * `TeachingWeek.weekNumberOn(displayMonday, termStartMonday)` 计算（签名加
  * termStartMonday）；⑥ **T-06 落地**：横滑从「单层 offset 平移」升级为档 A——
  * 早/当/晚**三张完整 WeekGrid 同帧在场**、随手指 1:1 平移（有效位移经 [dampedOffset]），
- * 松手按「25% 屏宽或 800dp/s」判定（[pageRelease]），越阈 `Motion.PageSettle`（M6）带释放
- * 初速滑到位并翻周 + `haptic(LIGHT)`，未越阈同参回弹，撞周边界走 `Motion.PageEdgeSettle`（M9）。
+ * 松手按「25% 屏宽或 800dp/s」判定（[pageRelease]），越阈 **当帧翻周**——周数据与顶栏
+ * 「第 x 周」标签在松手判定瞬间一并提交（位移经 [dampedOffsetForTarget] 补偿，屏上像素
+ * 逐点等价），随后 `Motion.PageSettle`（M6）带释放初速归位到 0 + `haptic(LIGHT)`；
+ * 未越阈同参回弹，撞周边界走 `Motion.PageEdgeSettle`（M9）。归位期间组合树已稳定
+ * （三页重组只发生在松手当帧）→ 动画结束零重组、翻周完成不阻塞下一次滑动（条 3）。
  *
  * 手势分层（§3.1.8 / T-04 预留的三层收口）：
  * ① 外层 = 本 pointerInput。down **无条件认领**（不要求未消费）：格子的 detectTapGestures
@@ -295,7 +340,7 @@ fun SchedulePageImpl(
                     .pointerInput(today, termStartMonday) {
                         // 轴向锁定阈值按当前 density 换算（pointerInput scope 是 Density）
                         val thresholdPx = with(density) { AxialLockThresholdDp.dp.toPx() }
-                        // 松手落点：越阈→M6 带初速翻周；边界→M9 归位；否则→M6 回弹
+                        // 松手落点：越阈→当帧翻周 + M6 带初速归位；边界→M9 归位；否则→M6 回弹
                         fun release(velocityPxPerS: Float) {
                             val widthPx = size.width.toFloat()
                             val mondayNow =
@@ -313,13 +358,27 @@ fun SchedulePageImpl(
                                     // 切周成功 LIGHT（既有震动点保持，约束 #3：不新增震动点）
                                     haptics.fire(HapticLevel.LIGHT)
                                     val dir = rel.direction
+                                    // 条 3（§10.2 翻周不卡）：**周数据与「第 x 周」标签在松手判定
+                                    // 当帧提交**，不再等归位动画跑完——提交前按 `shown + dir×页宽`
+                                    // 反解补偿 rawPx（早/当/晚三页的周集合整体平移一格，屏上像素
+                                    // 逐点等价，见 dampedOffsetForTarget），再起 M6 归位到 0。
+                                    // 结果：三页重组落在松手当帧，归位动画期间组合树已稳定 →
+                                    // 动画结束零重组（标签即时 + 翻周完成不阻塞下一次滑动）；
+                                    // 手势监听循环全程无锁，随时可被新手势接管。
+                                    val target = shown + dir * widthPx
+                                    val mondayNext = mondayNow.plusWeeks(dir.toLong())
+                                    weekOffset += dir
+                                    rawPx = dampedOffsetForTarget(
+                                        target,
+                                        widthPx,
+                                        mondayNext.isAfter(termStartMonday),   // 与组合层谓词同式
+                                        canLater,
+                                    )
+                                    val settled = rawPx
                                     scope.launch {
                                         animate(
-                                            from, -dir * widthPx, velocityPxPerS, Motion.PageSettle,
+                                            settled, 0f, velocityPxPerS, Motion.PageSettle,
                                         ) { v, _ -> rawPx = v }
-                                        // 动画到整页对齐才翻周（此刻三页都在视口边缘，翻页无跳变）
-                                        weekOffset += dir
-                                        rawPx = 0f
                                     }
                                 }
                                 rel.atEdge -> scope.launch {

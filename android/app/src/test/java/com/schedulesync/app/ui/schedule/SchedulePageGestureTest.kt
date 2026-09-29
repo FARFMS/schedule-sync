@@ -13,6 +13,7 @@ import com.schedulesync.app.design.ScheduleSyncTheme
 import com.schedulesync.app.ui.AppState
 import com.schedulesync.app.ui.Overlay
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -30,6 +31,8 @@ import java.time.LocalDate
  * - **轴向仲裁**（约束 #4）：纵向滑动只归纵滚，周数不动；
  * - **手势不变式**：空格 tap 仍开建课、长按拖拽仍可建课（三手势共存不抢占）；
  * - **第一周边界**：无更早邻页（只有 2 张网格），向右滑不越界、反向可正常翻周。
+ * - **条 3（翻周不卡）**：翻周提交在松手当帧（源码钉）+ 归位动画不再承载翻周 +
+ *   连续两次越阈翻周不被上一次归位阻塞（手势无锁的行为证据）。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -200,5 +203,91 @@ class SchedulePageGestureTest {
         rule.waitForIdle()
         assertWeek(2)
         assertEquals(3, headerCount())
+    }
+
+    // ---------- 条 3：翻周提交时序（周数标签即时 / 归位零重组 / 手势无锁） ----------
+
+    /** 从测试工作目录向上找 SchedulePageImpl.kt（与 WeekGridTest.weekGridSource 同法）。 */
+    private fun schedulePageSource(): String {
+        var dir: java.io.File? = java.io.File(".").absoluteFile
+        repeat(7) {
+            if (dir == null) return@repeat
+            val rel = "src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt"
+            listOf(java.io.File(dir, rel), java.io.File(dir, "app/$rel")).forEach { f ->
+                if (f.exists()) return f.readText()
+            }
+            dir = dir.parentFile
+        }
+        throw AssertionError("找不到 SchedulePageImpl.kt（工作目录 ${java.io.File(".").absolutePath}）")
+    }
+
+    /**
+     * 条 3 ①②的源码证据：翻周提交（周数据 + 顶栏「第 x 周」标签同源 `weekOffset`）落在
+     * 松手判定的 release() 当帧；M6 归位动画只负责把位移送回 0，不再承载翻周。
+     * （标签与三页共用 `displayMonday`，故此钉即「标签不等数据」的行为保证；
+     *  Robolectric 下无法在归位动画中途取帧断言时序，真机复测命令见任务报告。）
+     */
+    @Test
+    fun `flip commits at release - the settle animation no longer carries the week switch`() {
+        val src = schedulePageSource()
+        val release = src
+            .substringAfter("fun release(velocityPxPerS: Float)")
+            .substringBefore("awaitEachGesture {")
+        assertTrue("release() 段须存在（否则本钉空转）", release.isNotBlank())
+
+        assertTrue(
+            "翻周提交须在松手 release() 当帧（标签与周数据即时可见，不等归位动画）",
+            release.contains("weekOffset += dir"),
+        )
+        assertTrue(
+            "提交须带像素等价补偿（条 3 反函数，屏上不跳）",
+            release.contains("dampedOffsetForTarget(") && release.contains("shown + dir * widthPx"),
+        )
+        assertTrue(
+            "顶栏周数与三页同源 displayMonday（标签 = 数据，无滞后副本）",
+            src.contains("val weekNumber = TeachingWeek.weekNumberOn(displayMonday, termStartMonday)"),
+        )
+
+        val settle = release.substringAfter("scope.launch {")
+        assertFalse(
+            "归位动画结束不得再翻周（重组已前移到松手帧，动画结束须零重组）",
+            settle.contains("weekOffset"),
+        )
+        assertTrue(
+            "M6 归位目标 = 0（翻周提交当帧已补偿到位）",
+            release.contains("settled, 0f, velocityPxPerS, Motion.PageSettle"),
+        )
+        assertFalse(
+            "动画目标不得再是 -dir×页宽（那会把翻周拖到动画结束）",
+            release.contains("-dir * widthPx"),
+        )
+
+        // 手势层无锁（③）：监听循环里没有「归位进行中就拒收输入」的闸
+        val gestures = src.substringAfter("awaitEachGesture {")
+        assertFalse("手势层不得按 settle 状态拒收输入（条 3 ③ 手势无锁）", gestures.contains("settleJob?.isActive"))
+        assertTrue("新手势接手时仍取消进行中的归位（既有仲裁不变）", gestures.contains("settleJob?.cancel()"))
+    }
+
+    /**
+     * 条 3 ③的行为证据：第一次越阈翻周后**不等归位动画落定**紧接着第二次越阈横滑，
+     * 两次都要生效——翻周完成不阻塞下一次滑动手势（若手势层加了任何「归位期锁」，本针必红）。
+     */
+    @Test
+    fun `flip never locks input - the next swipe is accepted right after a commit`() {
+        setPager()
+        slowSwipeLeft(fraction = 0.5f, durationMillis = 400)     // → 第 3 周
+        // 紧接着再来一次越阈横滑（不额外等待；拖动期会先取消进行中的归位动画）
+        rule.onRoot().performTouchInput {
+            val y = height * 0.55f
+            swipe(
+                start = Offset(width - width * 0.1f, y),
+                end = Offset(width - width * 0.1f - width * 0.5f, y),
+                durationMillis = 400,
+            )
+        }
+        rule.waitForIdle()
+        assertWeek(4)
+        assertEquals("连续两次翻周后仍是三层结构", 3, headerCount())
+        rule.onNodeWithText("10/19", useUnmergedTree = true).assertExists()   // 新晚一页补位
     }
 }
