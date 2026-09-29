@@ -1,0 +1,241 @@
+package com.schedulesync.app.ui
+
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import com.schedulesync.app.design.ScheduleSyncTheme
+import kotlin.math.abs
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * T-07 §3.2 登录屏的可回归断言（真机 T2 两现象的 JVM 侧证据）。
+ *
+ * 覆盖：
+ * - **T2 现象 A（滑块左偏）**：滑块与两个 `weight(1f)` tab 共用同一坐标系——
+ *   登录态滑块压在「登录」页签上、注册态整格平移到「注册」页签下且**文字居滑块正中**
+ *   （A-06 根因是两套坐标：4dp 内缩 + half−8dp 与 tab 的 half 不同源）；
+ * - **T2 现象 B（阴影内侧直角）**：容器与滑块都走 `shadow(…, clip = true)`（先裁后影）+
+ *   R-md 14dp token —— Robolectric 拿不到阴影像素，走源码字面钉（与 TabBarTest 同法）；
+ * - **§3.2.4 行内动态校验**：输入即校验的显示与清除、空值不报错、提交态严格校验兜底；
+ * - **门语义源码兜底**：不透明底 / 整屏 pointer 消费 / 仅成功关闭 / imePadding 链序——
+ *   行为断言在 AppStateTest、WindowInsetsTest、TabBarTest，这里只做源码级回归哨兵。
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class LoginOverlayTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    /** px → dp：容差换算与 TabBarTest 同口径。 */
+    private val density: Float
+        get() = rule.density.density
+
+    private fun setLogin(): AppState {
+        val state = AppState(initialOverlay = Overlay.Login)
+        state.hapticSink = { }
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) { LoginOverlay(state) }
+        }
+        rule.waitForIdle()
+        return state
+    }
+
+    /** 节点中心 x（px）。 */
+    private fun centerX(n: SemanticsNode): Float = n.positionInRoot.x + n.size.width / 2f
+
+    // ---------- T2 现象 A：滑块与 tab 同坐标，「注册」必在正中 ----------
+
+    @Test
+    fun `login state - slider sits exactly on the login tab cell`() {
+        setLogin()
+        val slider = rule.onNodeWithTag("loginTabSlider").fetchSemanticsNode()
+        // 组合顺序：[0]=页签「登录」、[1]=提交按钮（与 WindowInsetsTest 同口径）
+        val loginTab = rule.onAllNodesWithText("登录")[0].fetchSemanticsNode()
+        val regTab = rule.onAllNodesWithText("注册")[0].fetchSemanticsNode()
+        val tol = 1.5f * density   // px 取整 + weight 均分的亚像素余量
+
+        assertTrue(
+            "登录态滑块左沿须与「登录」页签左沿重合（同坐标系），实际差 ${slider.positionInRoot.x - loginTab.positionInRoot.x}px",
+            abs(slider.positionInRoot.x - loginTab.positionInRoot.x) <= tol,
+        )
+        assertTrue(
+            "滑块宽须等于一个分格 cellW（= 两页签中心距），实际 ${slider.size.width} vs ${centerX(regTab) - centerX(loginTab)}",
+            abs(slider.size.width - (centerX(regTab) - centerX(loginTab))) <= tol,
+        )
+        assertTrue(
+            "滑块中心须压在「登录」文字中心上",
+            abs(centerX(slider) - centerX(loginTab)) <= tol,
+        )
+    }
+
+    @Test
+    fun `register state - slider moves a full cell and the label sits dead center`() {
+        setLogin()
+        rule.onNodeWithText("注册").performClick()      // 此刻「注册」只有页签一个节点
+        rule.waitForIdle()
+
+        val slider = rule.onNodeWithTag("loginTabSlider").fetchSemanticsNode()
+        val regTab = rule.onAllNodesWithText("注册")[0].fetchSemanticsNode()   // [0]=页签、[1]=按钮
+        val loginTab = rule.onAllNodesWithText("登录")[0].fetchSemanticsNode()
+        val tol = 1.5f * density
+
+        assertTrue(
+            "注册态滑块须整格平移到「注册」页签（左沿重合），实际差 ${slider.positionInRoot.x - regTab.positionInRoot.x}px",
+            abs(slider.positionInRoot.x - regTab.positionInRoot.x) <= tol,
+        )
+        assertTrue(
+            "「注册」文字须在滑块正中（T2 验收判据：文字居胶囊正中），中心差 ${centerX(slider) - centerX(regTab)}px",
+            abs(centerX(slider) - centerX(regTab)) <= tol,
+        )
+        assertTrue(
+            "滑块须已离开左半格（否则没移动）",
+            centerX(slider) - centerX(loginTab) > slider.size.width / 2f,
+        )
+        assertTrue(
+            "滑块宽须等于一个分格 cellW",
+            abs(slider.size.width - (centerX(regTab) - centerX(loginTab))) <= tol,
+        )
+        assertTrue(
+            "滑块高须与页签高一致（同一坐标系的纵向维）",
+            abs(slider.size.height - regTab.size.height) <= tol,
+        )
+    }
+
+    // ---------- T2 现象 B + R-md：源码字面钉（Robolectric 拿不到阴影像素） ----------
+
+    @Test
+    fun `capsule source - shared cell coordinates, shadow clip and R-md token`() {
+        val src = loginOverlaySource()
+        // 先剥行内/整行注释再钉字面——否则注释里写的 `clip = true` 会把计数抬高（M3 突变实测存活）
+        val code = src.lines().joinToString("\n") { it.substringBefore("//") }
+
+        // §3.2.1 坐标统一（A-06 根因修法）
+        assertTrue("滑块与 tab 须共用 BoxWithConstraints 的 cellW = maxWidth / 2", code.contains("cellW = maxWidth / 2"))
+        assertTrue("滑块位移只乘 cellW（x ∈ {0, cellW}）", code.contains("(progress * cellW.toPx())"))
+        assertFalse("旧两套坐标 `half - 8.dp` 必须消失", code.contains("half - 8.dp"))
+        assertFalse("旧 `val half` 分段必须消失", code.contains("val half"))
+
+        // §2.3 a 方案：先裁后影，容器与滑块各一处
+        assertEquals("容器与滑块各一处 .shadow(（a+b 同做）", 2, Regex("""\.shadow\(""").findAll(code).count())
+        assertTrue(
+            "两处 shadow 都必须 clip = true（阴影严格沿 shape 四角走，内侧直角消失）",
+            Regex("""clip = true""").findAll(code).count() >= 2,
+        )
+
+        // R-md token 化（硬约束 4：12 → 14）
+        assertTrue("容器圆角须走 R-md token", code.contains("RoundedCornerShape(SchedulesyncDefaults.Radius.Md)"))
+        assertFalse("旧 12dp 硬编码必须消失", code.contains("12.dp"))
+        assertTrue(
+            "滑块圆角 10dp 须由 R-md − 内距推导（与容器同心）",
+            code.contains("RoundedCornerShape(SchedulesyncDefaults.Radius.Md - SchedulesyncDefaults.Space.Xs)"),
+        )
+        assertTrue("内 padding 4dp 须走 Space.Xs token", code.contains(".padding(SchedulesyncDefaults.Space.Xs)"))
+
+        // §3.2.4 行内校验接线
+        assertTrue("用户名输入即校验", code.contains("userError = liveUsernameError(username)"))
+        assertTrue("密码输入即校验", code.contains("passError = livePasswordError(v)"))
+        assertTrue("错误行内用 bodySmall + error（不弹系统层）", code.contains("style = MaterialTheme.typography.bodySmall"))
+
+        // 门语义源码哨兵（行为断言在 AppStateTest / WindowInsetsTest / TabBarTest）
+        // 锚到同一调用链：门底必须紧跟门自身的 fillMaxSize（160 字符内）。
+        // 裸 contains 会被滑块 LoginOverlay.kt:157 的同串 background 假阳性满足——
+        // 删掉门的不透明底仍绿，而这是红线唯一防线（Robolectric 测不了不透明）。
+        assertTrue(
+            "门①不透明底（须挂在门 fillMaxSize 链上，滑块背景不得顶替）",
+            Regex(
+                """\.fillMaxSize\(\)[\s\S]{0,160}?\.background\(MaterialTheme\.colorScheme\.surface\)""",
+            ).containsMatchIn(code),
+        )
+        assertTrue("门②整屏 pointer 消费（no-op 吞点击）", code.contains(".pointerInput(Unit) { detectTapGestures { } }"))
+        assertTrue(
+            "门②' imePadding 在 pointerInput 之后（链序：底与消费仍是整个 fillMaxSize）",
+            code.indexOf(".pointerInput(Unit)") < code.indexOf(".imePadding()"),
+        )
+        assertTrue("门③仅登录/注册成功才关闭（dismissGate 唯一出口）", code.contains("state.dismissGate()"))
+        assertTrue("动效仍消费 Motion.TabMorph（M3 归 T-13，未顺手改）", code.contains("animationSpec = Motion.TabMorph"))
+    }
+
+    // ---------- §3.2.5 M8 按下态（终审裁定归终审修复波） ----------
+
+    @Test
+    fun `submit button carries the M8 press feedback`() {
+        val code = loginOverlaySource()
+        assertTrue(
+            "M8 时长/缓动字面：tween(100, easing = Motion.easeOutApple())",
+            code.contains("tween(100, easing = Motion.easeOutApple())"),
+        )
+        assertTrue("按下态取样：collectIsPressedAsState", code.contains("submitInteraction.collectIsPressedAsState()"))
+        assertTrue("提交按钮消费自己的 interactionSource", code.contains("interactionSource = submitInteraction"))
+        assertTrue("8% 叠加取 M8 常量 TabPressAlpha", code.contains("TabPressAlpha * submitPressT"))
+        assertTrue("叠加落点 = 按钮底色 containerColor", code.contains("containerColor = lerp("))
+    }
+
+    // ---------- §3.2.4 行内动态校验 ----------
+
+    @Test
+    fun `username validates while typing and clears when fixed`() {
+        setLogin()
+        rule.onNodeWithText("用户名").performTextInput("a")
+        rule.waitForIdle()
+        rule.onNodeWithText("3-32 位，小写字母/数字/下划线").assertExists()   // 输入即校验（未失焦已报）
+
+        rule.onNodeWithText("用户名").performTextInput("bc")                  // → abc 合法
+        rule.waitForIdle()
+        rule.onNodeWithText("3-32 位，小写字母/数字/下划线").assertDoesNotExist()  // 改对即清除
+    }
+
+    @Test
+    fun `password validates while typing and clears when fixed`() {
+        setLogin()
+        rule.onNodeWithText("密码").performTextInput("12345")
+        rule.waitForIdle()
+        rule.onNodeWithText("密码至少 6 位").assertExists()
+
+        rule.onNodeWithText("密码").performTextInput("6")                     // → 123456 合法
+        rule.waitForIdle()
+        rule.onNodeWithText("密码至少 6 位").assertDoesNotExist()
+    }
+
+    @Test
+    fun `empty fields show no inline error until submit - and submit keeps the gate`() {
+        val state = setLogin()
+
+        // 空值不算错（还没输入不报红）
+        rule.onNodeWithText("3-32 位，小写字母/数字/下划线").assertDoesNotExist()
+        rule.onNodeWithText("密码至少 6 位").assertDoesNotExist()
+
+        // 提交态严格校验兜底（live 校验的空值豁免不能削弱提交）
+        rule.onAllNodesWithText("登录")[1].performClick()                     // [0]=页签、[1]=提交按钮
+        rule.waitForIdle()
+        rule.onNodeWithText("3-32 位，小写字母/数字/下划线").assertExists()
+        rule.onNodeWithText("密码至少 6 位").assertExists()
+
+        // 门不变式：校验失败不得解门（仅登录/注册成功才关闭）
+        assertEquals("空提交后 Login 门必须仍在（S-01 唯一出口）", Overlay.Login, state.overlay)
+    }
+
+    /** 从测试工作目录向上找 LoginOverlay.kt（Gradle 测试工作目录为模块目录，仓库层级未知时兜底）。 */
+    private fun loginOverlaySource(): String {
+        var dir: java.io.File? = java.io.File(".").absoluteFile
+        repeat(7) {
+            if (dir == null) return@repeat
+            val rel = "src/main/java/com/schedulesync/app/ui/LoginOverlay.kt"
+            listOf(java.io.File(dir, rel), java.io.File(dir, "app/$rel")).forEach { f ->
+                if (f.exists()) return f.readText()
+            }
+            dir = dir.parentFile
+        }
+        throw AssertionError("找不到 LoginOverlay.kt（工作目录 ${java.io.File(".").absolutePath}）")
+    }
+}

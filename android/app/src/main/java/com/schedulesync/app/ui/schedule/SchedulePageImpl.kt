@@ -1,20 +1,23 @@
 package com.schedulesync.app.ui.schedule
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.VectorConverter
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.animation.core.animate
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,8 +26,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.schedulesync.app.data.CourseEntity
@@ -32,7 +40,9 @@ import com.schedulesync.app.data.Periods
 import com.schedulesync.app.data.TeachingWeek
 import com.schedulesync.app.design.HapticLevel
 import com.schedulesync.app.design.Haptics
+import com.schedulesync.app.design.LocalDesignTokens
 import com.schedulesync.app.design.Motion
+import com.schedulesync.app.design.SchedulesyncDefaults
 import com.schedulesync.app.ui.AppState
 import com.schedulesync.app.ui.EditDraft
 import com.schedulesync.app.ui.Overlay
@@ -40,13 +50,160 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
+// ===================== T-06 档 A 翻页纯函数（JVM 可断言，WeekPagerTest 消费） =====================
+
 /**
- * 课表页实现（Task 9）：数据由 Task 11 宿主注入，本页纯展示 + 手势。
+ * 轴向决策（§3.1.8 手势冲突处理 / 约束 #4）：**水平 |dx|>|dy| 且过 2dp** 才消费水平方向，
+ * 否则（dy 领先或平手）让给纵向滚动；两轴都没过阈值则继续等（迟滞）。
+ */
+internal enum class SwipeAxis { HORIZONTAL, VERTICAL, UNDECIDED }
+
+internal fun axisDecision(totalDx: Float, totalDy: Float, thresholdPx: Float): SwipeAxis = when {
+    abs(totalDx) > thresholdPx && abs(totalDx) > abs(totalDy) -> SwipeAxis.HORIZONTAL
+    abs(totalDy) > thresholdPx -> SwipeAxis.VERTICAL     // 平手也归纵滚（水平须严格大于）
+    else -> SwipeAxis.UNDECIDED
+}
+
+/** 越阈位移判据：位移 > 屏宽 25%（§3.1.8【判断】，真机可调）。 */
+internal const val PageCommitWidthFraction = 0.25f
+
+/** 越阈速度判据：松手速度 > 800dp/s（§3.1.8【判断】，真机可调）。 */
+internal const val PageCommitVelocityDpPerS = 800f
+
+/** 方向迟滞（apple-design「small movement threshold (hysteresis, ~10px)」→ 取 10dp）。 */
+internal const val PageDirectionHysteresisDp = 10f
+
+/** 轴向锁定阈值（约束 #4：水平位移 >2dp 才消费水平）。 */
+internal const val AxialLockThresholdDp = 2f
+
+/** M9 渐近阻尼的饱和上限 = 屏宽 20%（恒低于 25% 越阈线，边界拖拽不会「看起来越阈」）。 */
+internal const val PageEdgeResistanceFraction = 0.2f
+
+/** 速度取样尾窗（apple-design：松手速度取最近运动，不用整段手势平均）。 */
+internal const val VelocityWindowMillis = 100L
+
+/**
+ * 松手归宿：[direction] = 本次手势要走的周偏移（-1 上一周 / +1 下一周 / 0 不切），
+ * [atEdge] = 方向被周边界（第一周/最后一周）挡住 → 落点走 M9 边界归位而非普通回弹。
+ */
+internal data class PageRelease(val direction: Int, val atEdge: Boolean)
+
+/**
+ * 越阈判定 + 方向 + 边界谓词（§3.1.8 / 约束 #1、#2）：
+ *
+ * - 越阈 = 位移 > 25% 屏宽 **或** 速度 > 800dp/s；
+ * - 方向：位移过 10dp 迟滞则以位移为准（内容当前偏向哪页就翻哪页，速度反向不改判），
+ *   位移不足迟滞（纯甩动）取速度方向；
+ * - [offsetPx] 应传**阻尼后**的有效位移：边界处阻尼上限 20% 屏宽 < 25% 阈值，
+ *   撞边拖拽在位移上永远「越不了阈」，只有速度能触发判定——再由边界谓词挡下（atEdge）。
+ */
+internal fun pageRelease(
+    offsetPx: Float,
+    velocityPxPerS: Float,
+    widthPx: Float,
+    density: Float,
+    canPageEarlier: Boolean,
+    canPageLater: Boolean,
+): PageRelease {
+    val crossed = abs(offsetPx) > widthPx * PageCommitWidthFraction ||
+        abs(velocityPxPerS) / density > PageCommitVelocityDpPerS
+    if (!crossed) return PageRelease(0, atEdge = false)
+    val hysteresisPx = PageDirectionHysteresisDp * density
+    val driver = if (abs(offsetPx) >= hysteresisPx) offsetPx else velocityPxPerS
+    if (driver == 0f) return PageRelease(0, atEdge = false)
+    // 内容右移（offset>0）= 早一页露出 → 上一周(-1)；左移 = 晚一页 → 下一周(+1)
+    val direction = if (driver < 0f) 1 else -1
+    val allowed = if (direction < 0) canPageEarlier else canPageLater
+    return PageRelease(if (allowed) direction else 0, atEdge = !allowed)
+}
+
+/**
+ * M9 渐近阻尼：`f(x) = L·x/(x+L)`（L = 20% 屏宽）——单调递增、次线性（越拖越费劲）、
+ * 渐近饱和不过阈，「resist progressively instead of stopping hard」而非硬停。
+ * 奇函数保号：负方向同样阻尼。
+ */
+internal fun edgeResistance(offsetPx: Float, widthPx: Float): Float {
+    val limit = widthPx * PageEdgeResistanceFraction
+    if (limit <= 0f) return 0f
+    val m = abs(offsetPx)
+    val signed = limit * m / (m + limit)
+    return if (offsetPx < 0f) -signed else signed
+}
+
+/**
+ * 手指位移 → 屏幕有效位移（档 A 跟手 + 边界阻尼的唯一换算点）：
+ *
+ * - **自由区严格 1:1**（约束 #1：跟手阶段无动画）；
+ * - 方向被周边界挡住（[canPageEarlier]/[canPageLater] 为 false）→ 首像素起渐近阻尼；
+ * - 自由方向拖过一整页 → 从整页边界起渐近阻尼（拖过头也不硬停）。
+ */
+internal fun dampedOffset(
+    rawPx: Float,
+    widthPx: Float,
+    canPageEarlier: Boolean,
+    canPageLater: Boolean,
+): Float {
+    if (rawPx == 0f || widthPx <= 0f) return 0f
+    val magnitude = abs(rawPx)
+    val sign = if (rawPx > 0f) 1f else -1f
+    val canMove = if (rawPx > 0f) canPageEarlier else canPageLater
+    return when {
+        !canMove -> sign * edgeResistance(magnitude, widthPx)
+        magnitude <= widthPx -> rawPx
+        else -> sign * (widthPx + edgeResistance(magnitude - widthPx, widthPx))
+    }
+}
+
+/**
+ * 释放速度取样（x 轴，px/s）：只看尾窗 [VelocityWindowMillis] 内的样本——
+ * 越阈判据与 M6 spring 初速都要「松手那一刻」的速度，长手势的历史平均会失真。
+ */
+internal class FlingVelocity {
+    private val samples = ArrayList<Pair<Long, Float>>()   // (uptimeMillis, x)
+
+    fun add(timeMillis: Long, x: Float) {
+        samples.add(timeMillis to x)
+        val cutoff = timeMillis - VelocityWindowMillis
+        while (samples.size > 1 && samples.first().first < cutoff) samples.removeAt(0)
+    }
+
+    fun velocityX(): Float {
+        if (samples.size < 2) return 0f
+        val first = samples.first()
+        val last = samples.last()
+        val dtMillis = last.first - first.first
+        if (dtMillis <= 0L) return 0f
+        return (last.second - first.second) * 1000f / dtMillis
+    }
+}
+
+// ====================================================================================================
+
+/**
+ * 课表页实现（Task 9；T-06 档 A 整页跟手翻页收口）：数据由 Task 11 宿主注入，本页纯展示 + 手势。
+ *
  * 注记收敛：① Overlay.CourseDetail/EditCourse FQN；② 顶栏周数按展示周
  * `TeachingWeek.weekNumberOn(displayMonday, termStartMonday)` 计算（签名加
- * termStartMonday）；⑥ 横滑 dragPx 跟手 offset，阈值切周，回弹走 Motion.TabsSlide。
+ * termStartMonday）；⑥ **T-06 落地**：横滑从「单层 offset 平移」升级为档 A——
+ * 早/当/晚**三张完整 WeekGrid 同帧在场**、随手指 1:1 平移（有效位移经 [dampedOffset]），
+ * 松手按「25% 屏宽或 800dp/s」判定（[pageRelease]），越阈 `Motion.PageSettle`（M6）带释放
+ * 初速滑到位并翻周 + `haptic(LIGHT)`，未越阈同参回弹，撞周边界走 `Motion.PageEdgeSettle`（M9）。
+ *
+ * 手势分层（§3.1.8 / T-04 预留的三层收口）：
+ * ① 外层 = 本 pointerInput。down **无条件认领**（不要求未消费）：格子的 detectTapGestures
+ *    会在 Main 先消费 down（foundation 字节码 processTapGesture 已核），requireUnconsumed
+ *    会误杀格子上起手的横滑；登录门/详情 Sheet 是兄弟覆盖层——被盖住的点根本不进本层命中
+ *    路径，门控不依赖消费状态。**判定与消费走 Initial pass**，先于子层（LazyColumn 纵滚、
+ *    格内 tap/长按拖拽）拿到事件 =「父层先取横轴」的仲裁顺序（tap 的 waitForUpOrCancellation
+ *    与长按的 awaitLongPressOrCancellation 都检查 isConsumed → 本层消费即取消子层认领）；
+ * ② 中层 = 三层页 Box + 逐页 offset 跟手平移（Box 子项共享父约束、页宽恒为整屏，Row 的
+ *    主轴空间分配会把第 2/3 页算塌）；③ 内层 = WeekGrid 的 LazyColumn 纵滚。
+ * 三手势仲裁：轴向锁定见 [axisDecision]（纵滚靠它让位——纯 nestedScroll 驱动不了横滑：
+ * 纵滑时子层不进 drag、pre-scroll 永不派发，故横轴判定必须在指针层完成）；
+ * 长按拖拽先于横滑认领时（子层 `onDragStart` 回调置位 [longPressDragging]）本层立即退出不抢占。
  */
 @Composable
 fun SchedulePageImpl(
@@ -65,7 +222,24 @@ fun SchedulePageImpl(
     val displayMonday = TeachingWeek.mondayOf(today).plusWeeks(weekOffset.toLong())
     // 注记②：顶栏周数基于展示周（周一日期算出的周次）而非 teachingWeek+offset 心算
     val weekNumber = TeachingWeek.weekNumberOn(displayMonday, termStartMonday)
-    val visible = remember(courses, weekNumber) { visibleInWeek(courses, weekNumber) }
+
+    // 档 A 边界谓词（§3.1.8「已在第一周/最后一周」）：
+    // 前界 = 学期起始周一（TeachingWeek 定义其为教学第 1 周）——更早无学期页，撞界走 M9 阻尼；
+    // （开学前若恰为当前页仍正常展示，只是不能再往更早翻。）
+    val canPageEarlier = displayMonday.isAfter(termStartMonday)
+    // 后界【判断】：数据无学期末（termEnd）定义 → 恒可向更晚翻、晚一页恒在场；
+    // 将来引入 termEnd 只需改本行谓词，阻尼/判定链路单点收口。
+    val canPageLater = true
+
+    // 翻页手势状态（档 A）：rawPx = 1:1 累计位移（动画期为归位轨迹），显示值经 dampedOffset 换算
+    var rawPx by remember { mutableFloatStateOf(0f) }
+    // 三手势仲裁旗标：子层长按拖拽认领（onDragStart 回调置位），横滑层见即退出
+    var longPressDragging by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    var settleJob by remember { mutableStateOf<Job?>(null) }
+
+    // 顶栏副文案 token 化（T-14 §3.11 次级文字行）：原 onSurface@0.55 → textSecondary 实测档位
+    val tokens = LocalDesignTokens.current
 
     Column(Modifier.fillMaxSize()) {
         // 顶栏：标题 + 最近更新于 + 教学周（spec 5.3 主页顶栏三要素）
@@ -79,7 +253,7 @@ fun SchedulePageImpl(
                 Text(
                     lastUpdatedLabel,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                    color = tokens.textSecondary,
                 )
             }
             Text(
@@ -89,60 +263,290 @@ fun SchedulePageImpl(
             )
         }
 
-        // 横滑切周（注记⑥：dragPx 跟手 offset + 阈值切周回弹走 Motion.TabsSlide）
-        var dragPx by remember { mutableFloatStateOf(0f) }
-        val scope = rememberCoroutineScope()
-        var reboundJob by remember { mutableStateOf<Job?>(null) }
-        val rebound: () -> Unit = {
-            val from = dragPx
-            reboundJob?.cancel()
-            reboundJob = scope.launch {
-                // 注记⑥：回弹走 Motion.TabsSlide——animateTo 的 block 是 Animatable 扩展函数，
-                // 帧值经 receiver.value 读取（TwoWayConverter.animate 为 internal 不可用）
-                val slide = Animatable(IntOffset(from.roundToInt(), 0), IntOffset.VectorConverter)
-                slide.animateTo(IntOffset.Zero, Motion.TabsSlide) {
-                    dragPx = value.x.toFloat()
+        // ---- §3.10 空课表引导（A-15）：空课表不只顶栏「暂无课程」——引导行 + 网格照常渲染 ----
+        // 位置【判断】：字面是「列头下方」，而列头在 WeekGrid 内部（本任务不碰 WeekGrid、
+        // 77 空格子结构不动）→ 就近置于顶栏与网格之间；文案单源 [EmptyGuideText]（§3.10 逐字）。
+        if (courses.isEmpty()) {
+            EmptyScheduleGuide(
+                onNewCourse = {
+                    // 按钮是真行动引导：开建课页（默认今日、第 1-2 节——与空格 tap「2 节默认」同口径）
+                    state.open(
+                        Overlay.EditCourse(EditDraft(null, today.dayOfWeek.value, 1, 2)),
+                    )
+                },
+            )
+        }
+
+        // ---- 档 A 翻页容器（§3.1.8 落点：Box(weight 1f) + 三层页随手指 1:1） ----
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+            // BoxWithConstraintsScope 不是 Density，密度取 Local（WeekGrid 同法）
+            val pageDensity = LocalDensity.current
+            val pageWidthDp = maxWidth          // 页宽（Dp）→ 换算 px 供手势/偏移用
+            val pageWidthPx = with(pageDensity) { pageWidthDp.toPx() }
+            val earlierMonday = displayMonday.minusWeeks(1)
+            val laterMonday = displayMonday.plusWeeks(1)
+
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    // today/termStartMonday 进 key：这两者决定边界谓词，变化时重建手势闭包；
+                    // weekOffset 不进 key（读取走状态委托，release 时取的都是现值），
+                    // 避免每次翻周打断正在监听的手势。
+                    .pointerInput(today, termStartMonday) {
+                        // 轴向锁定阈值按当前 density 换算（pointerInput scope 是 Density）
+                        val thresholdPx = with(density) { AxialLockThresholdDp.dp.toPx() }
+                        // 松手落点：越阈→M6 带初速翻周；边界→M9 归位；否则→M6 回弹
+                        fun release(velocityPxPerS: Float) {
+                            val widthPx = size.width.toFloat()
+                            val mondayNow =
+                                TeachingWeek.mondayOf(today).plusWeeks(weekOffset.toLong())
+                            val canEarlier = mondayNow.isAfter(termStartMonday)
+                            val canLater = true   // 与组合层谓词同源（数据无学期末）
+                            val shown = dampedOffset(rawPx, widthPx, canEarlier, canLater)
+                            val rel = pageRelease(
+                                shown, velocityPxPerS, widthPx, density, canEarlier, canLater,
+                            )
+                            val from = rawPx
+                            settleJob?.cancel()
+                            settleJob = when {
+                                rel.direction != 0 -> {
+                                    // 切周成功 LIGHT（既有震动点保持，约束 #3：不新增震动点）
+                                    haptics.fire(HapticLevel.LIGHT)
+                                    val dir = rel.direction
+                                    scope.launch {
+                                        animate(
+                                            from, -dir * widthPx, velocityPxPerS, Motion.PageSettle,
+                                        ) { v, _ -> rawPx = v }
+                                        // 动画到整页对齐才翻周（此刻三页都在视口边缘，翻页无跳变）
+                                        weekOffset += dir
+                                        rawPx = 0f
+                                    }
+                                }
+                                rel.atEdge -> scope.launch {
+                                    // M9 边界归位：临界阻尼、不带初速（带初速会越过中线冲进可翻区）
+                                    animate(from, 0f, 0f, Motion.PageEdgeSettle) { v, _ -> rawPx = v }
+                                }
+                                else -> scope.launch {
+                                    // M6 未越阈回弹：同参、带释放初速（同一段物理运动的延续）
+                                    animate(from, 0f, velocityPxPerS, Motion.PageSettle) { v, _ -> rawPx = v }
+                                }
+                            }
+                        }
+
+                        awaitEachGesture {
+                            var down: PointerInputChange? = null
+                            while (down == null) {
+                                val ei = awaitPointerEvent(PointerEventPass.Initial)
+                                val di = ei.changes.firstOrNull { it.pressed && !it.previousPressed }
+                                if (di != null) {
+                                    // 消费与否都认领：格子 tap 会在 Main 先消费 down（foundation 字节码
+                                    // processTapGesture 确认），登录门/详情 Sheet 是兄弟覆盖层——被盖住的
+                                    // 点根本不在本层命中路径，requireUnconsumed 只会误杀格子上起手的横滑。
+                                    val em = awaitPointerEvent(PointerEventPass.Main)
+                                    val dm = em.changes.firstOrNull { it.id == di.id }
+                                    if (dm != null) down = dm
+                                }
+                            }
+                            val downEvent = down
+                            longPressDragging = false
+                            val velocity = FlingVelocity()
+                            velocity.add(downEvent.uptimeMillis, downEvent.position.x)
+                            var totalDx = 0f
+                            var totalDy = 0f
+                            var locked = false
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == downEvent.id }
+                                if (change == null) {
+                                    if (locked) release(0f)   // 指针流中断→归位
+                                    break
+                                }
+                                if (!change.pressed) {
+                                    if (locked) {
+                                        velocity.add(change.uptimeMillis, change.position.x)
+                                        release(velocity.velocityX())
+                                    }
+                                    break
+                                }
+                                // 位移增量手算（本层在 Initial、消费前读取，不走 positionChange 的消费语义）
+                                val dx = change.position.x - change.previousPosition.x
+                                val dy = change.position.y - change.previousPosition.y
+                                if (!locked) {
+                                    // 长按拖拽已先认领（子层 onDragStart 置位）→ 本手势退出，不抢占
+                                    if (longPressDragging) break
+                                    totalDx += dx
+                                    totalDy += dy
+                                    when (axisDecision(totalDx, totalDy, thresholdPx)) {
+                                        SwipeAxis.HORIZONTAL -> {
+                                            locked = true
+                                            settleJob?.cancel()          // 接手进行中的归位动画
+                                            rawPx = rawPx + totalDx      // 1:1 对齐手指（从当前值续起）
+                                            velocity.add(change.uptimeMillis, change.position.x)
+                                            change.consume()             // Initial 消费 → 子层纵滚/tap 见即取消
+                                        }
+                                        SwipeAxis.VERTICAL -> break     // 轴向锁定：让给纵滚，本层不再介入
+                                        SwipeAxis.UNDECIDED -> Unit      // 迟滞中：不动声色继续等
+                                    }
+                                } else {
+                                    velocity.add(change.uptimeMillis, change.position.x)
+                                    rawPx = rawPx + dx
+                                    change.consume()
+                                }
+                            }
+                        }
+                    },
+            ) {
+                // 中层：三层页各吃满约束（Box 子项共享父约束，页宽恒为整屏；Row 的主轴空间
+                // 分配会把第 2/3 页算塌——已实测，故用 Box + 逐页显式 offset）。
+                // 每页与当页恒差整一屏：无重叠无缝隙。shown 在各页 offset lambda 内算
+                // → 只走布局，不触发子层重组。
+                Box(Modifier.fillMaxSize()) {
+                    // key(周一)：翻周后邻页节点随周走（滚动状态跟着自己的周，不串页）
+                    if (canPageEarlier) {
+                        key(earlierMonday) {
+                            Box(
+                                Modifier.fillMaxSize().offset {
+                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                                    IntOffset((shown - pageWidthPx).roundToInt(), 0)
+                                },
+                            ) {
+                                WeekPage(
+                                    monday = earlierMonday, termStartMonday = termStartMonday,
+                                    courses = courses, today = today, clock = clock,
+                                    state = state, haptics = haptics,
+                                    onLongPressClaim = { longPressDragging = true },
+                                )
+                            }
+                        }
+                    }
+                    key(displayMonday) {
+                        Box(
+                            Modifier.fillMaxSize().offset {
+                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                                IntOffset(shown.roundToInt(), 0)
+                            },
+                        ) {
+                            WeekPage(
+                                monday = displayMonday, termStartMonday = termStartMonday,
+                                courses = courses, today = today, clock = clock,
+                                state = state, haptics = haptics,
+                                onLongPressClaim = { longPressDragging = true },
+                            )
+                        }
+                    }
+                    if (canPageLater) {
+                        key(laterMonday) {
+                            Box(
+                                Modifier.fillMaxSize().offset {
+                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                                    IntOffset((shown + pageWidthPx).roundToInt(), 0)
+                                },
+                            ) {
+                                WeekPage(
+                                    monday = laterMonday, termStartMonday = termStartMonday,
+                                    courses = courses, today = today, clock = clock,
+                                    state = state, haptics = haptics,
+                                    onLongPressClaim = { longPressDragging = true },
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
-        Box(
-            Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                    detectHorizontalDragGestures(
-                        onDragStart = { reboundJob?.cancel() },
-                        onDragEnd = {
-                            if (dragPx < -120) {
-                                weekOffset++; haptics.fire(HapticLevel.LIGHT)
-                            } else if (dragPx > 120) {
-                                weekOffset--; haptics.fire(HapticLevel.LIGHT)
-                            }
-                            rebound()
-                        },
-                        onDragCancel = { rebound() },
-                        onHorizontalDrag = { _, dx -> dragPx += dx },
-                    )
-                }
+    }
+}
+
+/**
+ * 一页周网格（档 A 的一页）：本页课按展示周过滤，手势回调与旧单页实现逐条等价
+ * （tap 建课/tap 详情/长按拖拽落定，haptic SUCCESS/MEDIUM 原样，约束 #3）。
+ * [onLongPressClaim] = 子层长按拖拽起手时通知手势层（三手势仲裁用，不做其它事）。
+ */
+@Composable
+private fun WeekPage(
+    monday: LocalDate,
+    termStartMonday: LocalDate,
+    courses: List<CourseEntity>,
+    today: LocalDate,
+    clock: Clock,
+    state: AppState,
+    haptics: Haptics,
+    onLongPressClaim: () -> Unit,
+) {
+    val weekNumber = TeachingWeek.weekNumberOn(monday, termStartMonday)
+    val visible = remember(courses, monday) { visibleInWeek(courses, weekNumber) }
+    WeekGrid(
+        courses = visible,
+        today = today,
+        displayMonday = monday,
+        clock = clock,
+        onTapCourse = { state.open(Overlay.CourseDetail(it)) },
+        onTapEmpty = { day, ps ->
+            state.open(
+                Overlay.EditCourse(EditDraft(null, day, ps, minOf(ps + 1, Periods.MAX_PERIOD))),
+            )
+        },
+        onDragCommit = { day, ps, pe ->
+            haptics.fire(HapticLevel.SUCCESS)
+            state.open(Overlay.EditCourse(EditDraft(null, day, ps, pe)))
+        },
+        onDragStart = {
+            onLongPressClaim()
+            haptics.fire(HapticLevel.MEDIUM)
+        },
+    )
+}
+
+/**
+ * §3.10 空课表引导文案——**逐字出自方案字面，唯一来源**（约束 1：不发明第二文案源；
+ * 组合处只经 [EmptyScheduleGuide] 消费本对象，页面内不散落同字面）。
+ */
+internal object EmptyGuideText {
+    /** `headlineSmall` 主句 */
+    const val TITLE = "还没有课程"
+    /** `bodyMedium` 说明——把既有两条建课路径说出来（空格 tap / 长按拖拽，WeekGrid 既有） */
+    const val BODY = "点空格子新建，或长按拖出时长"
+    /** themeA 行动按钮 */
+    const val ACTION = "新建课程"
+}
+
+/** 空课表引导行的断言 tag（§3.10；ScheduleEmptyGuideTest 消费）。 */
+internal const val EmptyGuideTag = "empty_schedule_guide"
+
+/**
+ * §3.10 空课表引导行（A-15 修法）：`headlineSmall`「还没有课程」+ `bodyMedium` 说明 +
+ * themeA（`primary` 默认配色）「新建课程」按钮——「An empty screen is an invitation to act」。
+ * 网格本身照常渲染（用户要看到课表长什么样），本行只把既有路径说出来。
+ */
+@Composable
+internal fun EmptyScheduleGuide(onNewCourse: () -> Unit) {
+    val tokens = LocalDesignTokens.current
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .testTag(EmptyGuideTag)
+            .padding(
+                horizontal = SchedulesyncDefaults.Space.M,
+                vertical = SchedulesyncDefaults.Space.S,
+            ),
+    ) {
+        Text(
+            EmptyGuideText.TITLE,
+            style = MaterialTheme.typography.headlineSmall,
+            color = tokens.textPrimary,
+        )
+        Text(
+            EmptyGuideText.BODY,
+            style = MaterialTheme.typography.bodyMedium,
+            color = tokens.textSecondary,
+            modifier = Modifier.padding(top = SchedulesyncDefaults.Space.Xs),
+        )
+        Button(
+            onClick = onNewCourse,
+            shape = RoundedCornerShape(SchedulesyncDefaults.Radius.Md),
+            modifier = Modifier.padding(top = SchedulesyncDefaults.Space.S),
         ) {
-            Box(Modifier.fillMaxSize().offset { IntOffset(dragPx.roundToInt(), 0) }) {
-                WeekGrid(
-                    courses = visible,
-                    today = today,
-                    displayMonday = displayMonday,
-                    clock = clock,
-                    onTapCourse = { state.open(Overlay.CourseDetail(it)) },
-                    onTapEmpty = { day, ps ->
-                        state.open(
-                            Overlay.EditCourse(EditDraft(null, day, ps, minOf(ps + 1, Periods.MAX_PERIOD)))
-                        )
-                    },
-                    onDragCommit = { day, ps, pe ->
-                        haptics.fire(HapticLevel.SUCCESS)
-                        state.open(Overlay.EditCourse(EditDraft(null, day, ps, pe)))
-                    },
-                    onDragStart = { haptics.fire(HapticLevel.MEDIUM) },
-                )
-            }
+            Text(EmptyGuideText.ACTION, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

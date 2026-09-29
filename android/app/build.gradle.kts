@@ -28,6 +28,12 @@ android {
         debug { applicationIdSuffix = ".debug" }
     }
     buildFeatures { compose = true; buildConfig = true }
+    testOptions {
+        // T-02：Robolectric 需要 AGP 生成的合并 manifest/资源（test_config.properties）才能启动
+        // Compose 测试宿主 activity（createComposeRule() 经 ActivityScenario 解析
+        // androidx.activity.ComponentActivity，其声明来自 debugImplementation ui-test-manifest）。
+        unitTests { isIncludeAndroidResources = true }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
