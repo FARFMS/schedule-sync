@@ -3,12 +3,18 @@ package com.schedulesync.app.ui.schedule
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.schedulesync.app.design.ScheduleSyncTheme
 import com.schedulesync.app.ui.AppState
 import com.schedulesync.app.ui.Overlay
@@ -104,6 +110,41 @@ class SchedulePageGestureTest {
             )
         }
         rule.waitForIdle()
+    }
+
+    /** 慢速右滑（位移 [fraction] 屏宽、向右=上一周方向）。 */
+    private fun slowSwipeRight(fraction: Float = 0.5f, durationMillis: Long = 400) {
+        rule.onRoot().performTouchInput {
+            val y = height * 0.55f
+            swipe(
+                start = Offset(width * 0.1f, y),
+                end = Offset(width * 0.1f + width * fraction, y),
+                durationMillis = durationMillis,
+            )
+        }
+        rule.waitForIdle()
+    }
+
+    /** 视口内（x∈[0, root宽]）的纵滚容器——三页各有一个，靠位置排除邻页。 */
+    private fun centerScroll(): SemanticsNodeInteraction {
+        val rootWidth = rule.onRoot().fetchSemanticsNode().size.width
+        val all = rule.onAllNodes(hasScrollAction())
+        val nodes = all.fetchSemanticsNodes()
+        val idx = nodes.indexOfFirst {
+            it.positionInRoot.x >= -1f && it.positionInRoot.x + it.size.width <= rootWidth + 1f
+        }
+        assertTrue("中页应有纵滚容器（实际=${nodes.map { it.positionInRoot }}）", idx >= 0)
+        return all[idx]
+    }
+
+    /** 视口内某格子的节点数（邻页在视口外，按位置排除）。 */
+    private fun centerCellCount(tag: String): Int {
+        val rootWidth = rule.onRoot().fetchSemanticsNode().size.width
+        return rule.onAllNodesWithTag(tag, useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .count {
+                it.positionInRoot.x >= -1f && it.positionInRoot.x + it.size.width <= rootWidth + 1f
+            }
     }
 
     // ---------- 邻页在场（档 A 三件套之二） ----------
@@ -204,6 +245,106 @@ class SchedulePageGestureTest {
         assertWeek(2)
         assertEquals(3, headerCount())
     }
+
+    // ---------- 条 3：页内滚动状态「跟周走」 ----------
+
+    /**
+     * 滚动状态属于周、不属于槽位/一次性：中页（第 2 周）纵滚到深处 → 翻到第 3 周 →
+     * 翻回第 2 周，第 2 周的滚动位置必须还在（首行格子仍不在视口内）。
+     * 若翻周销毁重建周页节点，滚动随节点丢失，翻回后回到顶部 → 本钉红。
+     */
+    @Test
+    fun `scroll position follows the week - survives flipping away and back`() {
+        setPager()
+        centerScroll().performScrollToIndex(5)
+        rule.waitForIdle()
+        assertEquals(
+            "控制组：滚动后首行格子须已滚出视口（否则本钉空转）",
+            0,
+            centerCellCount(cellTag(1, 1)),
+        )
+
+        slowSwipeLeft(fraction = 0.5f)          // → 第 3 周
+        assertWeek(3)
+        assertTrue(
+            "新到中页（第 3 周）须从顶部开始：滚动属周不属槽，不得继承第 2 周的滚动位移",
+            centerCellCount(cellTag(1, 1)) > 0,
+        )
+        slowSwipeRight(fraction = 0.5f)         // → 翻回第 2 周
+        rule.waitForIdle()
+        assertWeek(2)
+        assertEquals(
+            "翻走再翻回后第 2 周的滚动位置须保留（滚动状态跟周走，不随节点重建丢失）",
+            0,
+            centerCellCount(cellTag(1, 1)),
+        )
+    }
+
+    /**
+     * 源码钉：周页内容体传**稳定实例**的认领回调——内容体重发时若内联新建 lambda，
+     * WeekPage 参数全等跳过的前提（参数逐项相等）即被破坏（FlipTrace page body 钉的配套）。
+     */
+    @Test
+    fun `stable claim instance - saved page content passes a single claim instance`() {
+        val src = schedulePageSource()
+        assertTrue(
+            "内容体须传稳定实例认领回调（stableLongPressClaim）",
+            src.contains("onLongPressClaim = stableLongPressClaim"),
+        )
+        assertFalse(
+            "内容体内不得内联新建认领 lambda（参数不再全等）",
+            src.contains("onLongPressClaim = { longPressDragging = true }"),
+        )
+    }
+
+    // ---------- 条 3：周页内容按周保存（movableContent）不得返回陈旧课表 ----------
+
+    /**
+     * 课表数据变更（新增/编辑/删除/同步覆盖都走同一路径：新 List 实例）必须流进已保存的
+     * 周页内容——内容体按周保存后若直接捕获 courses 引用，列表更新后网格仍是旧课表（陈旧红线）。
+     */
+    @Test
+    fun `course changes flow into the saved week pages - never a stale grid`() {
+        val first = course(1, "初始课")
+        var courses by androidx.compose.runtime.mutableStateOf(listOf(first))
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) {
+                SchedulePageImpl(
+                    state = AppState(),
+                    courses = courses,
+                    lastUpdatedLabel = "—",
+                    teachingWeek = 1,
+                    today = monday,
+                    clock = Clock.systemDefaultZone(),
+                    termStartMonday = monday.minusWeeks(1),
+                )
+            }
+        }
+        rule.waitForIdle()
+        assertTextPresent("初始课")
+
+        FlipTrace.reset()
+        courses = courses + course(2, "新增课", day = 2, ps = 3)   // 模拟 DB 发出新列表（放另一格）
+        rule.waitForIdle()
+        assertTextPresent("新增课")
+        assertTextPresent("初始课")
+    }
+
+    /** 课块跨行 × 三页会命中多个节点，只断言「存在」。 */
+    private fun assertTextPresent(text: String) {
+        assertTrue(
+            "应存在文本「$text」的网格内容",
+            rule.onAllNodesWithText(text, useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty(),
+        )
+    }
+
+    /** 课程夹具（与 VisibleInWeekTest 同构：every 周规则、当周可见）。 */
+    private fun course(id: Long, name: String, day: Int = 1, ps: Int = 1) =
+        com.schedulesync.app.data.CourseEntity(
+        id, name, null, null, null, day, ps, ps + 1, "every", null, null,
+        0, false, "2026-2", "manual", "2026-09-23T04:05:06Z",
+    )
 
     // ---------- 条 3：翻周提交时序（周数标签即时 / 归位零重组 / 手势无锁） ----------
 
