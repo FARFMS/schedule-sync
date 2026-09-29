@@ -168,6 +168,34 @@ class HapticAuditTest {
         assertEquals("行8 登录成功：SUCCESS 恰一处", 1, count(s, "state.hapticSink(HapticLevel.SUCCESS)"))
     }
 
+    // ---------- D5（真机 R2）：登录页内提交按下 / 选项卡切换给 LIGHT，底部三页签不动 ----------
+
+    @Test
+    fun `login LIGHT rows - submit press and the two login tabs fire LIGHT once each`() {
+        val s = main("ui/LoginOverlay.kt")
+        assertEquals(
+            "D5：登录页内 LIGHT 恰三处 = 提交按下 1 + 登录页签 1 + 注册页签 1（TabBar 结构未动）",
+            3, count(s, "state.hapticSink(HapticLevel.LIGHT)"),
+        )
+        assertTrue(
+            "D5① 提交按下与 M8 按下态同时机（pressed 置真触发，不进结果回调）",
+            s.contains("LaunchedEffect(submitPressed)"),
+        )
+        assertTrue(
+            "D5② 登录页签只在真正切换到登录分支时响",
+            s.contains("if (register) state.hapticSink(HapticLevel.LIGHT)"),
+        )
+        assertTrue(
+            "D5② 注册页签只在真正切换到注册分支时响",
+            s.contains("if (!register) state.hapticSink(HapticLevel.LIGHT)"),
+        )
+        assertEquals(
+            "成功链 SUCCESS 仍恰一发（按下 LIGHT 不得挤进结果回调 → 不双响）",
+            1, count(s, "state.hapticSink(HapticLevel.SUCCESS)"),
+        )
+        assertEquals("校验 WARNING 仍恰一发", 1, count(s, "state.hapticSink(HapticLevel.WARNING)"))
+    }
+
     // ---------- 行 8：配对成功 SUCCESS ----------
 
     @Test
@@ -354,6 +382,43 @@ class HapticAuditTest {
         assertEquals("配对 claim 恰一发 SUCCESS；同链的 state.close 不再补发（R1）",
             listOf(HapticLevel.SUCCESS), recorded())
         assertEquals("claim 后 overlay 关闭", null, state.overlay)
+    }
+
+    // ---- D5（真机 R2）：登录页内 LIGHT 的行为级事件链 ----
+
+    @Test
+    fun `event chain - login tab switch fires one LIGHT and re-tapping the same tab adds none`() {
+        setScreen(initialOverlay = Overlay.Login)
+        rule.onNodeWithText("注册").performClick()
+        rule.waitForIdle()
+        assertEquals("登录→注册切换：恰一发 LIGHT", listOf(HapticLevel.LIGHT), recorded())
+
+        rule.onAllNodesWithText("注册")[0].performClick()   // 已在注册分支 → 重复点选
+        rule.waitForIdle()
+        assertEquals("重复点选当前页签 0 发（P29 同口径）", listOf(HapticLevel.LIGHT), recorded())
+
+        rule.onAllNodesWithText("登录")[0].performClick()
+        rule.waitForIdle()
+        assertEquals("注册→登录切换：再一发 LIGHT", listOf(HapticLevel.LIGHT, HapticLevel.LIGHT), recorded())
+    }
+
+    @Test
+    fun `event chain - submit press fires LIGHT on down and validation adds WARNING on release`() {
+        val state = setScreen(initialOverlay = Overlay.Login)
+        val submit = rule.onAllNodesWithText("登录")[1]     // [0]=页签、[1]=提交按钮
+
+        submit.performTouchInput { down(center) }           // 按下（M8 按下态同时机）
+        rule.waitForIdle()
+        assertEquals("按下即一发 LIGHT", listOf(HapticLevel.LIGHT), recorded())
+
+        submit.performTouchInput { up() }                   // 抬起 → onClick 走严格校验（空字段）
+        rule.waitForIdle()
+        assertEquals(
+            "抬起后校验失败补 WARNING（按下/校验两事件各一发；成功链 SUCCESS 与本链无关）",
+            listOf(HapticLevel.LIGHT, HapticLevel.WARNING),
+            recorded(),
+        )
+        assertEquals("校验失败不解门（S-01 唯一出口）", Overlay.Login, state.overlay)
     }
 
     // ---- 两个 0 发口 ----

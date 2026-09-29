@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -46,6 +48,8 @@ import java.time.LocalDate
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // D4 打点基准：onCreate 起点（与 logcat `StartupTrace` 各段对齐）
+        val startedAt = SystemClock.elapsedRealtime()
         // T-02 §3.3/§4.2：edge-to-edge 通铺（targetSdk 35 起 Android 15+ 强制，T3 根因即它）。
         // 只通铺背景，不沉浸式钻底——内容由 MainScreen 根容器 statusBarsPadding 整体下移让位（O 推荐方案）。
         enableEdgeToEdge()
@@ -170,7 +174,17 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     // session 门：首帧即闭门（S-01）→ bootstrap（无感登录）；LOGGED_IN→解门；LOGGED_OUT→重申开门
                     // 自审注记②收敛：remember{side-effect} 违规写法 → LaunchedEffect(Unit)
-                    LaunchedEffect(Unit) { auth.bootstrap() }
+                    // D4 打点②：首帧组合完成时刻 + 系统 TTFD 标记（`adb shell am start -W` 可读）
+                    LaunchedEffect(Unit) {
+                        Log.d("StartupTrace", "first composition +${SystemClock.elapsedRealtime() - startedAt}ms")
+                        reportFullyDrawn()
+                    }
+                    // D4 打点③：bootstrap 段（含安全存储首触与静默续期）耗时
+                    LaunchedEffect(Unit) {
+                        val bootstrapAt = SystemClock.elapsedRealtime()
+                        auth.bootstrap()
+                        Log.d("StartupTrace", "bootstrap ${SystemClock.elapsedRealtime() - bootstrapAt}ms")
+                    }
                     LaunchedEffect(session) {
                         if (session == SessionState.LOGGED_OUT) state.open(Overlay.Login)
                         if (session == SessionState.LOGGED_IN) {

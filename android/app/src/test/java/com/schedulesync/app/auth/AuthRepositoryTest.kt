@@ -6,6 +6,7 @@ import com.schedulesync.app.network.createHttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -163,5 +164,60 @@ class AuthRepositoryTest {
         assertEquals("OLD", store.access)
         assertEquals("OLD-R", store.refresh)
         assertFalse(store.cleared)
+    }
+
+    // D2（客户端侧修法①）：昵称空/空白 → 兜底用户名，保证 RegisterReq.nickname 在场且非空——
+    // explicitNulls=false 下 null 会被整个字段省略，服务端 nickname 必填 → 400（真机 D2 根因）。
+    @Test fun `register falls back to username when nickname is empty so the field is always sent`() = runTest {
+        var sentBody = ""
+        val engine = MockEngine { req ->
+            sentBody = req.body.toByteArray().decodeToString()
+            json("""{"access":"A","refresh":"R","user":{"id":1,"username":"abc123","nickname":"abc123"}}""")
+        }
+        val store = FakeStore()
+        val http = createHttpClient("http://t", store, engine)
+        val api = AuthApi(http, "http://t", store)
+        val repo = AuthRepository(api, store, backgroundScope)
+
+        repo.register("abc123", "secret6", null)
+        assertTrue("昵称空时字段须在场（不能被省略）", sentBody.contains("\"nickname\""))
+        assertTrue("兜底值 = 用户名", sentBody.contains("\"nickname\":\"abc123\""))
+
+        repo.register("abc123", "secret6", "   ")
+        assertTrue("全空白昵称同样兜底为用户名", sentBody.contains("\"nickname\":\"abc123\""))
+
+        repo.register("abc123", "secret6", "  小甲 ")
+        assertTrue("有效昵称 trim 后原样发送", sentBody.contains("\"nickname\":\"小甲\""))
+    }
+
+    // ---------- D4（冷启动定位→优化）：启动期安全存储首触必须落在 IO 调度器 ----------
+
+    @Test fun `bootstrap reads the secure store on an IO dispatcher, not the caller thread`() {
+        val src = authRepositorySource()
+        val bootstrap = src
+            .substringAfter("suspend fun bootstrap()")
+            .substringBefore("private suspend fun bootstrapRefresh()")
+        assertTrue(
+            "D4：bootstrap 的 token 首触须包在 withContext(Dispatchers.IO) 内（主线程不读 Keystore/加密 prefs）",
+            bootstrap.contains("withContext(Dispatchers.IO) { store.currentAccess() }"),
+        )
+        assertFalse(
+            "D4：不得回退为在调用线程（LaunchedEffect=Main）直接读 access token",
+            bootstrap.contains("if (store.currentAccess() == null)"),
+        )
+    }
+
+    /** 从测试工作目录向上找 AuthRepository.kt（与 TabBarTest/HapticAuditTest 同法）。 */
+    private fun authRepositorySource(): String {
+        var dir: java.io.File? = java.io.File(".").absoluteFile
+        repeat(7) {
+            if (dir == null) return@repeat
+            val rel = "src/main/java/com/schedulesync/app/auth/AuthRepository.kt"
+            listOf(java.io.File(dir, rel), java.io.File(dir, "app/$rel")).forEach { f ->
+                if (f.exists()) return f.readText()
+            }
+            dir = dir.parentFile
+        }
+        throw AssertionError("找不到 AuthRepository.kt（工作目录 ${java.io.File(".").absolutePath}）")
     }
 }
