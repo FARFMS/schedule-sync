@@ -16,13 +16,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -280,6 +282,44 @@ fun SchedulePageImpl(
     var rawPx by remember { mutableFloatStateOf(0f) }
     // 三手势仲裁旗标：子层长按拖拽认领（onDragStart 回调置位），横滑层见即退出
     var longPressDragging by remember { mutableStateOf(false) }
+    // 条 3 主修（增量重组的前提）：认领回调固定实例——内层 lambda 捕获的是状态委托本身，
+    // 可无键 remember。翻周时三槽内容重发若每次新建该 lambda，复用页 WeekPage 参数必不相等、
+    // 主体被迫整段重跑；实例固定后参数全等 → 复用页主体整段跳过（FlipTrace 钉住）。
+    val stableLongPressClaim: () -> Unit = remember { { longPressDragging = true } }
+
+    // ---- 条 3 根因修复：周页内容按周保存（movableContent 可移动内容表）----
+    // 实测取证（FlipTrace + key 跨位探针）：本运行时 `key(周一)` 跨位匹配**不保留节点状态**，
+    // 翻周时三槽节点全量销毁重建 = 卡顿根因。改为「周 → 可移动内容」表：
+    // - 翻周时两页承载周的内容（节点 + 页内滚动状态 + LazyColumn 位置）整棵搬到新槽位，
+    //   周参数未变 → WeekPage/WeekGrid 主体全等跳过 → 画面只剩布局平移（不重建渲染树）；
+    // - 新邻页从零组合（每翻周恰一次），离场周条目立即丢弃 → 表恒 ≤3 条，无界增长不可能；
+    // - 参数一律经 rememberUpdatedState 读最新值：courses 变更（新增/编辑/删除/同步覆盖）
+    //   会触发内容重组重过滤，绝不返回陈旧课表（正确性红线，测试钉住）。
+    val latestCourses by rememberUpdatedState(courses)
+    val latestToday by rememberUpdatedState(today)
+    val latestClock by rememberUpdatedState(clock)
+    val latestTermStart by rememberUpdatedState(termStartMonday)
+    val latestState by rememberUpdatedState(state)
+    val latestHaptics by rememberUpdatedState(haptics)
+    val weekPages = remember { mutableMapOf<LocalDate, @Composable () -> Unit>() }
+    // 离场周即弃（其内容已不在任何槽被调用）→ 条目表有界（当前窗口三周）
+    weekPages.keys.retainAll(
+        setOf(displayMonday.minusWeeks(1), displayMonday, displayMonday.plusWeeks(1)),
+    )
+    fun pageContent(week: LocalDate): @Composable () -> Unit = weekPages.getOrPut(week) {
+        movableContentOf {
+            WeekPage(
+                monday = week,
+                termStartMonday = latestTermStart,
+                courses = latestCourses,
+                today = latestToday,
+                clock = latestClock,
+                state = latestState,
+                haptics = latestHaptics,
+                onLongPressClaim = stableLongPressClaim,
+            )
+        }
+    }
     val scope = rememberCoroutineScope()
     var settleJob by remember { mutableStateOf<Job?>(null) }
 
@@ -368,6 +408,8 @@ fun SchedulePageImpl(
                                     val target = shown + dir * widthPx
                                     val mondayNext = mondayNow.plusWeeks(dir.toLong())
                                     weekOffset += dir
+                                    // 条 3 翻周打点：与提交同一轮记时间戳（FlipTrace，O(1) 可关闭）
+                                    FlipTrace.onCommit(dir, mondayNext)
                                     rawPx = dampedOffsetForTarget(
                                         target,
                                         widthPx,
@@ -460,54 +502,34 @@ fun SchedulePageImpl(
                 // 每页与当页恒差整一屏：无重叠无缝隙。shown 在各页 offset lambda 内算
                 // → 只走布局，不触发子层重组。
                 Box(Modifier.fillMaxSize()) {
-                    // key(周一)：翻周后邻页节点随周走（滚动状态跟着自己的周，不串页）
+                    // 三槽结构不动（逐页 offset 只走布局）；槽内改为调用「按周保存的可移动内容」：
+                    // 翻周时承载周内容整棵平移到新槽（页内滚动状态跟周走），新邻页从零组合。
                     if (canPageEarlier) {
-                        key(earlierMonday) {
-                            Box(
-                                Modifier.fillMaxSize().offset {
-                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
-                                    IntOffset((shown - pageWidthPx).roundToInt(), 0)
-                                },
-                            ) {
-                                WeekPage(
-                                    monday = earlierMonday, termStartMonday = termStartMonday,
-                                    courses = courses, today = today, clock = clock,
-                                    state = state, haptics = haptics,
-                                    onLongPressClaim = { longPressDragging = true },
-                                )
-                            }
-                        }
-                    }
-                    key(displayMonday) {
                         Box(
                             Modifier.fillMaxSize().offset {
                                 val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
-                                IntOffset(shown.roundToInt(), 0)
+                                IntOffset((shown - pageWidthPx).roundToInt(), 0)
                             },
                         ) {
-                            WeekPage(
-                                monday = displayMonday, termStartMonday = termStartMonday,
-                                courses = courses, today = today, clock = clock,
-                                state = state, haptics = haptics,
-                                onLongPressClaim = { longPressDragging = true },
-                            )
+                            pageContent(earlierMonday).invoke()
                         }
                     }
+                    Box(
+                        Modifier.fillMaxSize().offset {
+                            val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                            IntOffset(shown.roundToInt(), 0)
+                        },
+                    ) {
+                        pageContent(displayMonday).invoke()
+                    }
                     if (canPageLater) {
-                        key(laterMonday) {
-                            Box(
-                                Modifier.fillMaxSize().offset {
-                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
-                                    IntOffset((shown + pageWidthPx).roundToInt(), 0)
-                                },
-                            ) {
-                                WeekPage(
-                                    monday = laterMonday, termStartMonday = termStartMonday,
-                                    courses = courses, today = today, clock = clock,
-                                    state = state, haptics = haptics,
-                                    onLongPressClaim = { longPressDragging = true },
-                                )
-                            }
+                        Box(
+                            Modifier.fillMaxSize().offset {
+                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                                IntOffset((shown + pageWidthPx).roundToInt(), 0)
+                            },
+                        ) {
+                            pageContent(laterMonday).invoke()
                         }
                     }
                 }
@@ -520,6 +542,8 @@ fun SchedulePageImpl(
  * 一页周网格（档 A 的一页）：本页课按展示周过滤，手势回调与旧单页实现逐条等价
  * （tap 建课/tap 详情/长按拖拽落定，haptic SUCCESS/MEDIUM 原样，约束 #3）。
  * [onLongPressClaim] = 子层长按拖拽起手时通知手势层（三手势仲裁用，不做其它事）。
+ * 本组合以 movableContent 按周保存（见 SchedulePageImpl 周页内容表）：翻周整棵平移、
+ * 参数全等即整段跳过，只有新邻页从零组合。
  */
 @Composable
 private fun WeekPage(
@@ -533,6 +557,9 @@ private fun WeekPage(
     onLongPressClaim: () -> Unit,
 ) {
     val weekNumber = TeachingWeek.weekNumberOn(monday, termStartMonday)
+    // 条 3 打点：节点组合一次（remember 无键）+ 主体每次执行各一条（SideEffect）
+    remember { FlipTrace.onPageInstance(monday) }
+    SideEffect { FlipTrace.onPageBody(monday) }
     val visible = remember(courses, monday) { visibleInWeek(courses, weekNumber) }
     WeekGrid(
         courses = visible,
