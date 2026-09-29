@@ -62,12 +62,24 @@ private val UsernameRegex = Regex("[a-z0-9_]{3,32}")
 internal fun normalizeUsername(raw: String): String =
     raw.lowercase().filter { it in 'a'..'z' || it in '0'..'9' || it == '_' }.take(32)
 
-/** 错误映射（简报逐字）：ApiException.code → 文案；其他（离线 IOException 等）→ 网络异常。 */
-internal fun loginErrorText(code: String?): String = when (code) {
+/**
+ * 错误映射（D2 修订）：
+ * - 其余已知业务码走既有表（表优先，服务端 message 不顶掉）；
+ * - `code == "bad_request"`（或无信封、仅 status=400）且服务端 message 非空 → **透传 message**
+ *   （不再落 else「网络异常」谎报）；
+ * - 网络真异常（IOException 等非 ApiException，code/status 均 null）→ 原文案。
+ */
+internal fun loginErrorText(
+    code: String?,
+    serverMessage: String? = null,
+    status: Int? = null,
+): String = when (code) {
     "username_taken" -> "用户名已被注册"
     "weak_password" -> "密码太弱(≥6位)"
     "bad_credentials" -> "用户名或密码不对"
-    else -> "网络异常，稍后再试"
+    else ->
+        if ((code == "bad_request" || status == 400) && !serverMessage.isNullOrBlank()) serverMessage
+        else "网络异常，稍后再试"
 }
 
 /**
@@ -313,9 +325,10 @@ fun LoginOverlay(
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: ApiException) {
-                                formError = loginErrorText(e.code)
+                                // D2：bad_request/400 透传服务端 message，不再谎报网络异常
+                                formError = loginErrorText(e.code, e.message, e.status)
                             } catch (_: Exception) {
-                                formError = loginErrorText(null)   // 离线/传输失败
+                                formError = loginErrorText(null)   // 离线/传输失败（IOException 走原文案）
                             } finally {
                                 loading = false
                             }

@@ -326,6 +326,37 @@ class LoginOverlayTest {
         assertEquals("token 已落盘（成功链未被 D3 破坏）", "A", store.access)
     }
 
+    // ---------- D2：错误透传（bad_request/400 不再谎报网络异常） ----------
+
+    @Test
+    fun `error mapping - bad_request passes the server message through and network failures keep the copy`() {
+        assertEquals(
+            "服务端 400 message 非空 → 透传",
+            "请求体不是合法 JSON",
+            loginErrorText("bad_request", "请求体不是合法 JSON", 400),
+        )
+        assertEquals(
+            "无信封、仅 status=400 也透传",
+            "用户名须为 3-32 位小写字母/数字/下划线",
+            loginErrorText("400", "用户名须为 3-32 位小写字母/数字/下划线", 400),
+        )
+        assertEquals(
+            "bad_request 但 message 空白 → 兜底原文案",
+            "网络异常，稍后再试",
+            loginErrorText("bad_request", "   ", 400),
+        )
+        assertEquals(
+            "已知业务码走既有表，不被服务端 message 顶掉",
+            "用户名已被注册",
+            loginErrorText("username_taken", "服务器原文", 400),
+        )
+        assertEquals(
+            "网络真异常（IOException → code/status 均 null）仍走原文案",
+            "网络异常，稍后再试",
+            loginErrorText(null),
+        )
+    }
+
     /** 从测试工作目录向上找 LoginOverlay.kt（Gradle 测试工作目录为模块目录，仓库层级未知时兜底）。 */
     private fun loginOverlaySource(): String {
         var dir: java.io.File? = java.io.File(".").absoluteFile

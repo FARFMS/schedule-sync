@@ -24,7 +24,10 @@ class AuthRepository(
     private val refreshMutex = Mutex()
 
     suspend fun register(username: String, password: String, nickname: String? = null) {
-        val res = api.register(RegisterReq(username, password, nickname))
+        // D2（客户端侧兜底）：服务端 nickname 必填（契约可选化随下轮部署）——昵称空/空白一律
+        // 兜底为用户名，保证字段在场且非空；否则 explicitNulls=false 下 null 整个字段被省略 → 400。
+        val effectiveNickname = nickname?.trim()?.takeIf { it.isNotEmpty() } ?: username
+        val res = api.register(RegisterReq(username, password, effectiveNickname))
         store.save(TokenPair(res.access, res.refresh))
         _session.value = SessionState.LOGGED_IN
     }

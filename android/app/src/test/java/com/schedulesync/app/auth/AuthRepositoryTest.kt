@@ -6,6 +6,7 @@ import com.schedulesync.app.network.createHttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -163,5 +164,29 @@ class AuthRepositoryTest {
         assertEquals("OLD", store.access)
         assertEquals("OLD-R", store.refresh)
         assertFalse(store.cleared)
+    }
+
+    // D2（客户端侧修法①）：昵称空/空白 → 兜底用户名，保证 RegisterReq.nickname 在场且非空——
+    // explicitNulls=false 下 null 会被整个字段省略，服务端 nickname 必填 → 400（真机 D2 根因）。
+    @Test fun `register falls back to username when nickname is empty so the field is always sent`() = runTest {
+        var sentBody = ""
+        val engine = MockEngine { req ->
+            sentBody = req.body.toByteArray().decodeToString()
+            json("""{"access":"A","refresh":"R","user":{"id":1,"username":"abc123","nickname":"abc123"}}""")
+        }
+        val store = FakeStore()
+        val http = createHttpClient("http://t", store, engine)
+        val api = AuthApi(http, "http://t", store)
+        val repo = AuthRepository(api, store, backgroundScope)
+
+        repo.register("abc123", "secret6", null)
+        assertTrue("昵称空时字段须在场（不能被省略）", sentBody.contains("\"nickname\""))
+        assertTrue("兜底值 = 用户名", sentBody.contains("\"nickname\":\"abc123\""))
+
+        repo.register("abc123", "secret6", "   ")
+        assertTrue("全空白昵称同样兜底为用户名", sentBody.contains("\"nickname\":\"abc123\""))
+
+        repo.register("abc123", "secret6", "  小甲 ")
+        assertTrue("有效昵称 trim 后原样发送", sentBody.contains("\"nickname\":\"小甲\""))
     }
 }
