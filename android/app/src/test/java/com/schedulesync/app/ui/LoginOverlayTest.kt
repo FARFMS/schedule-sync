@@ -6,9 +6,22 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import com.schedulesync.app.auth.AuthRepository
+import com.schedulesync.app.auth.TokenStore
 import com.schedulesync.app.design.ScheduleSyncTheme
+import com.schedulesync.app.network.AuthApi
+import com.schedulesync.app.network.TokenPair
+import com.schedulesync.app.network.createHttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlin.math.abs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -32,7 +45,9 @@ import org.robolectric.annotation.Config
  *   行为断言在 AppStateTest、WindowInsetsTest、TabBarTest，这里只做源码级回归哨兵。
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+// D3：注册态比登录态多两栏（确认密码+昵称），Robolectric 默认 320x470dp 会让提交按钮被挤到 0 高
+// （真机 411x891dp 量级装得下）——测试屏按真机尺寸配置，几何钉仍是相对比较不受影响。
+@Config(sdk = [35], qualifiers = "w411dp-h891dp")
 class LoginOverlayTest {
     @get:Rule
     val rule = createComposeRule()
@@ -227,6 +242,88 @@ class LoginOverlayTest {
 
         // 门不变式：校验失败不得解门（仅登录/注册成功才关闭）
         assertEquals("空提交后 Login 门必须仍在（S-01 唯一出口）", Overlay.Login, state.overlay)
+    }
+
+    // ---------- D3：确认密码 ----------
+
+    @Test
+    fun `register mode - confirm field renders, blocks mismatched submit and clears when fixed`() {
+        val state = setLogin()
+        rule.onNodeWithText("注册").performClick()          // 此刻「注册」只有页签一个节点
+        rule.waitForIdle()
+        rule.onNodeWithText("确认密码").assertExists()      // 随 register 分支渲染
+
+        rule.onNodeWithText("用户名").performTextInput("abc123")
+        rule.onNodeWithText("密码").performTextInput("secret6")
+        rule.onNodeWithText("确认密码").performTextInput("secret7")
+        rule.waitForIdle()
+        rule.onNodeWithText("两次输入的密码不一致").assertExists()   // 输入即校验（与既有行内校验同款）
+
+        rule.onAllNodesWithText("注册")[1].performClick()   // [0]=页签、[1]=提交按钮
+        rule.waitForIdle()
+        rule.onNodeWithText("两次输入的密码不一致").assertExists()   // 提交态严格校验拦截
+        assertEquals("D3：两次不一致不得解门（S-01 唯一出口）", Overlay.Login, state.overlay)
+
+        // 密码改到与确认一致 → 确认框错误同步清除（密码改动触发的重判接线）
+        rule.onNodeWithText("密码").performTextClearance()
+        rule.onNodeWithText("密码").performTextInput("secret7")
+        rule.waitForIdle()
+        rule.onNodeWithText("两次输入的密码不一致").assertDoesNotExist()
+    }
+
+    @Test
+    fun `confirm field disappears when switching back to login`() {
+        setLogin()
+        rule.onNodeWithText("确认密码").assertDoesNotExist()   // 登录态不渲染
+        rule.onNodeWithText("注册").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("确认密码").assertExists()
+        rule.onAllNodesWithText("登录")[0].performClick()      // [0]=页签（[1]=提交按钮=注册态文案）
+        rule.waitForIdle()
+        rule.onNodeWithText("确认密码").assertDoesNotExist()   // 切回登录即消失
+    }
+
+    /** D3「成功注册不受影响」：两次一致 → 提交照常走 register 成功链关门。 */
+    @Test
+    fun `register success - matched confirm keeps the success chain and closes the gate`() {
+        val engine = MockEngine {
+            respond(
+                """{"access":"A","refresh":"R","user":{"id":1,"username":"abc123","nickname":"abc123"}}""",
+                HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+        val store = object : TokenStore {
+            var access: String? = null
+            override fun currentAccess() = access
+            override fun currentRefresh() = null
+            override suspend fun save(tokens: TokenPair) { access = tokens.access }
+            override suspend fun clear() { access = null }
+        }
+        val repo = AuthRepository(
+            AuthApi(createHttpClient("http://t", store, engine), "http://t", store),
+            store,
+            CoroutineScope(Dispatchers.Unconfined),
+        )
+        val state = AppState(initialOverlay = Overlay.Login)
+        state.hapticSink = { }
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) { LoginOverlay(state, auth = repo) }
+        }
+        rule.waitForIdle()
+
+        rule.onNodeWithText("注册").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("用户名").performTextInput("abc123")
+        rule.onNodeWithText("密码").performTextInput("secret6")
+        rule.onNodeWithText("确认密码").performTextInput("secret6")
+        rule.waitForIdle()
+        rule.onNodeWithText("两次输入的密码不一致").assertDoesNotExist()
+
+        rule.onAllNodesWithText("注册")[1].performClick()   // [0]=页签、[1]=提交按钮
+        rule.waitUntil(5_000) { state.overlay == null }
+        assertEquals("注册成功 → dismissGate 关门（S-01 唯一出口）", null, state.overlay)
+        assertEquals("token 已落盘（成功链未被 D3 破坏）", "A", store.access)
     }
 
     /** 从测试工作目录向上找 LoginOverlay.kt（Gradle 测试工作目录为模块目录，仓库层级未知时兜底）。 */
