@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -176,11 +177,14 @@ fun LoginOverlay(
                         )
                         Row(Modifier.fillMaxSize()) {
                             LoginTab(label = "登录", selected = !register, modifier = Modifier.weight(1f)) {
+                                // D5②：仅真正切换时响（重复点选当前页签不响，P29 同口径）
+                                if (register) state.hapticSink(HapticLevel.LIGHT)
                                 register = false
                                 userError = null; passError = null; formError = null
                                 confirmError = null   // D3：错误随分支切换一并复位
                             }
                             LoginTab(label = "注册", selected = register, modifier = Modifier.weight(1f)) {
+                                if (!register) state.hapticSink(HapticLevel.LIGHT)
                                 register = true
                                 userError = null; passError = null; formError = null
                                 confirmError = null
@@ -299,6 +303,11 @@ fun LoginOverlay(
                     animationSpec = tween(100, easing = Motion.easeOutApple()),
                     label = "submitPress",
                 )
+                // D5①：提交（登录/注册）按下给 LIGHT——与 M8 按下态同一时机（pressed 置真即响）；
+                // 结果回调里的 SUCCESS 仍是成功链唯一一发，按下 LIGHT 与结果 SUCCESS 分属两个事件。
+                LaunchedEffect(submitPressed) {
+                    if (submitPressed == true) state.hapticSink(HapticLevel.LIGHT)
+                }
                 Button(
                     onClick = {
                         val uErr = if (UsernameRegex.matches(username)) null else "3-32 位，小写字母/数字/下划线"
