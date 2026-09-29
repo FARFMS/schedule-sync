@@ -37,6 +37,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -204,18 +205,18 @@ class HapticAuditTest {
         assertEquals("行8 配对成功：SUCCESS 恰一处", 1, count(s, "state.hapticSink(HapticLevel.SUCCESS)"))
     }
 
-    // ---------- 行 7/9：设置页（重置 WARNING、色块 LIGHT、开关 LIGHT） ----------
+    // ---------- 行 7/9：设置页（重置 WARNING、开关 LIGHT；色块 LIGHT 随条 8 删除而撤） ----------
 
     @Test
-    fun `settings rows - reset WARNING and the two new LIGHT call sites fire once each`() {
+    fun `settings rows - reset WARNING and the switch LIGHT fire once each`() {
         val s = main("ui/settings/SettingsPageImpl.kt")
         assertEquals("行7 重置确认：WARNING 恰一处", 1, count(s, "haptic(HapticLevel.WARNING)"))
         assertEquals(
-            "行9 色块选中 + 开关切换：LIGHT 调用点恰两处（A/B 两行共用同一调用点，无重复 fire）",
-            2, count(s, "haptic(HapticLevel.LIGHT)"),
+            "行9 开关切换：LIGHT 调用点恰一处（色块选中 LIGHT 已随条 8 主题色自配置删除而撤，§2.5 新增行同步撤）",
+            1, count(s, "haptic(HapticLevel.LIGHT)"),
         )
-        assertTrue(
-            "色块调用点字面",
+        assertFalse(
+            "色块选中 LIGHT 调用点须已随色块一并删除",
             s.contains(".clickable { haptic(HapticLevel.LIGHT); onSelect(hex) }"),
         )
         assertTrue(

@@ -20,7 +20,7 @@ import java.time.LocalTime
  * - 行高均分：吃满可用高（A-03/T4）、52dp 下限触发纵滚、休整通栏占位参与均分（T-05：breakCount=2）；
  * - 行模型：O1 保 11 节、通栏锚在第 4/8 节后且对齐 `Periods` 真实空档（T-05）；
  * - A-07 课块文字色：8 色板全部 ≥4.5:1 且不回退白字（白字 8/8 不达标）；
- * - A-18 今日列头底色（bgCell）上 themeA 的文字对比度（两主题）。
+ * - 需求条 2 今日列头：`primary` 文字 + 短横线落在 `bgPage`（列头底与普通列同）上的文字对比度（两主题）。
  */
 class WeekGridStructureTest {
 
@@ -209,10 +209,10 @@ class WeekGridStructureTest {
         }
     }
 
-    // ---------- A-18 今日列头底色 ----------
+    // ---------- 需求条 2：今日列头主题色文字（底 = bgPage，与普通列同） ----------
 
     @Test
-    fun `今日列头底色上主题A达到文字对比度 - 两主题`() {
+    fun `今日列头主题色文字在bgPage上达到文字对比度 - 两主题`() {
         for (dark in listOf(false, true)) {
             val t = if (dark) DesignTokens.Dark else DesignTokens.Light
             val primary = scheduleSyncColorScheme(
@@ -220,14 +220,16 @@ class WeekGridStructureTest {
                 SchedulesyncDefaults.PairColorB,
                 dark,
             ).primary
-            val ratio = contrastRatio(primary, t.bgCell)
+            val ratio = contrastRatio(primary, t.bgPage)
             assertTrue(
-                "暗=$dark：今日列头 themeA on bgCell 对比 $ratio 须 ≥4.5:1（A-18 第二线索的底色）",
+                "暗=$dark：今日列头 themeA on bgPage 对比 $ratio 须 ≥4.5:1（条 2 文字底=列头底）",
                 ratio >= 4.5,
             )
-            // 非今日列头：textSecondary on bgCell 也须达标（列头底是 bgPage，取保守档一并钉住）
-            val sec = contrastRatio(t.textSecondary, t.bgCell)
-            assertTrue("暗=$dark：textSecondary on bgCell $sec 须 ≥4.5:1", sec >= 4.5)
+            // 非今日列头：textSecondary on bgPage（列头底全列统一 bgPage，这才是真实落底）
+            val sec = contrastRatio(t.textSecondary, t.bgPage)
+            assertTrue("暗=$dark：非今日列头 textSecondary on bgPage $sec 须 ≥4.5:1", sec >= 4.5)
+            // 短横线是图形级元素（primary 本体，不过闸门）：图形级 ≥3 即可
+            assertTrue("暗=$dark：短横线 primary on bgPage $ratio 须 ≥3:1（图形级）", ratio >= 3.0)
         }
     }
 }

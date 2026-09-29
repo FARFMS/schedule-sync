@@ -156,4 +156,51 @@ class WeekPagerTest {
         stopped.add(0L, 0f); stopped.add(10L, 10f); stopped.add(50L, 10f)
         assertEquals(200f, stopped.velocityX(), 1f)
     }
+
+    // ---------- 条 3：松手即提交的位移补偿（dampedOffset 的精确反函数） ----------
+
+    /** 断言 `dampedOffsetForTarget(t, …)` 解出的 raw 经 [dampedOffset] 正算后仍等于 t（像素等价）。 */
+    private fun assertRoundTrip(target: Float, canEarlier: Boolean, canLater: Boolean, w: Float = 1000f) {
+        val raw = dampedOffsetForTarget(target, w, canEarlier, canLater)
+        assertEquals(
+            "补偿值 $raw 正算后须还原显示位移 $target（提交当帧不得跳）",
+            target,
+            dampedOffset(raw, w, canEarlier, canLater),
+            0.05f,
+        )
+    }
+
+    @Test fun `compensation - free region round trips to the same displayed offset`() {
+        val w = 1000f
+        for (t in listOf(-999f, -400f, -1f, 1f, 400f, 999f, -w * 0.5f, w * 0.5f)) {
+            assertRoundTrip(t, canEarlier = true, canLater = true, w = w)
+        }
+        // 纯甩动翻周：显示位移可略越页宽（阻尼前的自由区内仍须恒等）
+        assertRoundTrip(w + 9f, canEarlier = true, canLater = true, w = w)
+        assertRoundTrip(-(w + 9f), canEarlier = true, canLater = true, w = w)
+    }
+
+    @Test fun `compensation - over a page target inverts the m9 damping exactly`() {
+        val w = 1000f
+        for (t in listOf(1100f, 1150f, 1199f, -1100f, -1150f, -1199f)) {
+            val raw = dampedOffsetForTarget(t, w, true, true)
+            assertTrue("越界段的 raw 须落在页宽之外（实际 $raw）", kotlin.math.abs(raw) > w)
+            assertRoundTrip(t, canEarlier = true, canLater = true, w = w)
+        }
+    }
+
+    @Test fun `compensation - blocked direction solves inside the resistance range`() {
+        val w = 1000f
+        // 受阻方向（第一周不能更早翻）：target 落在 resist 值域 [0, 0.2W) 内必须可解
+        assertRoundTrip(150f, canEarlier = false, canLater = true, w = w)
+        assertRoundTrip(-150f, canEarlier = true, canLater = false, w = w)
+        assertTrue(
+            "受阻方向解出的 raw 须指向被挡那侧（正目标解出正值）",
+            dampedOffsetForTarget(150f, w, false, true) > 0f,
+        )
+        // 退化输入：0 位移与 0 页宽都不得产出 NaN/Infinity
+        assertEquals(0f, dampedOffsetForTarget(0f, w, true, true), 0f)
+        assertEquals(0f, dampedOffsetForTarget(150f, 0f, true, true), 0f)
+        assertTrue(dampedOffsetForTarget(150f, w, true, true).isFinite())
+    }
 }

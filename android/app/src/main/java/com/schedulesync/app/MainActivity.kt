@@ -221,6 +221,8 @@ class MainActivity : ComponentActivity() {
                         },
                         onUpdateCourse = { id, req -> AppContainer.syncEngine.updateLocal(id, req) },
                         onAfterReset = { syncState.value = AppContainer.coordinator.onAppOpen() },
+                        // 条 4 退出登录：本地清 token/session → 既有 session 门见 LOGGED_OUT 开登录门
+                        onLogout = { AppContainer.authRepo.logout() },
                         // claim 成功后 PairingOverlay 走这条既有缝：sync 重编排 + /me 重取（配对态刷新）
                         onRefresh = {
                             syncState.value = AppContainer.coordinator.onAppOpen()

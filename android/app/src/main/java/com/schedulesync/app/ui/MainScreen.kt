@@ -111,6 +111,7 @@ fun MainScreen(
     onDeleteCourse: suspend (Long) -> Unit = {},
     onUpdateCourse: (suspend (Long, CourseReq) -> Unit)? = null,
     onAfterReset: (suspend () -> Unit)? = null,
+    onLogout: (suspend () -> Unit)? = null,                          // 条 4：退出登录（authRepo.logout）
     onRefresh: (suspend () -> Unit)? = null,
 ) {
     // P5/P17 收敛：haptics 组合期接线——sink 仍为默认 no-op 时用 LocalView 接系统震动；
@@ -180,6 +181,7 @@ fun MainScreen(
                         onPrefChange = onPrefChange,         // settingsPrefs 写入缝
                         onUpdateCourse = onUpdateCourse,      // engine.updateLocal（色重置）
                         onAfterReset = onAfterReset,          // replayPending + refresh
+                        onLogout = onLogout,                  // 条 4：退出登录 → 既有登录门
                         haptic = { state.hapticSink(it) },
                     )
                 }

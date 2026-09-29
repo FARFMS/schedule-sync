@@ -220,4 +220,58 @@ class AuthRepositoryTest {
         }
         throw AssertionError("找不到 AuthRepository.kt（工作目录 ${java.io.File(".").absolutePath}）")
     }
+
+    // ---------- 条 4：退出登录 / 切换账号（本地清退 + 回既有门，门五语义零动） ----------
+
+    @Test
+    fun `logout clears both tokens and flips session to LOGGED_OUT without touching the network`() = runTest {
+        var calls = 0
+        val engine = MockEngine {
+            calls++
+            json("""{"access":"A","refresh":"R","user":{"id":1,"username":"a"}}""")
+        }
+        val store = FakeStore()
+        val http = createHttpClient("http://t", store, engine)
+        val api = AuthApi(http, "http://t", store)
+        val repo = AuthRepository(api, store, backgroundScope)
+
+        repo.login("a", "pass123")
+        assertEquals(SessionState.LOGGED_IN, repo.session.value)
+        val callsAfterLogin = calls
+
+        repo.logout()
+
+        assertEquals("退出后 access token 须清空", null, store.access)
+        assertEquals("退出后 refresh token 须清空", null, store.refresh)
+        assertTrue("store.clear() 须被调用", store.cleared)
+        assertEquals("session 落 LOGGED_OUT（回登录门的唯一输入）", SessionState.LOGGED_OUT, repo.session.value)
+        assertEquals("退出是纯本地清退，不发任何网络请求", callsAfterLogin, calls)
+        // 退出 → 门输入：initialOverlayFor 是既有门判定，LOGGED_OUT 必须给出登录门
+        assertEquals(
+            "退出后门判定须给出登录门（既有 initialOverlayFor 语义，未改）",
+            com.schedulesync.app.ui.Overlay.Login,
+            com.schedulesync.app.ui.initialOverlayFor(repo.session.value),
+        )
+    }
+
+    @Test
+    fun `logout source - local clear only, the gate mechanism is never touched`() {
+        val src = authRepositorySource()
+        val logout = src
+            .substringAfter("suspend fun logout()")
+            .substringBefore("/**")
+        assertTrue("logout 须委托既有本地清退路径（store.clear + LOGGED_OUT 单点）",
+            logout.contains("expireSession()"))
+        assertFalse(
+            "退出不得自己开/关门——门五语义零动，只调用既有 session 门",
+            logout.contains("Overlay") || logout.contains("dismissGate") || logout.contains("loginGateShowing"),
+        )
+        assertFalse("退出不得发网络请求", logout.contains("api.") || logout.contains("http"))
+
+        val clear = src
+            .substringAfter("private suspend fun expireSession()")
+            .substringBefore("private companion object")
+        assertTrue("清退本体须清 token", clear.contains("store.clear()"))
+        assertTrue("清退本体须落 LOGGED_OUT", clear.contains("_session.value = SessionState.LOGGED_OUT"))
+    }
 }
