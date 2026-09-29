@@ -16,6 +16,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
@@ -277,6 +278,12 @@ fun SchedulePageImpl(
     // 后界【判断】：数据无学期末（termEnd）定义 → 恒可向更晚翻、晚一页恒在场；
     // 将来引入 termEnd 只需改本行谓词，阻尼/判定链路单点收口。
     val canPageLater = true
+
+    // 条 3（§10.2 用户要求）：提前预存当前周 ±2 周的课表到缓存（WeekCourseCache：
+    // 硬上限 5 条 + LRU + courses 引用失效），翻周取数直接命中；O(5×filter) 微秒级。
+    LaunchedEffect(courses, displayMonday, termStartMonday) {
+        WeekCourseCache.warm(courses, weekNumber)
+    }
 
     // 翻页手势状态（档 A）：rawPx = 1:1 累计位移（动画期为归位轨迹），显示值经 dampedOffset 换算
     var rawPx by remember { mutableFloatStateOf(0f) }
@@ -560,7 +567,7 @@ private fun WeekPage(
     // 条 3 打点：节点组合一次（remember 无键）+ 主体每次执行各一条（SideEffect）
     remember { FlipTrace.onPageInstance(monday) }
     SideEffect { FlipTrace.onPageBody(monday) }
-    val visible = remember(courses, monday) { visibleInWeek(courses, weekNumber) }
+    val visible = remember(courses, monday) { WeekCourseCache.visible(courses, weekNumber) }
     WeekGrid(
         courses = visible,
         today = today,

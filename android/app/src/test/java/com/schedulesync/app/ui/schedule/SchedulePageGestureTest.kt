@@ -266,6 +266,10 @@ class SchedulePageGestureTest {
 
         slowSwipeLeft(fraction = 0.5f)          // → 第 3 周
         assertWeek(3)
+        assertTrue(
+            "新到中页（第 3 周）须从顶部开始：滚动属周不属槽，不得继承第 2 周的滚动位移",
+            centerCellCount(cellTag(1, 1)) > 0,
+        )
         slowSwipeRight(fraction = 0.5f)         // → 翻回第 2 周
         rule.waitForIdle()
         assertWeek(2)
@@ -273,6 +277,23 @@ class SchedulePageGestureTest {
             "翻走再翻回后第 2 周的滚动位置须保留（滚动状态跟周走，不随节点重建丢失）",
             0,
             centerCellCount(cellTag(1, 1)),
+        )
+    }
+
+    /**
+     * 源码钉：周页内容体传**稳定实例**的认领回调——内容体重发时若内联新建 lambda，
+     * WeekPage 参数全等跳过的前提（参数逐项相等）即被破坏（FlipTrace page body 钉的配套）。
+     */
+    @Test
+    fun `stable claim instance - saved page content passes a single claim instance`() {
+        val src = schedulePageSource()
+        assertTrue(
+            "内容体须传稳定实例认领回调（stableLongPressClaim）",
+            src.contains("onLongPressClaim = stableLongPressClaim"),
+        )
+        assertFalse(
+            "内容体内不得内联新建认领 lambda（参数不再全等）",
+            src.contains("onLongPressClaim = { longPressDragging = true }"),
         )
     }
 
