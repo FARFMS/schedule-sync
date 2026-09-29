@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import com.schedulesync.app.AppContainer
 import com.schedulesync.app.auth.AuthRepository
 import com.schedulesync.app.auth.TokenStore
 import com.schedulesync.app.design.ScheduleSyncTheme
@@ -56,14 +57,43 @@ class LoginOverlayTest {
     private val density: Float
         get() = rule.density.density
 
-    private fun setLogin(): AppState {
+    /**
+     * 组合登录门。默认用 AppContainer 仓库（既有用法）；需要走提交链的用例传入
+     * [offlineRegisterRepo]——MockEngine 恒 200，测试与突变跑都不打真网。
+     */
+    private fun setLogin(auth: AuthRepository = AppContainer.authRepo): AppState {
         val state = AppState(initialOverlay = Overlay.Login)
         state.hapticSink = { }
         rule.setContent {
-            ScheduleSyncTheme(darkTheme = false) { LoginOverlay(state) }
+            ScheduleSyncTheme(darkTheme = false) { LoginOverlay(state, auth = auth) }
         }
         rule.waitForIdle()
         return state
+    }
+
+    /** 仅供测试的内存 token 存（无 Keystore、无磁盘）。 */
+    private class FakeTokenStore : TokenStore {
+        var access: String? = null
+        override fun currentAccess() = access
+        override fun currentRefresh() = null
+        override suspend fun save(tokens: TokenPair) { access = tokens.access }
+        override suspend fun clear() { access = null }
+    }
+
+    /** 离线注册仓库：MockEngine 恒回 200 AuthRes（注册链在 JVM 内闭环）。 */
+    private fun offlineRegisterRepo(store: TokenStore = FakeTokenStore()): AuthRepository {
+        val engine = MockEngine {
+            respond(
+                """{"access":"A","refresh":"R","user":{"id":1,"username":"abc123","nickname":"abc123"}}""",
+                HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+        return AuthRepository(
+            AuthApi(createHttpClient("http://t", store, engine), "http://t", store),
+            store,
+            CoroutineScope(Dispatchers.Unconfined),
+        )
     }
 
     /** 节点中心 x（px）。 */
@@ -248,7 +278,7 @@ class LoginOverlayTest {
 
     @Test
     fun `register mode - confirm field renders, blocks mismatched submit and clears when fixed`() {
-        val state = setLogin()
+        val state = setLogin(offlineRegisterRepo())   // 离线仓库：即便校验被突变也不会打真网
         rule.onNodeWithText("注册").performClick()          // 此刻「注册」只有页签一个节点
         rule.waitForIdle()
         rule.onNodeWithText("确认密码").assertExists()      // 随 register 分支渲染
@@ -286,31 +316,8 @@ class LoginOverlayTest {
     /** D3「成功注册不受影响」：两次一致 → 提交照常走 register 成功链关门。 */
     @Test
     fun `register success - matched confirm keeps the success chain and closes the gate`() {
-        val engine = MockEngine {
-            respond(
-                """{"access":"A","refresh":"R","user":{"id":1,"username":"abc123","nickname":"abc123"}}""",
-                HttpStatusCode.OK,
-                headersOf(HttpHeaders.ContentType, "application/json"),
-            )
-        }
-        val store = object : TokenStore {
-            var access: String? = null
-            override fun currentAccess() = access
-            override fun currentRefresh() = null
-            override suspend fun save(tokens: TokenPair) { access = tokens.access }
-            override suspend fun clear() { access = null }
-        }
-        val repo = AuthRepository(
-            AuthApi(createHttpClient("http://t", store, engine), "http://t", store),
-            store,
-            CoroutineScope(Dispatchers.Unconfined),
-        )
-        val state = AppState(initialOverlay = Overlay.Login)
-        state.hapticSink = { }
-        rule.setContent {
-            ScheduleSyncTheme(darkTheme = false) { LoginOverlay(state, auth = repo) }
-        }
-        rule.waitForIdle()
+        val store = FakeTokenStore()
+        val state = setLogin(offlineRegisterRepo(store))
 
         rule.onNodeWithText("注册").performClick()
         rule.waitForIdle()
