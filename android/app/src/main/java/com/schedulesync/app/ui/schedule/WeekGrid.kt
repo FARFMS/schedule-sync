@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +35,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -310,15 +310,14 @@ fun WeekGrid(
                                         color = tokens.textPrimary,
                                     )
                                     val (start, end) = Periods.timeOf(p)
+                                    // U5 文本测量降本：起/止两行同字阶（labelSmall/textSecondary/16sp），
+                                    // 合并为单 Text——行数、行高、右缘对齐逐项不变（textAlign=End 保右缘），
+                                    // 该行文本节点 3→2，unmerged 语义树与新页首测 StaticLayout 同步各减 1。
                                     Text(
-                                        start.toString(),
+                                        "$start\n$end",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = tokens.textSecondary,
-                                    )
-                                    Text(
-                                        end.toString(),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = tokens.textSecondary,
+                                        textAlign = TextAlign.End,
                                     )
                                 }
                                 for ((i, d) in dayCols.withIndex()) {
@@ -329,73 +328,72 @@ fun WeekGrid(
                                     }
                                     val inDrag = dragDay == day && dragLo != null &&
                                         dragHi != null && p in dragLo!!..dragHi!!
-                                    Box(Modifier.weight(1f).fillMaxHeight()) {
-                                        // 需求条 2（§10.2）：**列身今日高亮全部取消**——原先整列
-                                        // bgCell 条带（matchParentSize 铺过行间 gap）已删，空闲块
-                                        // 与格子底回到普通列同一分支（`else -> tokens.bgCell`）；
-                                        // 今日可识别只靠列头注释 + 下方当前时间红线。
-                                        Box(
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .height(cellHeight)   // 内容只占 cell，gap 段留白
-                                                .padding(horizontal = 2.dp)
-                                                .clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Sm))
-                                                .background(
-                                                    when {
-                                                        inDrag -> MaterialTheme.colorScheme.primary
-                                                            .copy(alpha = 0.18f)
+                                    // U5 节点树精简：原「外层 Box(weight+fillMaxHeight) / 内层 Box(height)」
+                                    // 双层装饰嵌套并为单层——weight 给宽、height(cellHeight) 定高、Row 默认顶对齐
+                                    // → 位置与尺寸逐项不变（gap 段仍留白），每格少 1 个纯布局节点。
+                                    Box(
+                                        Modifier
+                                            .weight(1f)
+                                            .fillMaxWidth()
+                                            .height(cellHeight)   // 内容只占 cell，gap 段留白
+                                            .padding(horizontal = 2.dp)
+                                            .clip(RoundedCornerShape(SchedulesyncDefaults.Radius.Sm))
+                                            .background(
+                                                when {
+                                                    inDrag -> MaterialTheme.colorScheme.primary
+                                                        .copy(alpha = 0.18f)
 
-                                                        block != null -> SchedulesyncDefaults.CoursePalette[
-                                                            block.colorIndex.coerceIn(
-                                                                0,
-                                                                SchedulesyncDefaults.CoursePalette.lastIndex,
-                                                            ),
-                                                        ]
+                                                    block != null -> SchedulesyncDefaults.CoursePalette[
+                                                        block.colorIndex.coerceIn(
+                                                            0,
+                                                            SchedulesyncDefaults.CoursePalette.lastIndex,
+                                                        ),
+                                                    ]
 
-                                                        else -> tokens.bgCell   // A-09：空格底 token，不再 alpha 碰运气
-                                                    },
-                                                )
-                                                .testTag("${GridCellTag}_${day}_$p")
-                                                // P6③：tap 与 drag 两个 pointerInput 并存，无 .then(Modifier) 残句
-                                                .then(
-                                                    if (block != null) Modifier.pointerInput(block.id) {
-                                                        detectTapGestures { onTapCourse(block.id) }
-                                                    } else Modifier.pointerInput(day to p) {
-                                                        detectTapGestures { onTapEmpty(day, p) }
-                                                    },
-                                                )
-                                                .then(
-                                                    if (block == null) Modifier.pointerInput(day to p) {
-                                                        // T9 R1（P33）：像素级累计 accPx——逐事件增量求和，
-                                                        // 读取时才按格取整（cellPx 现为均分行高，非固定 44dp）
-                                                        var accPx = 0f
-                                                        detectDragGesturesAfterLongPress(
-                                                            onDragStart = {
-                                                                accPx = 0f   // T9 R1：每次手势复位，防上次残留值致区间错位
-                                                                onDragStart()
-                                                                dragDay = day
-                                                                val (lo, hi) = DragCalc.rangeFrom(p, 0)
-                                                                dragLo = lo; dragHi = hi
-                                                            },
-                                                            onDrag = { change, dragAmount ->
-                                                                change.consume()
-                                                                accPx += dragAmount.y
-                                                                val acc = DragCalc.periodDeltaFromPx(accPx, cellPx)
-                                                                val (lo, hi) = DragCalc.rangeFrom(p, acc)
-                                                                dragLo = lo; dragHi = hi
-                                                            },
-                                                            onDragEnd = {
-                                                                val acc = DragCalc.periodDeltaFromPx(accPx, cellPx)
-                                                                val (ps, pe) = DragCalc.rangeFrom(p, acc)
-                                                                onDragCommit(day, ps, pe)
-                                                                dragDay = null; dragLo = null; dragHi = null
-                                                            },
-                                                            onDragCancel = {
-                                                                dragDay = null; dragLo = null; dragHi = null
-                                                            },
-                                                        )
-                                                    } else Modifier,
-                                                ),
+                                                    else -> tokens.bgCell   // A-09：空格底 token，不再 alpha 碰运气
+                                                },
+                                            )
+                                            .testTag("${GridCellTag}_${day}_$p")
+                                            // P6③：tap 与 drag 两个 pointerInput 并存，无 .then(Modifier) 残句
+                                            .then(
+                                                if (block != null) Modifier.pointerInput(block.id) {
+                                                    detectTapGestures { onTapCourse(block.id) }
+                                                } else Modifier.pointerInput(day to p) {
+                                                    detectTapGestures { onTapEmpty(day, p) }
+                                                },
+                                            )
+                                            .then(
+                                                if (block == null) Modifier.pointerInput(day to p) {
+                                                    // T9 R1（P33）：像素级累计 accPx——逐事件增量求和，
+                                                    // 读取时才按格取整（cellPx 现为均分行高，非固定 44dp）
+                                                    var accPx = 0f
+                                                    detectDragGesturesAfterLongPress(
+                                                        onDragStart = {
+                                                            accPx = 0f   // T9 R1：每次手势复位，防上次残留值致区间错位
+                                                            onDragStart()
+                                                            dragDay = day
+                                                            val (lo, hi) = DragCalc.rangeFrom(p, 0)
+                                                            dragLo = lo; dragHi = hi
+                                                        },
+                                                        onDrag = { change, dragAmount ->
+                                                            change.consume()
+                                                            accPx += dragAmount.y
+                                                            val acc = DragCalc.periodDeltaFromPx(accPx, cellPx)
+                                                            val (lo, hi) = DragCalc.rangeFrom(p, acc)
+                                                            dragLo = lo; dragHi = hi
+                                                        },
+                                                        onDragEnd = {
+                                                            val acc = DragCalc.periodDeltaFromPx(accPx, cellPx)
+                                                            val (ps, pe) = DragCalc.rangeFrom(p, acc)
+                                                            onDragCommit(day, ps, pe)
+                                                            dragDay = null; dragLo = null; dragHi = null
+                                                        },
+                                                        onDragCancel = {
+                                                            dragDay = null; dragLo = null; dragHi = null
+                                                        },
+                                                    )
+                                                } else Modifier,
+                                            ),
                                         ) {
                                             if (block != null) {
                                                 val paletteIdx = block.colorIndex.coerceIn(
@@ -431,7 +429,6 @@ fun WeekGrid(
                                                 )
                                             }
                                         }
-                                    }
                                 }
                             }
                         }
