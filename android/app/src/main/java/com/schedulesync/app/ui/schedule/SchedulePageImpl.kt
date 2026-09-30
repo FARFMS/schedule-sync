@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -370,10 +371,8 @@ fun SchedulePageImpl(
     val latestState by rememberUpdatedState(state)
     val latestHaptics by rememberUpdatedState(haptics)
     val weekPages = remember { mutableMapOf<LocalDate, @Composable () -> Unit>() }
-    // 离场周即弃（其内容已不在任何槽被调用）→ 条目表有界（当前窗口三周）
-    weekPages.keys.retainAll(
-        setOf(displayMonday.minusWeeks(1), displayMonday, displayMonday.plusWeeks(1)),
-    )
+    // 离场周即弃的 retainAll 已随预组合决策下移到翻页容器作用域（裁剪须与预组合目标同源同帧读取，
+    // 见 BoxWithConstraints 内 U4 段）——本表因此恒有界：静止 3 条、滑动中至多 +1 条预组合目标。
     fun pageContent(week: LocalDate): @Composable () -> Unit = weekPages.getOrPut(week) {
         movableContentOf {
             WeekPage(
@@ -438,6 +437,31 @@ fun SchedulePageImpl(
             val pageWidthPx = with(pageDensity) { pageWidthDp.toPx() }
             val earlierMonday = displayMonday.minusWeeks(1)
             val laterMonday = displayMonday.plusWeeks(1)
+
+            // ---- 条 3 U4（简报 §3.1）：滑动中预组合——越过预触发点即提前组合即将翻入的远页 ----
+            // 判定读「阻尼后显示位移」（与 pageRelease 同一换算口径），经 derivedStateOf 折成
+            // {目标周|null}：rawPx 逐帧变化但目标值稳定 → 只有越过/回落两次跨越才使本作用域失效
+            // （滑动中的常规帧零重组，offset 仍只走布局）；闩随 displayMonday/页宽/边界谓词变化
+            // 重建（翻周提交当帧新闩 armed=false → 创建即在阈值上方不触发 → 预组合不落回松手帧）。
+            val precomposeWeek by remember(displayMonday, canPageEarlier, pageWidthPx) {
+                val latch = PrecomposeLatch()
+                derivedStateOf {
+                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                    latch.evaluate(
+                        shown,
+                        pageWidthPx,
+                        // 内容右移 = 更早一页露出 → 提交后展示周−1 → 远页 = 展示周−2；边界挡下折 null
+                        if (canPageEarlier) earlierMonday.minusWeeks(1) else null,
+                        // 内容左移 = 更晚一页露出 → 提交后展示周+1 → 远页 = 展示周+2
+                        if (canPageLater) laterMonday.plusWeeks(1) else null,
+                    )
+                }
+            }
+            // 离场周即弃（其内容已不在任何槽被调用）→ 条目表恒有界：窗口 = 当前三周 +
+            // 活跃预组合目标（回弹/提交后目标归 null，裁剪即回到三周窗口）
+            weekPages.keys.retainAll(
+                setOfNotNull(earlierMonday, displayMonday, laterMonday, precomposeWeek),
+            )
 
             Box(
                 Modifier
@@ -598,6 +622,27 @@ fun SchedulePageImpl(
                             },
                         ) {
                             pageContent(laterMonday).invoke()
+                        }
+                    }
+                    // ---- 条 3 U4 预组合槽：滑动中越过预触发点的远页先在此组合（视口外 2 页、
+                    // clipToBounds 不可见）；松手提交当帧周集合平移一格，本槽内容经 movableContent
+                    // 整棵平移进标准槽位（同帧另一侧槽恰在调用同一内容实例，不重建节点/主体）；
+                    // 回弹跌回阈值下方 → 目标归 null → 本槽撤销，条目由 retainAll 裁掉。
+                    val precomposeTarget = precomposeWeek
+                    if (precomposeTarget != null) {
+                        Box(
+                            Modifier.fillMaxSize().offset {
+                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                                val twoPages = 2f * pageWidthPx
+                                val shift = if (precomposeTarget.isAfter(displayMonday)) {
+                                    twoPages
+                                } else {
+                                    -twoPages
+                                }
+                                IntOffset((shown + shift).roundToInt(), 0)
+                            },
+                        ) {
+                            pageContent(precomposeTarget).invoke()
                         }
                     }
                 }
