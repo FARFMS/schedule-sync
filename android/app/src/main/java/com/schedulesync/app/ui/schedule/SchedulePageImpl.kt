@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -228,6 +229,67 @@ internal class FlingVelocity {
 // ====================================================================================================
 
 /**
+ * 条 3 U4 **预组合触发点** = 提交阈值 [PageCommitWidthFraction] 的一半（12.5% 屏宽，
+ * 简报 §3.1 建议口径；真机可调）。
+ *
+ * 取值理由（滑动帧实测基线 ~6ms，16.7ms 帧预算下松手帧只剩 ~10ms，而新邻页从零组合
+ * 实测 25~61ms / 均值 ~37ms，必须挪进滑动过程）：
+ * - **取一半（12.5%）**：越过它意味着本次手势已朝一个方向走出可观位移、大概率会提交
+ *   （距 25% 硬阈值还剩一半行程），提前组合的命中率高、回弹白付的组合少；且 12.5% 处
+ *   离松手仍有 ≥12.5% 屏宽的行程——慢滑 400ms/50% 全程约剩 100ms（~6 帧）把组合帧推离
+ *   松手当帧，滑动前段吸收（该帧 = 6ms 基线 + ~37ms 组合，代价落在滑动早段而非松手/归位帧）。
+ * - **更早（如刚锁轴即组合）**：方向未稳，手指常「先向一侧试探再反向」，会组合错页并反向
+ *   再付一次 37ms（最坏 74ms），表条目还反复进出；阈值化让方向在位移上自证。
+ * - **更晚（如 20%）**：离松手太近，快速甩动常在越过预触发点后 1~2 帧内松手，组合来不及
+ *   在滑动帧完成、退化回松手当帧组合（现状）；阈值越低越早启动、命中窗口越宽。
+ * - **速度越阈的甩动**（位移 < 12.5% 即提交）本方案覆盖不到：手势层速度样本在监听循环内
+ *   （档 A 冻结、不可外读），该类松手仍按现状在松手当帧组合——列入报告顾虑清单。
+ */
+internal const val PagePrecomposeWidthFraction: Float = PageCommitWidthFraction / 2f
+
+/**
+ * 预组合闩（条 3 U4，纯状态机、JVM 可断言——PrecomposeLatchTest 消费）：
+ * 把「显示位移是否越过预触发点」折成 `{提前组合的目标周 | null}`，供组合侧决定预组合槽
+ * 是否在场。
+ *
+ * 状态机（两个实例字段，闩实例由组合侧 `remember` 持有、键变化即重建）：
+ * - [armed] = 是否已观察到一次「阈值下方」（初值 false：**创建即在阈值上方不得触发**——
+ *   提交补偿会把显示位移平移到阈值上方，若创建即可触发，预组合会精确落回松手当帧，
+ *   正是本任务要消灭的场景；须先跌回阈值下方重新武装）；
+ * - [fired] = 越过时锁定的目标周——**驻留阈值上方期间逐帧返回同一值**（值稳定 → 组合侧
+ *   只在越过那帧失效一次，不逐帧重组），跌回下方即清空（允许反向/新手势重新触发）。
+ *
+ * 输入 = 阻尼后显示位移；被边界挡住的方向由调用点折成 null 目标（越过但不产出周）。
+ */
+internal class PrecomposeLatch {
+    private var armed: Boolean = false
+    private var fired: LocalDate? = null
+
+    /**
+     * 逐帧求值：[shown] = 阻尼后显示位移，[widthPx] = 页宽，
+     * [earlierTarget]/[laterTarget] = 更早/更晚方向的远页（提交后展示周 ∓2；被边界挡住
+     * 的方向传 null）。返回应提前组合的周，或 null。
+     */
+    internal fun evaluate(
+        shown: Float,
+        widthPx: Float,
+        earlierTarget: LocalDate?,
+        laterTarget: LocalDate?,
+    ): LocalDate? {
+        if (widthPx <= 0f) return null
+        if (kotlin.math.abs(shown) < widthPx * PagePrecomposeWidthFraction) {
+            armed = true
+            fired = null
+            return null
+        }
+        if (!armed) return fired
+        armed = false
+        fired = if (shown > 0f) earlierTarget else laterTarget
+        return fired
+    }
+}
+
+/**
  * 课表页实现（Task 9；T-06 档 A 整页跟手翻页收口）：数据由 Task 11 宿主注入，本页纯展示 + 手势。
  *
  * 注记收敛：① Overlay.CourseDetail/EditCourse FQN；② 顶栏周数按展示周
@@ -309,10 +371,8 @@ fun SchedulePageImpl(
     val latestState by rememberUpdatedState(state)
     val latestHaptics by rememberUpdatedState(haptics)
     val weekPages = remember { mutableMapOf<LocalDate, @Composable () -> Unit>() }
-    // 离场周即弃（其内容已不在任何槽被调用）→ 条目表有界（当前窗口三周）
-    weekPages.keys.retainAll(
-        setOf(displayMonday.minusWeeks(1), displayMonday, displayMonday.plusWeeks(1)),
-    )
+    // 离场周即弃的 retainAll 已随预组合决策下移到翻页容器作用域（裁剪须与预组合目标同源同帧读取，
+    // 见 BoxWithConstraints 内 U4 段）——本表因此恒有界：静止 3 条、滑动中至多 +1 条预组合目标。
     fun pageContent(week: LocalDate): @Composable () -> Unit = weekPages.getOrPut(week) {
         movableContentOf {
             WeekPage(
@@ -377,6 +437,31 @@ fun SchedulePageImpl(
             val pageWidthPx = with(pageDensity) { pageWidthDp.toPx() }
             val earlierMonday = displayMonday.minusWeeks(1)
             val laterMonday = displayMonday.plusWeeks(1)
+
+            // ---- 条 3 U4（简报 §3.1）：滑动中预组合——越过预触发点即提前组合即将翻入的远页 ----
+            // 判定读「阻尼后显示位移」（与 pageRelease 同一换算口径），经 derivedStateOf 折成
+            // {目标周|null}：rawPx 逐帧变化但目标值稳定 → 只有越过/回落两次跨越才使本作用域失效
+            // （滑动中的常规帧零重组，offset 仍只走布局）；闩随 displayMonday/页宽/边界谓词变化
+            // 重建（翻周提交当帧新闩 armed=false → 创建即在阈值上方不触发 → 预组合不落回松手帧）。
+            val precomposeWeek by remember(displayMonday, canPageEarlier, pageWidthPx) {
+                val latch = PrecomposeLatch()
+                derivedStateOf {
+                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                    latch.evaluate(
+                        shown,
+                        pageWidthPx,
+                        // 内容右移 = 更早一页露出 → 提交后展示周−1 → 远页 = 展示周−2；边界挡下折 null
+                        if (canPageEarlier) earlierMonday.minusWeeks(1) else null,
+                        // 内容左移 = 更晚一页露出 → 提交后展示周+1 → 远页 = 展示周+2
+                        if (canPageLater) laterMonday.plusWeeks(1) else null,
+                    )
+                }
+            }
+            // 离场周即弃（其内容已不在任何槽被调用）→ 条目表恒有界：窗口 = 当前三周 +
+            // 活跃预组合目标（回弹/提交后目标归 null，裁剪即回到三周窗口）
+            weekPages.keys.retainAll(
+                setOfNotNull(earlierMonday, displayMonday, laterMonday, precomposeWeek),
+            )
 
             Box(
                 Modifier
@@ -537,6 +622,27 @@ fun SchedulePageImpl(
                             },
                         ) {
                             pageContent(laterMonday).invoke()
+                        }
+                    }
+                    // ---- 条 3 U4 预组合槽：滑动中越过预触发点的远页先在此组合（视口外 2 页、
+                    // clipToBounds 不可见）；松手提交当帧周集合平移一格，本槽内容经 movableContent
+                    // 整棵平移进标准槽位（同帧另一侧槽恰在调用同一内容实例，不重建节点/主体）；
+                    // 回弹跌回阈值下方 → 目标归 null → 本槽撤销，条目由 retainAll 裁掉。
+                    val precomposeTarget = precomposeWeek
+                    if (precomposeTarget != null) {
+                        Box(
+                            Modifier.fillMaxSize().offset {
+                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                                val twoPages = 2f * pageWidthPx
+                                val shift = if (precomposeTarget.isAfter(displayMonday)) {
+                                    twoPages
+                                } else {
+                                    -twoPages
+                                }
+                                IntOffset((shown + shift).roundToInt(), 0)
+                            },
+                        ) {
+                            pageContent(precomposeTarget).invoke()
                         }
                     }
                 }

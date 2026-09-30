@@ -53,7 +53,8 @@ internal object WeekCourseCache {
     }
 
     /**
-     * 提前预存 [centerWeek]±2 窗口（翻周时直接命中）；返回实际入表的周数。
+     * 提前预存 [centerWeek]±2 窗口（翻周时直接命中）；返回本次处理的正周次数量——
+     * 已命中预存的周同样计数、非正周次（开学前）跳过不计（与实现逐行同口径）。
      * O(5×filter)、微秒级，单次调用不构成帧成本。
      */
     fun warm(courses: List<CourseEntity>, centerWeek: Int): Int {
