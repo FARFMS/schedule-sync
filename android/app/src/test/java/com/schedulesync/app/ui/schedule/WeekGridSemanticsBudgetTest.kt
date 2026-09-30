@@ -166,13 +166,14 @@ class WeekGridSemanticsBudgetTest {
             c.text >= 25,
         )
         assertTrue(
-            "无语义锚点的纯布局节点须占少数（否则构成异常）：${c.other}/${c.total}",
-            c.other < c.total / 2,
+            "无语义锚点的纯布局节点恰为语义根 1 个（其余节点须全带 testTag/文本/滚动锚点）：" +
+                "${c.other}/${c.total}",
+            c.other == 1,
         )
     }
 
     @Test
-    fun `单页语义节点预算 - 优化后不得超预算`() {
+    fun `单页文本节点预算 - 优化后不得超预算`() {
         setGrid(
             courses = listOf(
                 course(7, "高等数学", 1, 3, 3, 0, "教301"),
@@ -184,8 +185,20 @@ class WeekGridSemanticsBudgetTest {
             "[U5 诊断] 带课单页 unmerged 语义节点：total=${c.total} text=${c.text} " +
                 "testTag=${c.tagged} scroll=${c.scroll} other=${c.other}",
         )
-        // 预算（U5 §3.2 节点树精简 + 文本节点合并落地后的上限；优化前实测 94/39 → 此处先红后绿）
-        assertTrue("单页语义节点总数 ${c.total} 须 ≤ 88（U5 节点预算）", c.total <= 88)
+        // 文本预算（起/止合并落地后上限；优化前实测 39 → 此处先红后绿）
         assertTrue("单页文本语义节点 ${c.text} 须 ≤ 34（U5 文本节点预算）", c.text <= 34)
+    }
+
+    @Test
+    fun `单页语义节点总数预算 - 优化后不得超预算`() {
+        setGrid(
+            courses = listOf(
+                course(7, "高等数学", 1, 3, 3, 0, "教301"),
+                course(8, "大学英语", 2, 5, 6, 1),
+            ),
+        )
+        val c = census()
+        // 总数预算（节点树精简 + 文本合并落地后上限；优化前实测 94 → 此处先红后绿）
+        assertTrue("单页语义节点总数 ${c.total} 须 ≤ 88（U5 节点预算）", c.total <= 88)
     }
 }
