@@ -168,8 +168,9 @@ class WeekGridTest {
     fun `时间列给出节次与起止时间 - A10`() {
         setGrid()
         rule.onNodeWithText("1").assertExists()
-        rule.onNodeWithText("08:00").assertExists()
-        rule.onNodeWithText("08:45").assertExists()
+        // U5 等价改写：起/止两行同字阶合并为单节点（合并前为两个单行 Text 分别 assertExists），
+        // 断言强度不变——精确匹配整串 "08:00\n08:45" 仍钉死起止两行文本与顺序。
+        rule.onNodeWithText("08:00\n08:45").assertExists()
         rule.onNodeWithText("2").assertExists()
     }
 
@@ -398,8 +399,20 @@ class WeekGridTest {
     fun `字体放大1点5倍时行高自适应容下时间列三行 - FontScale`() {
         setGrid(fontScale = 1.5f)
         assertEquals("注入须到达 WeekGrid（否则本用例空转）", 1.5f, seenFontScale, 0.001f)
-        val heights = listOf("1", "08:00", "08:45").map {
-            rule.onNodeWithText(it, useUnmergedTree = true).fetchSemanticsNode().size.height
+        // U5 等价改写：起/止合并后为单节点两行；节号仍独立节点。
+        // 高度断言不变，另用 TextLayoutResult 逐行钉死两行各有高度（比原逐节点 >0 更强）。
+        val periodHeight =
+            rule.onNodeWithText("1", useUnmergedTree = true).fetchSemanticsNode().size.height
+        val timesNode =
+            rule.onNodeWithText("08:00\n08:45", useUnmergedTree = true).fetchSemanticsNode()
+        val timesHeight = timesNode.size.height
+        val timesAction = timesNode.config[SemanticsActions.GetTextLayoutResult].action
+        assertNotNull("起止时间节点须挂 GetTextLayoutResult 动作", timesAction)
+        val results = mutableListOf<TextLayoutResult>()
+        timesAction!!.invoke(results)
+        assertTrue("起止时间须取到布局结果", results.isNotEmpty())
+        val lineHeights = (0 until results.first().lineCount).map {
+            results.first().getLineBottom(it) - results.first().getLineTop(it)
         }
         val cell = rule.onNodeWithTag(cellTag(1, 1)).fetchSemanticsNode()
         assertTrue(
@@ -408,8 +421,9 @@ class WeekGridTest {
             dp(cell.size.height) >= 78f - 1f,
         )
         assertTrue(
-            "三行时间须各有完整高度、不被行高压扁（实测各段 ${heights.map { dp(it) }}dp）",
-            heights.all { it > 0 },
+            "三行时间须各有完整高度、不被行高压扁（节号 ${dp(periodHeight)}dp、" +
+                "起止两行 ${dp(timesHeight)}dp、逐行 ${lineHeights.map { dp(it) }}dp）",
+            periodHeight > 0 && timesHeight > 0 && lineHeights.size == 2 && lineHeights.all { it > 0f },
         )
     }
 
