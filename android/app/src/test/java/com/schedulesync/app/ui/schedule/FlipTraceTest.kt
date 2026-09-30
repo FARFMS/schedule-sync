@@ -94,6 +94,14 @@ class FlipTraceTest {
         assertEquals("翻周恰记一次提交", 1, commits.size)
         assertEquals("提交方向 = 下一周", 1, commits.single().dir)
         assertEquals("提交后展示周一 = 2026-10-05", LocalDate.of(2026, 10, 5), commits.single().monday)
+        // 探针即钉（评审 Minor#2：名字写 composition counts，断言就真的对组合计数下结论）
+        assertEquals("一次越阈翻周只新建一个周页节点", 1, instances.size)
+        assertEquals("一次越阈翻周只执行一个周页主体", 1, bodies.size)
+        assertEquals(
+            "新邻页 = 提交后的晚一页（2026-10-12）",
+            listOf(LocalDate.of(2026, 10, 12)),
+            instances.map { it.monday },
+        )
     }
 
     // ---------- 提交事件 ----------
@@ -169,7 +177,9 @@ class FlipTraceTest {
 
     @Test
     fun `records bounded - buffer never exceeds MaxRecords`() {
-        val total = FlipTrace.MaxRecords + 24
+        // 评审 Minor#1：上限用字面量断言钉死（防常量被静默放宽），注入次数与常量无关
+        assertEquals("环形缓冲上限字面量 = 64", 64, FlipTrace.MaxRecords)
+        val total = 88
         for (i in 0 until total) {
             FlipTrace.onCommit(dir = 1, monday = monday.plusWeeks(i.toLong()))
         }
