@@ -75,6 +75,7 @@ import com.schedulesync.app.sync.UiSyncState
 import com.schedulesync.app.ui.edit.EditPageImpl
 import com.schedulesync.app.ui.free.FreePageImpl
 import com.schedulesync.app.ui.schedule.SchedulePageImpl
+import com.schedulesync.app.ui.splash.StartupPrep
 import com.schedulesync.app.ui.settings.PairingController
 import com.schedulesync.app.ui.settings.PairingOverlay
 import com.schedulesync.app.ui.settings.SettingsKeys
@@ -113,6 +114,7 @@ fun MainScreen(
     onAfterReset: (suspend () -> Unit)? = null,
     onLogout: (suspend () -> Unit)? = null,                          // 条 4：退出登录（authRepo.logout）
     onRefresh: (suspend () -> Unit)? = null,
+    preassemble: StartupPrep? = null,                               // 条 11 U6：预组装协调状态（null = 不接线，U5 现状）
 ) {
     // P5/P17 收敛：haptics 组合期接线——sink 仍为默认 no-op 时用 LocalView 接系统震动；
     // 测试注入 hapticSink 后 hapticSinkDefaulted=false，不覆盖。
@@ -155,6 +157,7 @@ fun MainScreen(
                 when (p) {
                     is Page.Schedule -> SchedulePageImpl(
                         state = state,
+                        preassemble = preassemble,
                         courses = courses,
                         lastUpdatedLabel = lastUpdatedLabel(courses, clock),
                         teachingWeek = teachingWeek,

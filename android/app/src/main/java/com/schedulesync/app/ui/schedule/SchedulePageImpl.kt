@@ -50,6 +50,7 @@ import com.schedulesync.app.design.SchedulesyncDefaults
 import com.schedulesync.app.ui.AppState
 import com.schedulesync.app.ui.EditDraft
 import com.schedulesync.app.ui.Overlay
+import com.schedulesync.app.ui.splash.StartupPrep
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -324,6 +325,8 @@ fun SchedulePageImpl(
     today: LocalDate,
     clock: Clock,
     termStartMonday: LocalDate,
+    /** 条 11 U6：预组装协调状态（null = 不接线，保持 U5 现状——既有测试零影响）。 */
+    preassemble: StartupPrep? = null,
 ) {
     var weekOffset by remember { mutableIntStateOf(0) }
     val view = LocalView.current
@@ -387,6 +390,10 @@ fun SchedulePageImpl(
             )
         }
     }
+    // 条 11 U6：停靠容器的内容工厂——实例固定（remember 一次）：停靠页以同一工厂调用，
+    // WeekPage 参数全等即整段跳过（与 stableLongPressClaim 同一稳定实例思路）。
+    val dockPageContent: (LocalDate) -> @Composable () -> Unit =
+        remember { { week: LocalDate -> pageContent(week) } }
     val scope = rememberCoroutineScope()
     var settleJob by remember { mutableStateOf<Job?>(null) }
 
@@ -458,9 +465,25 @@ fun SchedulePageImpl(
                 }
             }
             // 离场周即弃（其内容已不在任何槽被调用）→ 条目表恒有界：窗口 = 当前三周 +
-            // 活跃预组合目标（回弹/提交后目标归 null，裁剪即回到三周窗口）
+            // 活跃预组合目标（回弹/提交后目标归 null）+ 条 11 预组装的停靠周
+            // （≤ TermWeeksBudget，条 6 学期字典落地后改配置）→ 总界 = TermWeeksBudget + 4。
             weekPages.keys.retainAll(
-                setOfNotNull(earlierMonday, displayMonday, laterMonday, precomposeWeek),
+                buildSet {
+                    add(earlierMonday)
+                    add(displayMonday)
+                    add(laterMonday)
+                    precomposeWeek?.let { add(it) }
+                    preassemble?.assembled?.forEach { add(it) }
+                },
+            )
+            // ---- 条 11 U6：全学期预组装停靠容器（§3.2 选型论证与探针数据见任务报告）----
+            PreassembleDock(
+                prep = preassemble,
+                termStartMonday = latestTermStart,
+                currentMonday = displayMonday,
+                excludedWeeks =
+                    setOfNotNull(earlierMonday, displayMonday, laterMonday, precomposeWeek),
+                pageContent = dockPageContent,
             )
 
             Box(
