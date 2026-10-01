@@ -34,6 +34,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -50,6 +52,7 @@ import com.schedulesync.app.design.SchedulesyncDefaults
 import com.schedulesync.app.ui.AppState
 import com.schedulesync.app.ui.EditDraft
 import com.schedulesync.app.ui.Overlay
+import com.schedulesync.app.ui.splash.StartupPrep
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -324,6 +327,8 @@ fun SchedulePageImpl(
     today: LocalDate,
     clock: Clock,
     termStartMonday: LocalDate,
+    /** 条 11 U6：预组装协调状态（null = 不接线，保持 U5 现状——既有测试零影响）。 */
+    preassemble: StartupPrep? = null,
 ) {
     var weekOffset by remember { mutableIntStateOf(0) }
     val view = LocalView.current
@@ -387,6 +392,10 @@ fun SchedulePageImpl(
             )
         }
     }
+    // 条 11 U6：停靠容器的内容工厂——实例固定（remember 一次）：停靠页以同一工厂调用，
+    // WeekPage 参数全等即整段跳过（与 stableLongPressClaim 同一稳定实例思路）。
+    val dockPageContent: (LocalDate) -> @Composable () -> Unit =
+        remember { { week: LocalDate -> pageContent(week) } }
     val scope = rememberCoroutineScope()
     var settleJob by remember { mutableStateOf<Job?>(null) }
 
@@ -458,9 +467,25 @@ fun SchedulePageImpl(
                 }
             }
             // 离场周即弃（其内容已不在任何槽被调用）→ 条目表恒有界：窗口 = 当前三周 +
-            // 活跃预组合目标（回弹/提交后目标归 null，裁剪即回到三周窗口）
+            // 活跃预组合目标（回弹/提交后目标归 null）+ 条 11 预组装的停靠周
+            // （≤ TermWeeksBudget，条 6 学期字典落地后改配置）→ 总界 = TermWeeksBudget + 4。
             weekPages.keys.retainAll(
-                setOfNotNull(earlierMonday, displayMonday, laterMonday, precomposeWeek),
+                buildSet {
+                    add(earlierMonday)
+                    add(displayMonday)
+                    add(laterMonday)
+                    precomposeWeek?.let { add(it) }
+                    preassemble?.assembled?.forEach { add(it) }
+                },
+            )
+            // ---- 条 11 U6：全学期预组装停靠容器（§3.2 选型论证与探针数据见任务报告）----
+            PreassembleDock(
+                prep = preassemble,
+                termStartMonday = latestTermStart,
+                currentMonday = displayMonday,
+                excludedWeeks =
+                    setOfNotNull(earlierMonday, displayMonday, laterMonday, precomposeWeek),
+                pageContent = dockPageContent,
             )
 
             Box(
@@ -603,7 +628,7 @@ fun SchedulePageImpl(
                                 IntOffset((shown - pageWidthPx).roundToInt(), 0)
                             },
                         ) {
-                            pageContent(earlierMonday).invoke()
+                            SlotPage { pageContent(earlierMonday).invoke() }
                         }
                     }
                     Box(
@@ -612,7 +637,7 @@ fun SchedulePageImpl(
                             IntOffset(shown.roundToInt(), 0)
                         },
                     ) {
-                        pageContent(displayMonday).invoke()
+                        SlotPage { pageContent(displayMonday).invoke() }
                     }
                     if (canPageLater) {
                         Box(
@@ -621,7 +646,7 @@ fun SchedulePageImpl(
                                 IntOffset((shown + pageWidthPx).roundToInt(), 0)
                             },
                         ) {
-                            pageContent(laterMonday).invoke()
+                            SlotPage { pageContent(laterMonday).invoke() }
                         }
                     }
                     // ---- 条 3 U4 预组合槽：滑动中越过预触发点的远页先在此组合（视口外 2 页、
@@ -642,13 +667,55 @@ fun SchedulePageImpl(
                                 IntOffset((shown + shift).roundToInt(), 0)
                             },
                         ) {
-                            pageContent(precomposeTarget).invoke()
+                            SlotPage { pageContent(precomposeTarget).invoke() }
                         }
                     }
                 }
             }
         }
     }
+}
+
+/**
+ * 槽侧周页测量计数（评审 I-3.3；FlipTrace/DockTrace 同款 O(1) 计数点，volatile 只读快照、
+ * 主线程单写）——「提交帧布局成本不高于 U5」的**槽侧端到端对账面**：
+ *
+ * - [measureCalls]：三槽 / 预组合槽的承载探针 [SlotPage] 被测量的次数；每次探针测量至多
+ *   伴随一次子测量（同约束的干净页由 Compose 约束缓存跳过）→ 该计数是槽侧页测量的上界口径；
+ * - **提交帧 = 恰三槽各一次**（进入周首次入槽 + 两个迁移周，= U5 现状的提交帧布局成本）；
+ * - 滑动期 `offset {}` 只走 placement、不触发测量 → 常规滑动帧计数不动。
+ */
+internal object SlotTrace {
+    @Volatile var measureCalls: Long = 0
+        private set
+
+    fun onMeasure() {
+        measureCalls += 1
+    }
+
+    /** 测试隔离。 */
+    fun reset() {
+        measureCalls = 0
+    }
+}
+
+/**
+ * 槽侧承载探针（评审 I-3.3 的测量计数点）：在三槽/预组合槽与其周页之间插一层**透传**
+ * [Layout]（约束、尺寸、放置逐项透传 → 三槽结构与手势层零动），测量策略被调用即 +1。
+ * 组合面不动：周页 movableContent 照常在探针下组合/迁移。
+ */
+@Composable
+private fun SlotPage(content: @Composable () -> Unit) {
+    Layout(
+        content = content,
+        measurePolicy = MeasurePolicy { measurables, constraints ->
+            SlotTrace.onMeasure()
+            val placeable = measurables.firstOrNull()?.measure(constraints)
+            layout(placeable?.width ?: 0, placeable?.height ?: 0) {
+                placeable?.place(0, 0)
+            }
+        },
+    )
 }
 
 /**
