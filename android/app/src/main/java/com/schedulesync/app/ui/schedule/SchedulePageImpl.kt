@@ -34,6 +34,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -626,7 +628,7 @@ fun SchedulePageImpl(
                                 IntOffset((shown - pageWidthPx).roundToInt(), 0)
                             },
                         ) {
-                            pageContent(earlierMonday).invoke()
+                            SlotPage { pageContent(earlierMonday).invoke() }
                         }
                     }
                     Box(
@@ -635,7 +637,7 @@ fun SchedulePageImpl(
                             IntOffset(shown.roundToInt(), 0)
                         },
                     ) {
-                        pageContent(displayMonday).invoke()
+                        SlotPage { pageContent(displayMonday).invoke() }
                     }
                     if (canPageLater) {
                         Box(
@@ -644,7 +646,7 @@ fun SchedulePageImpl(
                                 IntOffset((shown + pageWidthPx).roundToInt(), 0)
                             },
                         ) {
-                            pageContent(laterMonday).invoke()
+                            SlotPage { pageContent(laterMonday).invoke() }
                         }
                     }
                     // ---- 条 3 U4 预组合槽：滑动中越过预触发点的远页先在此组合（视口外 2 页、
@@ -665,13 +667,55 @@ fun SchedulePageImpl(
                                 IntOffset((shown + shift).roundToInt(), 0)
                             },
                         ) {
-                            pageContent(precomposeTarget).invoke()
+                            SlotPage { pageContent(precomposeTarget).invoke() }
                         }
                     }
                 }
             }
         }
     }
+}
+
+/**
+ * 槽侧周页测量计数（评审 I-3.3；FlipTrace/DockTrace 同款 O(1) 计数点，volatile 只读快照、
+ * 主线程单写）——「提交帧布局成本不高于 U5」的**槽侧端到端对账面**：
+ *
+ * - [measureCalls]：三槽 / 预组合槽的承载探针 [SlotPage] 被测量的次数；每次探针测量至多
+ *   伴随一次子测量（同约束的干净页由 Compose 约束缓存跳过）→ 该计数是槽侧页测量的上界口径；
+ * - **提交帧 = 恰三槽各一次**（进入周首次入槽 + 两个迁移周，= U5 现状的提交帧布局成本）；
+ * - 滑动期 `offset {}` 只走 placement、不触发测量 → 常规滑动帧计数不动。
+ */
+internal object SlotTrace {
+    @Volatile var measureCalls: Long = 0
+        private set
+
+    fun onMeasure() {
+        measureCalls += 1
+    }
+
+    /** 测试隔离。 */
+    fun reset() {
+        measureCalls = 0
+    }
+}
+
+/**
+ * 槽侧承载探针（评审 I-3.3 的测量计数点）：在三槽/预组合槽与其周页之间插一层**透传**
+ * [Layout]（约束、尺寸、放置逐项透传 → 三槽结构与手势层零动），测量策略被调用即 +1。
+ * 组合面不动：周页 movableContent 照常在探针下组合/迁移。
+ */
+@Composable
+private fun SlotPage(content: @Composable () -> Unit) {
+    Layout(
+        content = content,
+        measurePolicy = MeasurePolicy { measurables, constraints ->
+            SlotTrace.onMeasure()
+            val placeable = measurables.firstOrNull()?.measure(constraints)
+            layout(placeable?.width ?: 0, placeable?.height ?: 0) {
+                placeable?.place(0, 0)
+            }
+        },
+    )
 }
 
 /**

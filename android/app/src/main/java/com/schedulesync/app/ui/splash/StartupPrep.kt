@@ -23,6 +23,13 @@ import kotlin.math.abs
  */
 class StartupPrep(
     termStartMonday: LocalDate,
+    /**
+     * 遮罩放行开关（评审 I-2）：仅首次进入为 true（MainActivity 传
+     * `savedInstanceState == null` 的 [freshStart]）；Activity 重建（旋转 / 字号 / 系统深色）
+     * → false → [splashVisible] 恒 false，重组照常、开场遮罩不重播。
+     * **只管遮罩**：状态机推进（等待 → 组装 → 完成/跳过/超时）与完成度口径不受影响。
+     */
+    private val maskEnabled: Boolean = true,
 ) {
     /** 学期组装窗口：[termStartMonday, termStartMonday + TermWeeksBudget) 周。 */
     private val window: Set<LocalDate> = (0 until TermWeeksBudget)
@@ -40,9 +47,9 @@ class StartupPrep(
     var assembled: Set<LocalDate> by mutableStateOf(emptySet())
         private set
 
-    /** Splash 遮罩是否在场（等待期与组装期）。 */
+    /** Splash 遮罩是否在场（等待期与组装期；[maskEnabled]=false 时恒 false——评审 I-2）。 */
     val splashVisible: Boolean
-        get() = phase == SplashPhase.WAITING || phase == SplashPhase.ASSEMBLING
+        get() = maskEnabled && (phase == SplashPhase.WAITING || phase == SplashPhase.ASSEMBLING)
 
     /** 超时降级标记：剩余周翻到时现场组合（= 现状，不劣化）。 */
     val degraded: Boolean

@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -65,28 +66,54 @@ internal fun PreassembleDock(
     // 已测标记（纯字段、有界：组装窗口 ∪ 槽窗口 ≤ TermWeeksBudget + 4）：
     // 三槽内的周必然已被槽测量 → 入坞即标记；停靠周首帧入坞测一次后标记。
     val measuredOnce = remember { HashSet<LocalDate>() }
+    // 评审 I-1「挂载代」：本次挂载已入坞的周——remember 实例即挂载代，容器重建（切页签返回
+    // → SchedulePageImpl 整树销毁重建）自动清空 → 重挂载从 0 起按帧推进。FINISHED 只代表
+    // 组装完成、不代表挂载完成：渐进的键从 phase 换成本集合（评审改法的等价落点）。
+    val mounted = remember { mutableStateOf<Set<LocalDate>>(emptySet()) }
     // 停靠周（日期序稳定；与测量策略同源同序 → measurables[i] ↔ parked[i] 对齐）
-    val parked = prep.assembled.sorted().filter { it !in excludedWeeks }
+    val parked = mounted.value.sorted().filter { it !in excludedWeeks }
     for (w in excludedWeeks) measuredOnce.add(w)
 
-    // 组装驱动：逐帧标记一周（该页的组合+首测落在随后的帧，Splash 期不可感知）；完成/超时自然停。
-    // 等待期在 snapshotFlow 上挂起（不占帧）——跳过或终态立即退出，空转为零。
+    // 组装 + 挂载双驱动（评审 I-1：分帧推进与相位解耦）：每帧至多推进一格——
+    // ① 组装段（仅 ASSEMBLING）：标记一周；② 挂载段（任何相位）：把「已组装但尚未入坞」的
+    // 周推进一格（该页组合 + 首测落在随后的帧）。等待期在 snapshotFlow 上挂起（不占帧）——
+    // 跳过或终态且全部入坞 → 立即退出，空转为零。
     LaunchedEffect(prep, order) {
-        snapshotFlow { prep.phase }.first { it != SplashPhase.WAITING }
-        if (prep.phase != SplashPhase.ASSEMBLING) return@LaunchedEffect
-        val startedAt = SystemClock.elapsedRealtime()
-        while (prep.phase == SplashPhase.ASSEMBLING) {
-            val next = order.firstOrNull { it !in prep.assembled } ?: break
-            withFrameNanos { }   // 上一标记页在本帧完成组合+首测；本帧推进一格
-            if (prep.phase != SplashPhase.ASSEMBLING) break   // 到上限/登出 → 集合冻结
-            prep.markAssembled(next)
+        if (prep.phase == SplashPhase.WAITING) {
+            snapshotFlow { prep.phase }.first { it != SplashPhase.WAITING }
         }
-        // StartupTrace 段读数（tag 不变；与遮罩收场行互为对账）
-        Log.d(
-            "StartupTrace",
-            "preassemble ${prep.assembled.size}/${prep.totalWeeks}" +
-                " phase=${prep.phase} in ${SystemClock.elapsedRealtime() - startedAt}ms",
-        )
+        val startedAt = SystemClock.elapsedRealtime()
+        var progressed = false
+        while (true) {
+            val nextAssembly =
+                if (prep.phase == SplashPhase.ASSEMBLING) {
+                    order.firstOrNull { it !in prep.assembled }
+                } else {
+                    null
+                }
+            val nextMount = order.firstOrNull { it in prep.assembled && it !in mounted.value }
+            if (nextAssembly == null && nextMount == null) break
+            withFrameNanos { }   // 上一推进格在本帧完成组合+首测；本帧再推进一格
+            // 相位在帧间可能变（到上限/登出 → 集合冻结）：组装标记只在组装期落，
+            // 挂载候选取自冻结前已组装集（只增不减 → 帧间仍有效）
+            if (nextAssembly != null && prep.phase == SplashPhase.ASSEMBLING) {
+                prep.markAssembled(nextAssembly)
+                progressed = true
+            }
+            if (nextMount != null) {
+                mounted.value = mounted.value + nextMount
+                progressed = true
+            }
+        }
+        // StartupTrace 段读数（tag 不变；与遮罩收场行互为对账）。只在本轮确有推进时记：
+        // 页签切回的重挂载也各记一条（assembled 已满 → 20/20，可作挂载读数），空转不记。
+        if (progressed) {
+            Log.d(
+                "StartupTrace",
+                "preassemble ${prep.assembled.size}/${prep.totalWeeks}" +
+                    " phase=${prep.phase} in ${SystemClock.elapsedRealtime() - startedAt}ms",
+            )
+        }
     }
 
     Layout(

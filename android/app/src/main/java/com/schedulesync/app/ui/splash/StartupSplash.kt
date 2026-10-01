@@ -59,7 +59,9 @@ internal fun StartupSplash(prep: StartupPrep) {
                     SplashTraceTag,
                     "splash end phase=${prep.phase}" +
                         " visible=${SystemClock.elapsedRealtime() - shownAt}ms" +
-                        " assembled=${prep.assembled.size}/${prep.totalWeeks}",
+                        " assembled=${prep.assembled.size}/${prep.totalWeeks}" +
+                        // 评审 M7：prep.degraded 并入段读数（降级标记在主源原先无消费点）
+                        " degraded=${prep.degraded}",
                 )
             }
         }

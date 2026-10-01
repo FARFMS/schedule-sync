@@ -198,8 +198,12 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     // 条 11 预处理：开场遮罩 + 预组装协调状态（独立于登录门的最外层；
-                    // 门五语义零动——上方 AppState 构造与 session 门接线逐字保持）
-                    val prep = remember { StartupPrep(termStartMonday) }
+                    // 门五语义零动——上方 AppState 构造与 session 门接线逐字保持）。
+                    // 评审 I-2：仅**首次进入**显示遮罩——Activity 重建（旋转/字号/系统深色）
+                    // 时 savedInstanceState 非 null → freshStart=false → prep 不放行遮罩，
+                    // 重组照常（预组装逐帧推进）但开场不重播（1-2s 遮罩只属刚进入 APP 的时点）。
+                    val freshStart = savedInstanceState == null
+                    val prep = remember { StartupPrep(termStartMonday, maskEnabled = freshStart) }
                     // session 定案（null = bootstrap 未决）：未登录 → 跳过预组装（快速进登录门）
                     LaunchedEffect(session) {
                         prep.onSession(
