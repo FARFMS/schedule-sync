@@ -1,5 +1,9 @@
 package com.schedulesync.app.ui.schedule
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onRoot
@@ -48,6 +52,7 @@ class WeekPreassembleTest {
     fun clearTrace() {
         FlipTrace.reset()
         DockTrace.reset()
+        SlotTrace.reset()
     }
 
     /** 登录 + 本地有课表数据的就绪组合（预组装前置）。 */
@@ -96,6 +101,35 @@ class WeekPreassembleTest {
             swipe(
                 start = Offset(width - width * 0.1f, y),
                 end = Offset(width - width * 0.1f - width * 0.5f, y),
+                durationMillis = 400,
+            )
+        }
+        rule.waitForIdle()
+    }
+
+    /** 慢速反向横滑（向更早一周；50% 屏宽 > 25% 阈值 → 必提交）。 */
+    private fun slowSwipeRight() {
+        rule.onRoot().performTouchInput {
+            val y = height * 0.55f
+            swipe(
+                start = Offset(width * 0.1f, y),
+                end = Offset(width * 0.1f + width * 0.5f, y),
+                durationMillis = 400,
+            )
+        }
+        rule.waitForIdle()
+    }
+
+    /**
+     * 撞首周边界（展示周 = termStart、`canPageEarlier=false`）的横滑：方向被边界挡住 →
+     * 首像素起渐近阻尼（[dampedOffset] 的 `edgeResistance` 分支），松手判 atEdge → M9 归位，**不提交**。
+     */
+    private fun boundarySwipeRight() {
+        rule.onRoot().performTouchInput {
+            val y = height * 0.55f
+            swipe(
+                start = Offset(width * 0.5f, y),
+                end = Offset(width * 0.5f + width * 0.5f, y),
                 durationMillis = 400,
             )
         }
@@ -208,6 +242,167 @@ class WeekPreassembleTest {
             0L,
             DockTrace.measureCalls,
         )
+
+        // ---- 评审 I-3.1：同一用例追加「二次反向滑动 + 边界回弹」，仍断停靠侧零测量 ----
+        slowSwipeRight()   // 反向①：10/5 → 9/28
+        slowSwipeRight()   // 反向②：9/28 → 9/21（学期首周 = 撞界位）
+        boundarySwipeRight()   // 撞首周边界：渐近阻尼 + M9 归位，不提交
+        assertEquals(
+            "两次反向各提交一次 + 边界回弹不提交 → 全程 3 次提交",
+            3,
+            recordsOf(FlipTrace.Kind.COMMIT).size,
+        )
+        assertEquals(
+            "回弹与连续反向滑动全程零新建节点（四周全部命中预组装）",
+            emptyList<LocalDate>(),
+            instanceMondays(),
+        )
+        assertEquals(
+            "边界回弹 + 二次反向滑动后停靠容器仍零 measure 调用",
+            0L,
+            DockTrace.measureCalls,
+        )
+        assertEquals("全程未合并树页数恒 = 学期预算", TermWeeksBudget, headerCount())
+        assertEquals(
+            "撞首周后合并树只含两页可见槽（首周无更早槽，停靠子树仍语义清零）",
+            2,
+            headerCountMerged(),
+        )
+        // 评审 I-3.2：停靠容器测量策略轮转次数上界——每次停靠集失效至多一轮（提交帧周集合
+        // 平移），本用例 3 次提交实测 3；上界 K=6 = 2×提交数（覆盖「组合失效 + 布局失效」
+        // 两轮拆分的最坏情况），下界 1 钉住计数点确已接线；常规滑动帧为 0 的口径由 measure=0 钉承担。
+        assertTrue(
+            "滑动全程停靠容器轮转次数须在 1..6（实测=${DockTrace.passes}）",
+            DockTrace.passes in 1..6,
+        )
+    }
+
+    // ---------- 评审 I-3.3：提交帧槽侧测量计数（端到端对账） ----------
+
+    /**
+     * 同一滑动窗口内两侧计数对账（[SlotTrace] 与 [DockTrace] 同为 O(1) 计数点）：
+     * 提交帧周集合平移 → 三个标准槽各测一次（= U5 现状的提交帧布局成本），
+     * 预组合槽在本测试注入手势下不落帧（latch 越阈的重组发生在提交之后、闩已重建未武装），
+     * 停靠容器全程 0 次 → 「提交帧布局成本不高于 U5」的端到端证据。
+     */
+    @Test
+    fun `commit frame - the slot side measures its pages while the dock measures none`() {
+        val p = readyPrep()
+        setPager(p)
+        rule.waitForIdle()
+        assertEquals(SplashPhase.FINISHED, p.phase)
+        FlipTrace.reset()
+        DockTrace.reset()
+        SlotTrace.reset()
+        slowSwipeLeft()
+        assertEquals("滑动须提交一次", 1, recordsOf(FlipTrace.Kind.COMMIT).size)
+        println("SLOT_MEASURES=${SlotTrace.measureCalls}")
+        assertEquals(
+            "提交帧槽侧恰三槽各测一次（进入周入槽 + 两迁移周，= U5 同款提交帧成本）",
+            3,
+            SlotTrace.measureCalls.toInt(),
+        )
+        assertEquals("同一窗口停靠容器零 measure 调用", 0L, DockTrace.measureCalls)
+        assertEquals("提交后页数恒 = 学期预算", TermWeeksBudget, headerCount())
+    }
+
+    // ---------- 评审 I-1：停靠容器重挂载（切页签返回）须分帧推进 ----------
+
+    /**
+     * 切走页签 = [SchedulePageImpl] 整树 dispose（MainScreen 的 AnimatedContent 同款）、
+     * 切回 = 整树重建：此时 `prep.assembled` 仍 = 20，若渐进仍按组装相位驱动，
+     * 返回帧会 20 页同帧组合 + 17 页同轮整测（评审 I-1）。钉：
+     *
+     * 1. 返回首帧停靠侧至多测 1 页、至多新建 1 个节点（三槽页首帧恒 3 个）；
+     * 2. 逐帧推进期间单帧增量 ≤ 1（分帧推进，不得一轮全量）；
+     * 3. 推进完成后与首挂同终值：17 页各测一次、全学期 20 页节点齐。
+     */
+    @Test
+    fun `remount - the dock refills frame by frame after the container is rebuilt`() {
+        val p = readyPrep()
+        var mounted by mutableStateOf(true)
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) {
+                if (mounted) {
+                    SchedulePageImpl(
+                        state = AppState(),
+                        courses = listOf(course(1, "预装课")),
+                        lastUpdatedLabel = "—",
+                        teachingWeek = 1,
+                        today = monday,
+                        clock = Clock.systemDefaultZone(),
+                        termStartMonday = termStart,
+                        preassemble = p,
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        assertEquals("首挂：组装完成", SplashPhase.FINISHED, p.phase)
+        assertEquals("首挂：停靠侧每页恰测一次", TermWeeksBudget - 3, DockTrace.measureCalls.toInt())
+
+        // 切走页签：课表页整树离开组合
+        mounted = false
+        rule.waitForIdle()
+        assertEquals("切走后课表页整树销毁（重挂载路径的前提）", 0, headerCount())
+
+        // 切回：逐帧观察重挂载（时钟暂停 → 每帧手工推进）
+        DockTrace.reset()
+        FlipTrace.reset()
+        rule.mainClock.autoAdvance = false
+        mounted = true
+        Snapshot.sendApplyNotifications()   // 测试线程写：主推全局快照应用（否则重组不发生）
+        rule.mainClock.advanceTimeByFrame()   // 返回首帧
+        val frame1Measures = DockTrace.measureCalls
+        val frame1Instances = instanceMondays().size
+        assertTrue(
+            "返回首帧停靠侧至多测 1 页（不得 17 页同轮整测），实测=$frame1Measures",
+            frame1Measures <= 1,
+        )
+        assertTrue(
+            "返回首帧至多新建 1 个节点（三槽页首帧恒 3 个），实测=$frame1Instances",
+            frame1Instances <= 4,
+        )
+        var prevM = frame1Measures
+        var prevI = frame1Instances
+        var maxMeasureDelta = 0L
+        var maxInstanceDelta = 0
+        var frames = 0
+        while (
+            (DockTrace.measureCalls < TermWeeksBudget - 3 || instanceMondays().size < TermWeeksBudget) &&
+            frames++ < 500
+        ) {
+            rule.mainClock.advanceTimeByFrame()
+            val m = DockTrace.measureCalls
+            val i = instanceMondays().size
+            if (m - prevM > maxMeasureDelta) maxMeasureDelta = m - prevM
+            if (i - prevI > maxInstanceDelta) maxInstanceDelta = i - prevI
+            prevM = m
+            prevI = i
+        }
+        assertTrue("挂载须在 500 帧内分帧完成（实际=$frames 帧）", frames < 500)
+        assertEquals(
+            "分帧推进完成：停靠侧 17 页每页恰测一次",
+            TermWeeksBudget - 3,
+            DockTrace.measureCalls.toInt(),
+        )
+        assertEquals(
+            "分帧推进完成：全学期 20 页节点齐",
+            TermWeeksBudget,
+            instanceMondays().size,
+        )
+        assertTrue(
+            "单帧至多新测 1 个停靠页（分帧推进），最大帧增量=$maxMeasureDelta",
+            maxMeasureDelta <= 1,
+        )
+        assertTrue(
+            "单帧至多新建 1 个节点实例，最大帧增量=$maxInstanceDelta",
+            maxInstanceDelta <= 1,
+        )
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals("重挂载后未合并树页数恢复 20", TermWeeksBudget, headerCount())
+        assertEquals("重挂载后合并树仍只含三槽可见页", 3, headerCountMerged())
     }
 
     // ---------- 未接线 / 跳过 = U5 现状（默认关、不劣化） ----------

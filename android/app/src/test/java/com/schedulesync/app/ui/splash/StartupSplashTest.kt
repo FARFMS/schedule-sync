@@ -174,6 +174,40 @@ class StartupSplashTest {
         assertEquals("收场后下层恢复可点（拦截由遮罩承担）", 1, belowClicks)
     }
 
+    // ---------- 评审 I-2：Activity 重建不重播遮罩 ----------
+
+    /**
+     * 重建时 MainActivity 以 `maskEnabled = freshStart`（false）重建 prep →
+     * [StartupSplash] 不组合遮罩节点、占位图一并不在场、下层输入照常可达
+     * （不重播 1–2s 开场；状态机本身由 [recreated prep] 钉不变）。
+     */
+    @Test
+    fun `recreation - a prep rebuilt without a fresh start keeps the mask away`() {
+        val p = StartupPrep(termStartMonday = termStart, maskEnabled = false)
+        var belowClicks = 0
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Button(onClick = { belowClicks++ }) { Text("下层") }
+                    StartupSplash(p)
+                }
+            }
+        }
+        frame()
+        rule.onNodeWithTag(SplashTag).assertDoesNotExist()
+        rule.onNodeWithTag(SplashImageTag).assertDoesNotExist()
+        assertEquals(SplashPhase.WAITING, p.phase)
+        assertFalse("重建后 prep 不放行遮罩", p.splashVisible)
+        // 下层输入直达（遮罩不在场 = 无 Initial pass 拦截）
+        rule.onRoot().performTouchInput {
+            down(center)
+            advanceEventTime(50)
+            up()
+        }
+        frame()
+        assertEquals("遮罩不在场 → 下层照常可点", 1, belowClicks)
+    }
+
     // ---------- StartupTrace 并入（tag/命令不变） ----------
 
     @Test
@@ -192,5 +226,10 @@ class StartupSplashTest {
         // 段读数含时长与完成度（条 1 后续对比用）
         assertTrue("段读数须含可见时长", splashLog!!.msg.contains("visible="))
         assertTrue("段读数须含组装完成度", splashLog.msg.contains("assembled="))
+        // 评审 M7：prep.degraded 并入段读数（主源的降级标记此前无消费点）
+        assertTrue(
+            "段读数须含降级标记 degraded=（M7：超时降级在 StartupTrace 上可读）",
+            splashLog.msg.contains("degraded="),
+        )
     }
 }

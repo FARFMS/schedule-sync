@@ -51,6 +51,7 @@ class StartupWiringTest {
     @Test
     fun `MainActivity - the splash layers outside the gate after MainScreen`() {
         val src = sourceOf(mainActivity)
+        val blockStart = src.indexOf("// 条 11 预处理")
         val mainIdx = src.indexOf("MainScreen(")
         val splashIdx = src.indexOf("StartupSplash(")
         assertTrue("MainScreen 组合点须存在", mainIdx >= 0)
@@ -58,11 +59,33 @@ class StartupWiringTest {
             "开场遮罩须在 MainScreen 之后组合（同 Box 后组合=后绘制，独立遮罩层盖住门与课表）",
             splashIdx > mainIdx,
         )
+        // 评审 M2：原作用域 = 遮罩调用到文件尾（尾串只剩右括号 → 三条否定断言近乎恒真）。
+        // 收窄到 U6 接线块（「条 11 预处理」注释 → MainScreen 调用前）——本轮新增接线的全集，
+        // 门状态写入混进这段必红；遮罩调用到文件尾保留为次级防线。
+        assertTrue("U6 接线块标记须存在（否则本断言空转）", blockStart in 0 until mainIdx)
+        val u6Block = src.substring(blockStart, mainIdx)
+        assertFalse("U6 接线块内不得写 dismissGate", u6Block.contains("dismissGate"))
+        assertFalse(
+            "U6 接线块内不得开/关 overlay",
+            u6Block.contains("state.open(") || u6Block.contains("state.close("),
+        )
+        assertFalse("U6 接线块内不得读 loginGateShowing", u6Block.contains("loginGateShowing"))
         // 遮罩接线点之后不得再写门状态（门的唯一出口仍只在 session 门与登录成功链路）
         val tail = src.substring(splashIdx)
         assertFalse("遮罩接线不得触碰 dismissGate", tail.contains("dismissGate"))
         assertFalse("遮罩接线不得直接开/关 overlay", tail.contains("state.open(") || tail.contains("state.close("))
         assertFalse("遮罩接线不得读 loginGateShowing", tail.contains("loginGateShowing"))
+    }
+
+    @Test
+    fun `MainActivity - the mask is gated by the fresh start flag`() {
+        val src = sourceOf(mainActivity)
+        assertTrue(
+            "首入判定须为 savedInstanceState == null（评审 I-2：重建不重播开场遮罩）",
+            src.contains("val freshStart = savedInstanceState == null"),
+        )
+        assertTrue("prep 接线须放行首入判定", src.contains("maskEnabled = freshStart"))
+        assertFalse("不得恒放行遮罩（重建会重播 1-2s 开场）", src.contains("maskEnabled = true"))
     }
 
     @Test

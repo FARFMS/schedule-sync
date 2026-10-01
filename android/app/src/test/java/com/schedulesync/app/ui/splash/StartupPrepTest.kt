@@ -173,6 +173,35 @@ class StartupPrepTest {
         assertTrue(p.assembled.isEmpty())
     }
 
+    // ---------- 评审 I-2：Activity 重建不得重播开场遮罩 ----------
+
+    /**
+     * 重建（旋转 / 字号 / 系统深色 → `savedInstanceState != null`）时 MainActivity 以
+     * `maskEnabled = freshStart`（false）重建 prep：**遮罩开关只管遮罩**——
+     * 状态机推进（等待 → 组装 → 完成 / 超时降级）与完成度口径逐项不变。
+     */
+    @Test
+    fun `recreated prep - the mask stays off while the state machine still runs`() {
+        val p = StartupPrep(termStartMonday = termStart, maskEnabled = false)
+        assertEquals(SplashPhase.WAITING, p.phase)
+        assertFalse("重建后等待期不得显遮罩（splashVisible=false）", p.splashVisible)
+        ready(p)
+        assertEquals("组装照常推进（遮罩开关只管遮罩）", SplashPhase.ASSEMBLING, p.phase)
+        assertFalse("重建后组装期不得显遮罩", p.splashVisible)
+        for (week in assemblyOrder(termStartMonday = termStart, currentMonday = termStart)) {
+            p.markAssembled(week)
+        }
+        assertEquals("完成度口径不受遮罩开关影响", SplashPhase.FINISHED, p.phase)
+        assertEquals(TermWeeksBudget, p.assembled.size)
+        // 超时 / 降级口径同样不变
+        val t = StartupPrep(termStartMonday = termStart, maskEnabled = false)
+        t.onDeadline()
+        assertFalse("超时收场口径不变", t.splashVisible)
+        assertTrue("degraded 读数不受遮罩开关影响", t.degraded)
+        // 对照：首次进入（freshStart 默认放行）遮罩照常
+        assertTrue("首次进入照常显遮罩（默认放行）", prep().splashVisible)
+    }
+
     // ---------- 组装顺序（超时降级时最有用的页先组装） ----------
 
     @Test
