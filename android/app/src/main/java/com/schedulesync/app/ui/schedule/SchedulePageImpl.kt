@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -31,15 +30,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.schedulesync.app.data.CourseEntity
 import com.schedulesync.app.data.Periods
@@ -58,7 +58,6 @@ import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 // ===================== T-06 档 A 翻页纯函数（JVM 可断言，WeekPagerTest 消费） =====================
 
@@ -450,7 +449,9 @@ fun SchedulePageImpl(
             // ---- 条 3 U4（简报 §3.1）：滑动中预组合——越过预触发点即提前组合即将翻入的远页 ----
             // 判定读「阻尼后显示位移」（与 pageRelease 同一换算口径），经 derivedStateOf 折成
             // {目标周|null}：rawPx 逐帧变化但目标值稳定 → 只有越过/回落两次跨越才使本作用域失效
-            // （滑动中的常规帧零重组，offset 仍只走布局）；闩随 displayMonday/页宽/边界谓词变化
+            // （滑动中的常规帧零重组；三槽/预组合槽位移走 graphicsLayer 渲染层平移，不进
+            // layout pass —— 2026-10-03 用户批准的方案 A，原「只走布局」约定经例外裁定取代，
+            // 见 docs/控制器工作手记.md §二·补）；闩随 displayMonday/页宽/边界谓词变化
             // 重建（翻周提交当帧新闩 armed=false → 创建即在阈值上方不触发 → 预组合不落回松手帧）。
             val precomposeWeek by remember(displayMonday, canPageEarlier, pageWidthPx) {
                 val latch = PrecomposeLatch()
@@ -615,36 +616,47 @@ fun SchedulePageImpl(
                     },
             ) {
                 // 中层：三层页各吃满约束（Box 子项共享父约束，页宽恒为整屏；Row 的主轴空间
-                // 分配会把第 2/3 页算塌——已实测，故用 Box + 逐页显式 offset）。
-                // 每页与当页恒差整一屏：无重叠无缝隙。shown 在各页 offset lambda 内算
-                // → 只走布局，不触发子层重组。
+                // 分配会把第 2/3 页算塌——已实测，故用 Box + 逐页显式位移）。
+                // 每页与当页恒差整一屏：无重叠无缝隙。shown 在各页 graphicsLayer 块内算
+                // → 渲染层平移（translationX，px 浮点），不触发测量/放置、不触发子层重组；
+                // 换算（dampedOffset）与手势判定一字未动 —— 2026-10-03 用户批准的方案 A，
+                // 原「只走布局」设计约定经例外裁定取代（docs/控制器工作手记.md §二·补）。
                 Box(Modifier.fillMaxSize()) {
-                    // 三槽结构不动（逐页 offset 只走布局）；槽内改为调用「按周保存的可移动内容」：
+                    // 三槽结构不动（逐页 graphicsLayer 平移）；槽内改为调用「按周保存的可移动内容」：
                     // 翻周时承载周内容整棵平移到新槽（页内滚动状态跟周走），新邻页从零组合。
                     if (canPageEarlier) {
                         Box(
-                            Modifier.fillMaxSize().offset {
-                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
-                                IntOffset((shown - pageWidthPx).roundToInt(), 0)
-                            },
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                                    translationX = shown - pageWidthPx
+                                }
+                                .onPlaced { PlacementTrace.onPlaced() },
                         ) {
                             SlotPage { pageContent(earlierMonday).invoke() }
                         }
                     }
                     Box(
-                        Modifier.fillMaxSize().offset {
-                            val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
-                            IntOffset(shown.roundToInt(), 0)
-                        },
+                        Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                                translationX = shown
+                            }
+                            .onPlaced { PlacementTrace.onPlaced() },
                     ) {
                         SlotPage { pageContent(displayMonday).invoke() }
                     }
                     if (canPageLater) {
                         Box(
-                            Modifier.fillMaxSize().offset {
-                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
-                                IntOffset((shown + pageWidthPx).roundToInt(), 0)
-                            },
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                                    translationX = shown + pageWidthPx
+                                }
+                                .onPlaced { PlacementTrace.onPlaced() },
                         ) {
                             SlotPage { pageContent(laterMonday).invoke() }
                         }
@@ -656,16 +668,18 @@ fun SchedulePageImpl(
                     val precomposeTarget = precomposeWeek
                     if (precomposeTarget != null) {
                         Box(
-                            Modifier.fillMaxSize().offset {
-                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
-                                val twoPages = 2f * pageWidthPx
-                                val shift = if (precomposeTarget.isAfter(displayMonday)) {
-                                    twoPages
-                                } else {
-                                    -twoPages
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                                    val twoPages = 2f * pageWidthPx
+                                    translationX = if (precomposeTarget.isAfter(displayMonday)) {
+                                        shown + twoPages
+                                    } else {
+                                        shown - twoPages
+                                    }
                                 }
-                                IntOffset((shown + shift).roundToInt(), 0)
-                            },
+                                .onPlaced { PlacementTrace.onPlaced() },
                         ) {
                             SlotPage { pageContent(precomposeTarget).invoke() }
                         }
@@ -683,7 +697,8 @@ fun SchedulePageImpl(
  * - [measureCalls]：三槽 / 预组合槽的承载探针 [SlotPage] 被测量的次数；每次探针测量至多
  *   伴随一次子测量（同约束的干净页由 Compose 约束缓存跳过）→ 该计数是槽侧页测量的上界口径；
  * - **提交帧 = 恰三槽各一次**（进入周首次入槽 + 两个迁移周，= U5 现状的提交帧布局成本）；
- * - 滑动期 `offset {}` 只走 placement、不触发测量 → 常规滑动帧计数不动。
+ * - 滑动期三槽位移走 `graphicsLayer {}`（渲染层平移，不进 layout pass，2026-10-03 用户批准的方案 A）
+ *   → 常规滑动帧计数不动；「位移帧不重跑 layout」由 [PlacementTrace] 放置回调计数承担。
  */
 internal object SlotTrace {
     @Volatile var measureCalls: Long = 0
@@ -696,6 +711,28 @@ internal object SlotTrace {
     /** 测试隔离。 */
     fun reset() {
         measureCalls = 0
+    }
+}
+
+/**
+ * 槽侧**放置回调**计数点（U7 布局跳过钉；SlotTrace/DockTrace 同款 O(1) 计数，volatile 只读
+ * 快照、主线程单写）：三槽 / 预组合槽的 `onPlaced` 回调被调用即 +1。
+ *
+ * 口径：该回调只在布局 pass 放置该节点时触发，渲染层平移（`graphicsLayer` 的 translationX）
+ * 不触发放置 → 「位移帧不重跑 layout」的可测面——复位后单次位移帧计数须为 0；任一槽改回
+ * 布局阶段位移（`offset {}`）即逐帧递增，本计数随即红（突变取证见 U7 任务报告）。
+ */
+internal object PlacementTrace {
+    @Volatile var placeCalls: Long = 0
+        private set
+
+    fun onPlaced() {
+        placeCalls += 1
+    }
+
+    /** 测试隔离。 */
+    fun reset() {
+        placeCalls = 0
     }
 }
 
