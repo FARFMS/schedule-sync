@@ -697,7 +697,7 @@ fun SchedulePageImpl(
  * - [measureCalls]：三槽 / 预组合槽的承载探针 [SlotPage] 被测量的次数；每次探针测量至多
  *   伴随一次子测量（同约束的干净页由 Compose 约束缓存跳过）→ 该计数是槽侧页测量的上界口径；
  * - **提交帧 = 恰三槽各一次**（进入周首次入槽 + 两个迁移周，= U5 现状的提交帧布局成本）；
- * - 滑动期三槽位移走 `graphicsLayer {}`（渲染层平移，不进 layout pass，2026-10-03 方案 A）
+ * - 滑动期三槽位移走 `graphicsLayer {}`（渲染层平移，不进 layout pass，2026-10-03 用户批准的方案 A）
  *   → 常规滑动帧计数不动；「位移帧不重跑 layout」由 [PlacementTrace] 放置回调计数承担。
  */
 internal object SlotTrace {
