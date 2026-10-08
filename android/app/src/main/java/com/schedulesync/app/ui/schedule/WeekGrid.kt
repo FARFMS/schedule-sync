@@ -34,9 +34,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -203,6 +204,19 @@ internal fun courseBlockTextColor(bg: Color): Color =
     else Color.White
 
 /**
+ * U8 语义迁移：课块文字改 [CourseBlockCanvas] 直绘后不再产生文本语义节点，
+ * 课程信息改由格子 `Box` 的合并语义给出（课程名 + 地点；无地点只给课程名）。
+ *
+ * 语义预算钉（`WeekGridSemanticsBudgetTest`）走 unmerged 树计数：格子仍是原来那个
+ * `testTag` 节点，节点数不增；文本节点随 Canvas 落地减少（预算为上限，口径与强度不变）。
+ */
+internal fun courseCellDescription(name: String, location: String?): String =
+    if (location.isNullOrEmpty()) name else "$name，$location"
+
+/** 空格语义描述（与课程格同一层给法，交互提示保持 spec 5.3 的口径）。 */
+internal const val EmptyCellDescription = "空格，点击添加课程"
+
+/**
  * 周视图网格（T-04 结构重构，方案 §3.1）：
  *
  * - **列头 sticky（O3）**：上行「周X」`labelLarge` + 下行「M/d」`labelSmall`；
@@ -354,6 +368,15 @@ fun WeekGrid(
                                                 },
                                             )
                                             .testTag("${GridCellTag}_${day}_$p")
+                                            // U8 语义迁移：课块改 Canvas 直绘后无文本语义节点，
+                                            // 课程信息（课名+地点）/空格提示由本格合并语义给出
+                                            .semantics(mergeDescendants = true) {
+                                                contentDescription = if (block != null) {
+                                                    courseCellDescription(block.name, block.location)
+                                                } else {
+                                                    EmptyCellDescription
+                                                }
+                                            }
                                             // P6③：tap 与 drag 两个 pointerInput 并存，无 .then(Modifier) 残句
                                             .then(
                                                 if (block != null) Modifier.pointerInput(block.id) {
@@ -401,15 +424,13 @@ fun WeekGrid(
                                                     SchedulesyncDefaults.CoursePalette.lastIndex,
                                                 )
                                                 val blockBg = SchedulesyncDefaults.CoursePalette[paletteIdx]
-                                                Text(
-                                                    block.name + (block.location?.let { "\n$it" } ?: ""),
-                                                    Modifier
-                                                        .align(Alignment.CenterStart)
-                                                        .padding(horizontal = 6.dp),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = courseBlockTextColor(blockBg),  // A-07：按底色亮度择黑/白
-                                                    maxLines = 2,
-                                                    overflow = TextOverflow.Ellipsis,
+                                                // U8：只把绘制方式换成 Canvas 直绘（11 号阶段1）；
+                                                // A-07 对比度算色与 CoursePalette 选色逐字不动
+                                                CourseBlockCanvas(
+                                                    courseName = block.name,
+                                                    location = block.location,
+                                                    textColor = courseBlockTextColor(blockBg),
+                                                    modifier = Modifier.fillMaxSize(),
                                                 )
                                             }
                                             // P6④ 当前时间红线：仅今天列、now 在第 p 节区间内；按节内进度定 y

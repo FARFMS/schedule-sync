@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.text.TextLayoutResult
@@ -321,17 +322,21 @@ class WeekGridTest {
     @Test
     fun `今日红线走 nowLine 且只在今日节内 - A18`() {
         setGrid()
+        // U8 等价改写（改前：合并树查询；改后：unmerged 树）：格子 Box 加
+        // semantics(mergeDescendants) 后，格内子节点在合并树里被吸收 —— 改走 unmerged 树，
+        // 与语义预算钉同一口径（Perfetto 取的也是 unmerged 树），且合并树的 0 计数可能被
+        // 「节点被吸收」伪装成通过，unmerged 的计数只更真：断言强度不降反升。
         assertEquals(
             "非课表时刻（03:00 档）不画红线",
             0,
-            rule.onAllNodesWithTag(NowLineTag).fetchSemanticsNodes().size,
+            rule.onAllNodesWithTag(NowLineTag, useUnmergedTree = true).fetchSemanticsNodes().size,
         )
 
         clockState.value = clockAt(LocalTime.of(9, 10))      // 第 2 节 08:55-09:40 之内
         rule.waitForIdle()
         assertTrue(
             "09:10 落在第 2 节 → 今日列红线在场（60s tick 逻辑保留）",
-            rule.onAllNodesWithTag(NowLineTag).fetchSemanticsNodes().isNotEmpty(),
+            rule.onAllNodesWithTag(NowLineTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
         )
 
         clockState.value = clockAt(LocalTime.of(12, 30))     // 午间空档 11:40-14:00
@@ -339,7 +344,7 @@ class WeekGridTest {
         assertEquals(
             "12:30 在午间空档 → 红线消失",
             0,
-            rule.onAllNodesWithTag(NowLineTag).fetchSemanticsNodes().size,
+            rule.onAllNodesWithTag(NowLineTag, useUnmergedTree = true).fetchSemanticsNodes().size,
         )
 
         val src = weekGridSource()
@@ -349,6 +354,17 @@ class WeekGridTest {
 
     // ---------- A-07：课块文字色 ----------
 
+    /**
+     * U8 等价改写（改前：`styleOf("高等数学")` 直接读 Text 节点的 `TextStyle.color`；改后：
+     * 课块已无 Text 节点，Canvas 不产出样式语义）—— 颜色链路分段钉：
+     * ① 纯函数输出本体（黑/白按底色亮度择优；R1/I-3 起为判别断言 —— 原同式自比断言
+     * `assertEquals(courseBlockTextColor(bg), fg)` 两侧同源恒真、判别力为 0，已改写）；
+     * ② WeekGrid 色源接线（源码钉 `textColor = courseBlockTextColor(blockBg)`）；
+     * ③ 组件内 textColor → 画笔最后一跳由 `CourseBlockCanvasTest` 钉15 组件接线钉承接（R1 补钉），
+     *    工厂吃色 + 8 色板由钉8 承接。
+     * 另补语义在场断言：课程信息由格子合并语义给出（contentDescription）——
+     * **语义在场 ≠ 文字实际绘出**（R1/M-4 措辞：绘出与否归真机判据）。
+     */
     @Test
     fun `课块文字按底色亮度择黑白 - A07`() {
         setGrid(
@@ -357,12 +373,35 @@ class WeekGridTest {
             ),
         )
         val bg = SchedulesyncDefaults.CoursePalette[0]
-        val style = styleOf("高等数学", substring = true)
-        assertEquals("课块文字须由底色亮度函数决定", courseBlockTextColor(bg), style.color)
-        assertNotEquals("A-07：白字在色板上不达标，不得回退", Color.White, style.color)
+        val fg = courseBlockTextColor(bg)
+        // R1/I-3：此处原为 assertEquals(courseBlockTextColor(bg), fg) —— 与 fg 同源自比（恒真、
+        // 零判别力）。改为择优判别断言：黑/白二择一 + 取对比度更高的一侧，错选/异色在此转红。
         assertTrue(
-            "课块文字对比 ${contrastRatio(style.color, bg)} 须 ≥4.5:1",
-            contrastRatio(style.color, bg) >= 4.5,
+            "A-07 语义：课块文字须在黑/白之间择一（实测=$fg）",
+            fg == Color.Black || fg == Color.White,
+        )
+        val other = if (fg == Color.Black) Color.White else Color.Black
+        assertTrue(
+            "A-07 择优：contrast(fg)=${contrastRatio(fg, bg)} 须 ≥ 另一侧=" +
+                "${contrastRatio(other, bg)}",
+            contrastRatio(fg, bg) >= contrastRatio(other, bg),
+        )
+        assertNotEquals("A-07：白字在色板上不达标，不得回退", Color.White, fg)
+        assertTrue(
+            "课块文字对比 ${contrastRatio(fg, bg)} 须 ≥4.5:1",
+            contrastRatio(fg, bg) >= 4.5,
+        )
+        // 语义迁移后的课程信息在场（课名 + 地点）
+        rule.onNodeWithContentDescription("高等数学，教301").assertExists()
+        // 接线钉：颜色仍取 courseBlockTextColor(blockBg)，且只作为 CourseBlockCanvas 的 textColor 传入
+        val src = weekGridSource()
+        assertTrue(
+            "课块色源不变：textColor = courseBlockTextColor(blockBg)",
+            src.contains("textColor = courseBlockTextColor(blockBg)"),
+        )
+        assertFalse(
+            "课块不得再走 Text 组件的 color 参数（组件已换 Canvas）",
+            src.contains("color = courseBlockTextColor(blockBg),"),
         )
     }
 
@@ -628,9 +667,28 @@ class WeekGridTest {
         val src = weekGridSource()
         assertTrue("长按拖拽建课手势仍在（spec 5.3）", src.contains("detectDragGesturesAfterLongPress"))
         assertTrue("拖拽累计仍走 DragCalc 像素换算", src.contains("DragCalc.periodDeltaFromPx(accPx, cellPx)"))
-        assertTrue("课块最多两行省略（§3.1.6）", src.contains("maxLines = 2"))
+        // U8：两行省略语义改由 Canvas 侧承接（钉在 CourseBlockCanvasTest，本周内仍钉 §3.1.6 字面）
+        assertTrue("课块绘制已切到 CourseBlockCanvas（U8 阶段1）", src.contains("CourseBlockCanvas("))
+        assertTrue(
+            "课块最多两行省略（§3.1.6）：CourseBlockCanvas 侧承接",
+            courseBlockSource().contains("CourseBlockMaxLines = 2"),
+        )
         assertTrue("列头走 stickyHeader（§3.1.3 / O3）", src.contains("stickyHeader"))
         assertTrue("行高均分由纯函数承担（§3.1.1）", src.contains("gridHeights("))
+    }
+
+    /** 同 [weekGridSource]，定位 CourseBlockCanvas.kt（U8 源码钉用）。 */
+    private fun courseBlockSource(): String {
+        var dir: java.io.File? = java.io.File(".").absoluteFile
+        repeat(7) {
+            if (dir == null) return@repeat
+            val rel = "src/main/java/com/schedulesync/app/ui/schedule/CourseBlockCanvas.kt"
+            listOf(java.io.File(dir, rel), java.io.File(dir, "app/$rel")).forEach { f ->
+                if (f.exists()) return f.readText()
+            }
+            dir = dir.parentFile
+        }
+        throw AssertionError("找不到 CourseBlockCanvas.kt（工作目录 ${java.io.File(".").absolutePath}）")
     }
 
     /** 从测试工作目录向上找 WeekGrid.kt（Gradle 测试工作目录为模块目录，仓库层级未知时兜底）。 */

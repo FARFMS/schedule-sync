@@ -5,6 +5,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -330,11 +331,18 @@ class SchedulePageGestureTest {
         assertTextPresent("初始课")
     }
 
-    /** 课块跨行 × 三页会命中多个节点，只断言「存在」。 */
+    /**
+     * 课块跨行 × 三页会命中多个节点，只断言「存在」。
+     *
+     * U8 等价改写：课块文字改 `CourseBlockCanvas` 直绘后不再产生文本语义节点，
+     * 课程信息由格子 `Box` 的合并语义（contentDescription）给出 —— 断言对象从「文本节点」
+     * 改为「含该课名的语义描述」，命中口径（unmerged 树、子串匹配、跨多节点取存在性）不变，
+     * 仍钉死「这门课确实渲染进了网格」；且同时覆盖了语义迁移本身（描述缺失即红）。
+     */
     private fun assertTextPresent(text: String) {
         assertTrue(
-            "应存在文本「$text」的网格内容",
-            rule.onAllNodesWithText(text, useUnmergedTree = true)
+            "应存在语义描述含「$text」的网格内容",
+            rule.onAllNodesWithContentDescription(text, substring = true, useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty(),
         )
     }
