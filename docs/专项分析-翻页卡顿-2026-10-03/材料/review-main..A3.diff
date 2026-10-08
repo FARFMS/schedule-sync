@@ -1,0 +1,1009 @@
+95513c6 feat(条3): 周课表预存缓存 WeekCourseCache——硬上限 MaxCachedWeeks=5(当前周±2, KDoc 理由)+LRU(access-order+removeEldestEntry 立即逐出)+courses 引用身份失效(变更整表清空, 陈旧红线), 只存过滤结果引用不复制对象; 接线: 周页取数走 WeekCourseCache.visible + LaunchedEffect 提前 warm ±2 窗口; 测试 38 suites/318 tests/0 fail(+8: 缓存7钉含LRU/上限/失效/warm边界/接线源码钉 + 认领回调稳定实例源码钉) + 滚动跟周钉补中段断言(抓滚动挂槽位)
+bbd2f35 fix(条3): 翻周整页销毁重建改为 movableContent 按周保存 + FlipTrace 打点——FlipTrace/key跨位探针实测: 翻周三页节点全量销毁重建、页内滚动随丢(根因取证坐实); 改为周页内容按周存表(离场周即弃恒≤3条), 翻周两页内容整棵平移+主体全等跳过, 每翻周仅新邻页从零组合, 滚动状态跟周走; courses经rememberUpdatedState入内容体(陈旧课表钉住); 打点tag=FlipTrace(提交/页实例/页主体, O(1)环形64条可关闭); 测试 37 suites/310 tests/0 fail(+10)
+
+ .../com/schedulesync/app/ui/schedule/FlipTrace.kt  |  88 +++++++++
+ .../app/ui/schedule/SchedulePageImpl.kt            | 116 +++++++-----
+ .../app/ui/schedule/WeekCourseCache.kt             |  80 +++++++++
+ .../schedulesync/app/ui/schedule/FlipTraceTest.kt  | 200 +++++++++++++++++++++
+ .../app/ui/schedule/SchedulePageGestureTest.kt     | 141 +++++++++++++++
+ .../app/ui/schedule/WeekCourseCacheTest.kt         | 149 +++++++++++++++
+ 6 files changed, 733 insertions(+), 41 deletions(-)
+
+diff --git a/android/app/src/main/java/com/schedulesync/app/ui/schedule/FlipTrace.kt b/android/app/src/main/java/com/schedulesync/app/ui/schedule/FlipTrace.kt
+new file mode 100644
+index 0000000..7ea7ba8
+--- /dev/null
++++ b/android/app/src/main/java/com/schedulesync/app/ui/schedule/FlipTrace.kt
+@@ -0,0 +1,88 @@
++package com.schedulesync.app.ui.schedule
++
++import android.os.SystemClock
++import android.util.Log
++import java.time.LocalDate
++
++/**
++ * 条 3 翻周打点（独立 tag [TAG]，与 `StartupTrace` 分开；简报 §3.3）：
++ * 记录「松手越阈提交周切换」与「周页节点组合」两类事件的时间戳，供真机修复前后对比。
++ *
++ * 成本红线：每条记录 = 一次加锁追加 + 一次 `Log.d`（O(1)，无分配之外的任何计算）；
++ * [enabled] = false 时两条路径都在入口返回（可整体关闭）。内存占用 = 固定环形缓冲
++ * 至多 [MaxRecords] 条小对象，不随翻周次数增长。
++ *
++ * 事件语义：
++ * - [Kind.COMMIT]：`release()` 判出方向的当帧记一条，[Record.monday] = 提交后的展示周一、
++ *   [Record.dir] = ±1（与 `weekOffset += dir` 同源）；
++ * - [Kind.PAGE_INSTANCE]：周页**节点**首次组合时记一条（`remember` 无键初始化，
++ *   节点复用不触发）——观测「从零组合了几页」；
++ * - [Kind.PAGE_BODY]：周页**主体**每次执行各记一条（`SideEffect`）——观测重组量。
++ */
++internal object FlipTrace {
++    /** logcat 过滤 tag：`adb logcat -s FlipTrace`。 */
++    const val TAG = "FlipTrace"
++
++    /** 环形缓冲硬上限：只保留最近 N 条，超限即逐出最旧（防无界增长）。 */
++    const val MaxRecords = 64
++
++    enum class Kind { COMMIT, PAGE_INSTANCE, PAGE_BODY }
++
++    /**
++     * 单条记录：[kind] 类型、[monday] 语义周（COMMIT=提交后展示周一 / 页事件=该页周一）、
++     * [dir] 提交方向（页事件恒 0）、[uptimeMillis] `SystemClock.uptimeMillis` 时间戳。
++     */
++    data class Record(
++        val kind: Kind,
++        val monday: LocalDate,
++        val dir: Int,
++        val uptimeMillis: Long,
++    )
++
++    /** 总开关（volatile；false 时入口即返回，打点可整体关闭）。 */
++    @Volatile
++    var enabled: Boolean = true
++
++    private val lock = Any()
++    private val records = ArrayDeque<Record>()
++
++    /** 越阈提交打点（`release()` 方向分支内、`weekOffset += dir` 同轮调用）。 */
++    fun onCommit(dir: Int, monday: LocalDate) {
++        if (!enabled) return
++        val at = SystemClock.uptimeMillis()
++        record(Record(Kind.COMMIT, monday, dir, at))
++        Log.d(TAG, "commit dir=$dir monday=$monday at=${at}ms")
++    }
++
++    /** 周页节点组合打点（`remember` 无键初始化器；返回值供调用点持有，避免空表达式）。 */
++    fun onPageInstance(monday: LocalDate): Int {
++        if (!enabled) return 0
++        val at = SystemClock.uptimeMillis()
++        record(Record(Kind.PAGE_INSTANCE, monday, 0, at))
++        Log.d(TAG, "page instance monday=$monday at=${at}ms")
++        return 1
++    }
++
++    /** 周页主体执行打点（`SideEffect`；主体被跳过的重组轮不触发）。 */
++    fun onPageBody(monday: LocalDate) {
++        if (!enabled) return
++        val at = SystemClock.uptimeMillis()
++        record(Record(Kind.PAGE_BODY, monday, 0, at))
++        Log.d(TAG, "page body monday=$monday at=${at}ms")
++    }
++
++    /** 当前记录快照（复制；测试与诊断读取用）。 */
++    fun snapshot(): List<Record> = synchronized(lock) { records.toList() }
++
++    /** 清空记录（测试隔离用）。 */
++    fun reset() {
++        synchronized(lock) { records.clear() }
++    }
++
++    private fun record(r: Record) {
++        synchronized(lock) {
++            records.addLast(r)
++            while (records.size > MaxRecords) records.removeFirst()
++        }
++    }
++}
+diff --git a/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt b/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
+index f1ca061..8906cd8 100644
+--- a/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
++++ b/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
+@@ -9,27 +9,30 @@ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.offset
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.Button
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.LaunchedEffect
++import androidx.compose.runtime.SideEffect
+ import androidx.compose.runtime.getValue
+-import androidx.compose.runtime.key
++import androidx.compose.runtime.movableContentOf
+ import androidx.compose.runtime.mutableFloatStateOf
+ import androidx.compose.runtime.mutableIntStateOf
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
+ import androidx.compose.runtime.rememberCoroutineScope
++import androidx.compose.runtime.rememberUpdatedState
+ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clipToBounds
+ import androidx.compose.ui.input.pointer.PointerEventPass
+ import androidx.compose.ui.input.pointer.PointerInputChange
+ import androidx.compose.ui.input.pointer.pointerInput
+ import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.platform.LocalView
+ import androidx.compose.ui.platform.testTag
+@@ -269,24 +272,68 @@ fun SchedulePageImpl(
+     val weekNumber = TeachingWeek.weekNumberOn(displayMonday, termStartMonday)
+ 
+     // 档 A 边界谓词（§3.1.8「已在第一周/最后一周」）：
+     // 前界 = 学期起始周一（TeachingWeek 定义其为教学第 1 周）——更早无学期页，撞界走 M9 阻尼；
+     // （开学前若恰为当前页仍正常展示，只是不能再往更早翻。）
+     val canPageEarlier = displayMonday.isAfter(termStartMonday)
+     // 后界【判断】：数据无学期末（termEnd）定义 → 恒可向更晚翻、晚一页恒在场；
+     // 将来引入 termEnd 只需改本行谓词，阻尼/判定链路单点收口。
+     val canPageLater = true
+ 
++    // 条 3（§10.2 用户要求）：提前预存当前周 ±2 周的课表到缓存（WeekCourseCache：
++    // 硬上限 5 条 + LRU + courses 引用失效），翻周取数直接命中；O(5×filter) 微秒级。
++    LaunchedEffect(courses, displayMonday, termStartMonday) {
++        WeekCourseCache.warm(courses, weekNumber)
++    }
++
+     // 翻页手势状态（档 A）：rawPx = 1:1 累计位移（动画期为归位轨迹），显示值经 dampedOffset 换算
+     var rawPx by remember { mutableFloatStateOf(0f) }
+     // 三手势仲裁旗标：子层长按拖拽认领（onDragStart 回调置位），横滑层见即退出
+     var longPressDragging by remember { mutableStateOf(false) }
++    // 条 3 主修（增量重组的前提）：认领回调固定实例——内层 lambda 捕获的是状态委托本身，
++    // 可无键 remember。翻周时三槽内容重发若每次新建该 lambda，复用页 WeekPage 参数必不相等、
++    // 主体被迫整段重跑；实例固定后参数全等 → 复用页主体整段跳过（FlipTrace 钉住）。
++    val stableLongPressClaim: () -> Unit = remember { { longPressDragging = true } }
++
++    // ---- 条 3 根因修复：周页内容按周保存（movableContent 可移动内容表）----
++    // 实测取证（FlipTrace + key 跨位探针）：本运行时 `key(周一)` 跨位匹配**不保留节点状态**，
++    // 翻周时三槽节点全量销毁重建 = 卡顿根因。改为「周 → 可移动内容」表：
++    // - 翻周时两页承载周的内容（节点 + 页内滚动状态 + LazyColumn 位置）整棵搬到新槽位，
++    //   周参数未变 → WeekPage/WeekGrid 主体全等跳过 → 画面只剩布局平移（不重建渲染树）；
++    // - 新邻页从零组合（每翻周恰一次），离场周条目立即丢弃 → 表恒 ≤3 条，无界增长不可能；
++    // - 参数一律经 rememberUpdatedState 读最新值：courses 变更（新增/编辑/删除/同步覆盖）
++    //   会触发内容重组重过滤，绝不返回陈旧课表（正确性红线，测试钉住）。
++    val latestCourses by rememberUpdatedState(courses)
++    val latestToday by rememberUpdatedState(today)
++    val latestClock by rememberUpdatedState(clock)
++    val latestTermStart by rememberUpdatedState(termStartMonday)
++    val latestState by rememberUpdatedState(state)
++    val latestHaptics by rememberUpdatedState(haptics)
++    val weekPages = remember { mutableMapOf<LocalDate, @Composable () -> Unit>() }
++    // 离场周即弃（其内容已不在任何槽被调用）→ 条目表有界（当前窗口三周）
++    weekPages.keys.retainAll(
++        setOf(displayMonday.minusWeeks(1), displayMonday, displayMonday.plusWeeks(1)),
++    )
++    fun pageContent(week: LocalDate): @Composable () -> Unit = weekPages.getOrPut(week) {
++        movableContentOf {
++            WeekPage(
++                monday = week,
++                termStartMonday = latestTermStart,
++                courses = latestCourses,
++                today = latestToday,
++                clock = latestClock,
++                state = latestState,
++                haptics = latestHaptics,
++                onLongPressClaim = stableLongPressClaim,
++            )
++        }
++    }
+     val scope = rememberCoroutineScope()
+     var settleJob by remember { mutableStateOf<Job?>(null) }
+ 
+     // 顶栏副文案 token 化（T-14 §3.11 次级文字行）：原 onSurface@0.55 → textSecondary 实测档位
+     val tokens = LocalDesignTokens.current
+ 
+     Column(Modifier.fillMaxSize()) {
+         // 顶栏：标题 + 最近更新于 + 教学周（spec 5.3 主页顶栏三要素）
+         Row(
+             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+@@ -361,20 +408,22 @@ fun SchedulePageImpl(
+                                     // 条 3（§10.2 翻周不卡）：**周数据与「第 x 周」标签在松手判定
+                                     // 当帧提交**，不再等归位动画跑完——提交前按 `shown + dir×页宽`
+                                     // 反解补偿 rawPx（早/当/晚三页的周集合整体平移一格，屏上像素
+                                     // 逐点等价，见 dampedOffsetForTarget），再起 M6 归位到 0。
+                                     // 结果：三页重组落在松手当帧，归位动画期间组合树已稳定 →
+                                     // 动画结束零重组（标签即时 + 翻周完成不阻塞下一次滑动）；
+                                     // 手势监听循环全程无锁，随时可被新手势接管。
+                                     val target = shown + dir * widthPx
+                                     val mondayNext = mondayNow.plusWeeks(dir.toLong())
+                                     weekOffset += dir
++                                    // 条 3 翻周打点：与提交同一轮记时间戳（FlipTrace，O(1) 可关闭）
++                                    FlipTrace.onCommit(dir, mondayNext)
+                                     rawPx = dampedOffsetForTarget(
+                                         target,
+                                         widthPx,
+                                         mondayNext.isAfter(termStartMonday),   // 与组合层谓词同式
+                                         canLater,
+                                     )
+                                     val settled = rawPx
+                                     scope.launch {
+                                         animate(
+                                             settled, 0f, velocityPxPerS, Motion.PageSettle,
+@@ -453,94 +502,79 @@ fun SchedulePageImpl(
+                                 }
+                             }
+                         }
+                     },
+             ) {
+                 // 中层：三层页各吃满约束（Box 子项共享父约束，页宽恒为整屏；Row 的主轴空间
+                 // 分配会把第 2/3 页算塌——已实测，故用 Box + 逐页显式 offset）。
+                 // 每页与当页恒差整一屏：无重叠无缝隙。shown 在各页 offset lambda 内算
+                 // → 只走布局，不触发子层重组。
+                 Box(Modifier.fillMaxSize()) {
+-                    // key(周一)：翻周后邻页节点随周走（滚动状态跟着自己的周，不串页）
++                    // 三槽结构不动（逐页 offset 只走布局）；槽内改为调用「按周保存的可移动内容」：
++                    // 翻周时承载周内容整棵平移到新槽（页内滚动状态跟周走），新邻页从零组合。
+                     if (canPageEarlier) {
+-                        key(earlierMonday) {
+-                            Box(
+-                                Modifier.fillMaxSize().offset {
+-                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+-                                    IntOffset((shown - pageWidthPx).roundToInt(), 0)
+-                                },
+-                            ) {
+-                                WeekPage(
+-                                    monday = earlierMonday, termStartMonday = termStartMonday,
+-                                    courses = courses, today = today, clock = clock,
+-                                    state = state, haptics = haptics,
+-                                    onLongPressClaim = { longPressDragging = true },
+-                                )
+-                            }
+-                        }
+-                    }
+-                    key(displayMonday) {
+                         Box(
+                             Modifier.fillMaxSize().offset {
+                                 val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+-                                IntOffset(shown.roundToInt(), 0)
++                                IntOffset((shown - pageWidthPx).roundToInt(), 0)
+                             },
+                         ) {
+-                            WeekPage(
+-                                monday = displayMonday, termStartMonday = termStartMonday,
+-                                courses = courses, today = today, clock = clock,
+-                                state = state, haptics = haptics,
+-                                onLongPressClaim = { longPressDragging = true },
+-                            )
++                            pageContent(earlierMonday).invoke()
+                         }
+                     }
++                    Box(
++                        Modifier.fillMaxSize().offset {
++                            val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
++                            IntOffset(shown.roundToInt(), 0)
++                        },
++                    ) {
++                        pageContent(displayMonday).invoke()
++                    }
+                     if (canPageLater) {
+-                        key(laterMonday) {
+-                            Box(
+-                                Modifier.fillMaxSize().offset {
+-                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+-                                    IntOffset((shown + pageWidthPx).roundToInt(), 0)
+-                                },
+-                            ) {
+-                                WeekPage(
+-                                    monday = laterMonday, termStartMonday = termStartMonday,
+-                                    courses = courses, today = today, clock = clock,
+-                                    state = state, haptics = haptics,
+-                                    onLongPressClaim = { longPressDragging = true },
+-                                )
+-                            }
++                        Box(
++                            Modifier.fillMaxSize().offset {
++                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
++                                IntOffset((shown + pageWidthPx).roundToInt(), 0)
++                            },
++                        ) {
++                            pageContent(laterMonday).invoke()
+                         }
+                     }
+                 }
+             }
+         }
+     }
+ }
+ 
+ /**
+  * 一页周网格（档 A 的一页）：本页课按展示周过滤，手势回调与旧单页实现逐条等价
+  * （tap 建课/tap 详情/长按拖拽落定，haptic SUCCESS/MEDIUM 原样，约束 #3）。
+  * [onLongPressClaim] = 子层长按拖拽起手时通知手势层（三手势仲裁用，不做其它事）。
++ * 本组合以 movableContent 按周保存（见 SchedulePageImpl 周页内容表）：翻周整棵平移、
++ * 参数全等即整段跳过，只有新邻页从零组合。
+  */
+ @Composable
+ private fun WeekPage(
+     monday: LocalDate,
+     termStartMonday: LocalDate,
+     courses: List<CourseEntity>,
+     today: LocalDate,
+     clock: Clock,
+     state: AppState,
+     haptics: Haptics,
+     onLongPressClaim: () -> Unit,
+ ) {
+     val weekNumber = TeachingWeek.weekNumberOn(monday, termStartMonday)
+-    val visible = remember(courses, monday) { visibleInWeek(courses, weekNumber) }
++    // 条 3 打点：节点组合一次（remember 无键）+ 主体每次执行各一条（SideEffect）
++    remember { FlipTrace.onPageInstance(monday) }
++    SideEffect { FlipTrace.onPageBody(monday) }
++    val visible = remember(courses, monday) { WeekCourseCache.visible(courses, weekNumber) }
+     WeekGrid(
+         courses = visible,
+         today = today,
+         displayMonday = monday,
+         clock = clock,
+         onTapCourse = { state.open(Overlay.CourseDetail(it)) },
+         onTapEmpty = { day, ps ->
+             state.open(
+                 Overlay.EditCourse(EditDraft(null, day, ps, minOf(ps + 1, Periods.MAX_PERIOD))),
+             )
+diff --git a/android/app/src/main/java/com/schedulesync/app/ui/schedule/WeekCourseCache.kt b/android/app/src/main/java/com/schedulesync/app/ui/schedule/WeekCourseCache.kt
+new file mode 100644
+index 0000000..429d4ef
+--- /dev/null
++++ b/android/app/src/main/java/com/schedulesync/app/ui/schedule/WeekCourseCache.kt
+@@ -0,0 +1,80 @@
++package com.schedulesync.app.ui.schedule
++
++import com.schedulesync.app.data.CourseEntity
++
++/**
++ * 周课表预存缓存（条 3 / §10.2 用户要求「提前预存前后近 n 周、严格防止缓存溢出、
++ * 不能占用过多缓存」）。
++ *
++ * - **硬上限 = [MaxCachedWeeks] = 5（当前周 ±2）**：覆盖翻页三页窗口（早/当/晚）+ 前后各
++ *   一档预取，5 档即封顶——硬编码常量，超出立即 LRU 逐出最旧条目，条目数恒 ≤5、
++ *   无界增长不可能（KDoc 取 5 的理由：再大只增加占用，翻页跨度永远是 ±1 邻页）。
++ * - **失效（正确性红线，优先于性能）**：以 courses 列表**引用身份**为版本锚——Room 查询 /
++ *   编辑 / 删除 / 配对同步覆盖任何变更都会发出新 List 实例 → 整表清空重算，
++ *   绝不返回陈旧课表；列表引用未变则内容未变（应用内不存在原地修改该列表的路径）。
++ * - **占用**：只存已过滤结果的**引用**，不复制 CourseEntity——5 条 ×（列表头 + 每周可见
++ *   课程引用 8B）≈ 数百字节量级，课表对象本身共享既有内存。
++ * - **成本**：命中/写入/淘汰均 O(1)；`visibleInWeek` 本身是微秒级 filter+sort（真机取证），
++ *   本缓存定位是「翻周直接命中」的预存通路，不是瓶颈项。
++ * - 线程：组合期主线程 + warm 的 LaunchedEffect（主线程）调用；synchronized 只是防御，
++ *   无竞争时为无竞争锁开销（O(1)）。
++ */
++internal object WeekCourseCache {
++    /** 硬上限：预存窗口 = 当前周 ±2（当前周与前后各两档），超出即逐出最旧。 */
++    const val MaxCachedWeeks = 5
++
++    private val lock = Any()
++    private var source: List<CourseEntity>? = null
++
++    /** access-order（true）→ get 也算访问 → 天然 LRU；超上限逐出 eldest。 */
++    private val entries =
++        object : LinkedHashMap<Int, List<CourseEntity>>(8, 0.75f, true) {
++            override fun removeEldestEntry(
++                eldest: MutableMap.MutableEntry<Int, List<CourseEntity>>,
++            ): Boolean = size > MaxCachedWeeks
++        }
++
++    /**
++     * 取第 [weekNumber] 周的可见课程：命中直接返回预存引用；[courses] 引用变化先整表失效
++     * 再重算（陈旧红线）。非正周次（开学前）与 [visibleInWeek] 同语义返回空表、不入表。
++     */
++    fun visible(courses: List<CourseEntity>, weekNumber: Int): List<CourseEntity> {
++        if (weekNumber <= 0) return emptyList()
++        synchronized(lock) {
++            if (courses !== source) {
++                entries.clear()
++                source = courses
++            }
++            entries[weekNumber]?.let { return it }
++            val fresh = visibleInWeek(courses, weekNumber)
++            entries[weekNumber] = fresh
++            return fresh
++        }
++    }
++
++    /**
++     * 提前预存 [centerWeek]±2 窗口（翻周时直接命中）；返回实际入表的周数。
++     * O(5×filter)、微秒级，单次调用不构成帧成本。
++     */
++    fun warm(courses: List<CourseEntity>, centerWeek: Int): Int {
++        var warmed = 0
++        for (delta in -2..2) {
++            val w = centerWeek + delta
++            if (w <= 0) continue
++            visible(courses, w)
++            warmed++
++        }
++        return warmed
++    }
++
++    /** 诊断/测试：当前条目数（恒 ≤[MaxCachedWeeks]）。 */
++    fun size(): Int = synchronized(lock) { entries.size }
++
++    /** 测试隔离：整表清空并丢弃版本锚。 */
++    fun clear() {
++        synchronized(lock) {
++            entries.clear()
++            source = null
++        }
++    }
++}
+diff --git a/android/app/src/test/java/com/schedulesync/app/ui/schedule/FlipTraceTest.kt b/android/app/src/test/java/com/schedulesync/app/ui/schedule/FlipTraceTest.kt
+new file mode 100644
+index 0000000..145f870
+--- /dev/null
++++ b/android/app/src/test/java/com/schedulesync/app/ui/schedule/FlipTraceTest.kt
+@@ -0,0 +1,200 @@
++package com.schedulesync.app.ui.schedule
++
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.test.junit4.v2.createComposeRule
++import androidx.compose.ui.test.onRoot
++import androidx.compose.ui.test.performTouchInput
++import androidx.compose.ui.test.swipe
++import com.schedulesync.app.design.ScheduleSyncTheme
++import com.schedulesync.app.ui.AppState
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Before
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import java.time.Clock
++import java.time.LocalDate
++
++/**
++ * 条 3 翻周打点（tag [FlipTrace.TAG]，与 StartupTrace 分开）的 Robolectric 证据：
++ *
++ * - **提交事件**：越阈翻周在松手 release() 当帧记一条 COMMIT（方向 + 新展示周一）；
++ *   未越阈回弹不记（打点只覆盖真正发生周切换的帧）；
++ * - **周页组合事件**：PAGE_INSTANCE 仅在周页节点首次组合时记（每新周恰一条），
++ *   PAGE_BODY 每次周页主体执行各记一条（重组量的观测面）；
++ * - **有界与可关闭**：记录条数封顶 [FlipTrace.MaxRecords]、`enabled=false` 零记录（O(1) 成本红线）。
++ */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [35])
++class FlipTraceTest {
++    @get:Rule
++    val rule = createComposeRule()
++
++    /** 2026-09-28 是周一；today 恒定、学期起始按用例注入。 */
++    private val monday = LocalDate.of(2026, 9, 28)
++
++    @Before
++    fun clearTrace() {
++        FlipTrace.reset()
++    }
++
++    private fun setPager(
++        state: AppState = AppState(),
++        termStart: LocalDate = monday.minusWeeks(1),
++    ) {
++        rule.setContent {
++            ScheduleSyncTheme(darkTheme = false) {
++                SchedulePageImpl(
++                    state = state,
++                    courses = emptyList(),
++                    lastUpdatedLabel = "—",
++                    teachingWeek = 1,
++                    today = monday,
++                    clock = Clock.systemDefaultZone(),
++                    termStartMonday = termStart,
++                )
++            }
++        }
++        rule.waitForIdle()
++    }
++
++    /** 慢速横滑（位移 [fraction] 屏宽、向左=下一周方向）。 */
++    private fun slowSwipeLeft(fraction: Float = 0.5f, durationMillis: Long = 400) {
++        rule.onRoot().performTouchInput {
++            val y = height * 0.55f
++            swipe(
++                start = Offset(width - width * 0.1f, y),
++                end = Offset(width - width * 0.1f - width * fraction, y),
++                durationMillis = durationMillis,
++            )
++        }
++        rule.waitForIdle()
++    }
++
++    private fun recordsOf(kind: FlipTrace.Kind): List<FlipTrace.Record> =
++        FlipTrace.snapshot().filter { it.kind == kind }
++
++    // ---------- 探针：当前实现下每次翻周的组合计数（报告取证用，主修钉随主修落地） ----------
++
++    @Test
++    fun `probe - composition counts for one crossing flip`() {
++        setPager()
++        FlipTrace.reset()
++        slowSwipeLeft(fraction = 0.5f)     // 第 2 周 → 第 3 周
++        val instances = recordsOf(FlipTrace.Kind.PAGE_INSTANCE)
++        val bodies = recordsOf(FlipTrace.Kind.PAGE_BODY)
++        val commits = recordsOf(FlipTrace.Kind.COMMIT)
++        println(
++            "PROBE commits=${commits.map { it.dir to it.monday }}" +
++                " instances=${instances.map { it.monday }} bodies=${bodies.map { it.monday }}",
++        )
++        assertEquals("翻周恰记一次提交", 1, commits.size)
++        assertEquals("提交方向 = 下一周", 1, commits.single().dir)
++        assertEquals("提交后展示周一 = 2026-10-05", LocalDate.of(2026, 10, 5), commits.single().monday)
++    }
++
++    // ---------- 提交事件 ----------
++
++    @Test
++    fun `commit record - crossing swipe logs the new week exactly once`() {
++        setPager()
++        FlipTrace.reset()
++        slowSwipeLeft(fraction = 0.5f)
++        val commits = recordsOf(FlipTrace.Kind.COMMIT)
++        assertEquals("越阈翻周应恰记一条提交", 1, commits.size)
++        assertEquals(FlipTrace.Kind.COMMIT, commits.single().kind)
++        assertEquals(1, commits.single().dir)
++        assertEquals(LocalDate.of(2026, 10, 5), commits.single().monday)
++        assertTrue("打点须带单调时间戳供前后对比", commits.single().uptimeMillis > 0L)
++    }
++
++    @Test
++    fun `commit record - sub threshold swipe records nothing`() {
++        setPager()
++        FlipTrace.reset()
++        slowSwipeLeft(fraction = 0.08f)     // 8% < 25% → 回弹，不发生周切换
++        assertTrue(
++            "未越阈不得记录提交（打点只覆盖周切换帧）",
++            recordsOf(FlipTrace.Kind.COMMIT).isEmpty(),
++        )
++    }
++
++    @Test
++    fun `commit record - first week edge block records no transition`() {
++        setPager(termStart = monday)        // 第 1 周边界：向更早拖被挡
++        FlipTrace.reset()
++        rule.onRoot().performTouchInput {
++            val y = height * 0.55f
++            swipe(start = Offset(width * 0.1f, y), end = Offset(width * 0.6f, y), durationMillis = 400)
++        }
++        rule.waitForIdle()
++        assertTrue(
++            "边界阻挡不发生周切换 → 不得记提交",
++            recordsOf(FlipTrace.Kind.COMMIT).isEmpty(),
++        )
++    }
++
++    // ---------- 主修钉：翻周只新建一页、复用页主体整段跳过（增量重组） ----------
++
++    @Test
++    fun `page instance - only the entering week builds a new page node`() {
++        setPager()
++        FlipTrace.reset()
++        slowSwipeLeft(fraction = 0.5f)     // 第 2 周 → 第 3 周
++        val instances = recordsOf(FlipTrace.Kind.PAGE_INSTANCE)
++        assertEquals(
++            "翻周只允许新建「新邻页」一个节点（另两页跨位复用、实例不重建）：实际=$instances",
++            listOf(LocalDate.of(2026, 10, 12)),
++            instances.map { it.monday },
++        )
++    }
++
++    @Test
++    fun `page body - only the entering page body runs on a flip`() {
++        setPager()
++        FlipTrace.reset()
++        slowSwipeLeft(fraction = 0.5f)
++        val bodies = recordsOf(FlipTrace.Kind.PAGE_BODY)
++        assertEquals(
++            "翻周当帧只应执行新邻页主体（复用页主体整段跳过）：实际=$bodies",
++            listOf(LocalDate.of(2026, 10, 12)),
++            bodies.map { it.monday },
++        )
++    }
++
++    // ---------- 有界 + 可关闭（O(1) 成本红线） ----------
++
++    @Test
++    fun `records bounded - buffer never exceeds MaxRecords`() {
++        val total = FlipTrace.MaxRecords + 24
++        for (i in 0 until total) {
++            FlipTrace.onCommit(dir = 1, monday = monday.plusWeeks(i.toLong()))
++        }
++        assertTrue(
++            "记录条数须封顶（上限 ${FlipTrace.MaxRecords}）",
++            FlipTrace.snapshot().size <= FlipTrace.MaxRecords,
++        )
++        // 封顶保留的是最近记录（打点读取关心最新翻周）
++        assertEquals(
++            LocalDate.of(2026, 9, 28).plusWeeks((total - 1).toLong()),
++            FlipTrace.snapshot().last().monday,
++        )
++    }
++
++    @Test
++    fun `records disabled - enabled=false records nothing`() {
++        setPager()
++        FlipTrace.reset()
++        FlipTrace.enabled = false
++        try {
++            FlipTrace.onCommit(dir = 1, monday = monday)
++            slowSwipeLeft(fraction = 0.5f)
++            assertTrue("关闭开关后不得留任何记录", FlipTrace.snapshot().isEmpty())
++        } finally {
++            FlipTrace.enabled = true
++        }
++    }
++}
+diff --git a/android/app/src/test/java/com/schedulesync/app/ui/schedule/SchedulePageGestureTest.kt b/android/app/src/test/java/com/schedulesync/app/ui/schedule/SchedulePageGestureTest.kt
+index 5695a22..01878e9 100644
+--- a/android/app/src/test/java/com/schedulesync/app/ui/schedule/SchedulePageGestureTest.kt
++++ b/android/app/src/test/java/com/schedulesync/app/ui/schedule/SchedulePageGestureTest.kt
+@@ -1,21 +1,27 @@
+ package com.schedulesync.app.ui.schedule
+ 
+ import androidx.compose.ui.geometry.Offset
+ import androidx.compose.ui.test.SemanticsNodeInteraction
+ import androidx.compose.ui.test.junit4.v2.createComposeRule
++import androidx.compose.ui.test.hasScrollAction
+ import androidx.compose.ui.test.onAllNodesWithTag
++import androidx.compose.ui.test.onAllNodesWithText
+ import androidx.compose.ui.test.onNodeWithText
+ import androidx.compose.ui.test.onRoot
+ import androidx.compose.ui.test.performClick
++import androidx.compose.ui.test.performScrollToIndex
+ import androidx.compose.ui.test.performTouchInput
+ import androidx.compose.ui.test.swipe
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.setValue
+ import com.schedulesync.app.design.ScheduleSyncTheme
+ import com.schedulesync.app.ui.AppState
+ import com.schedulesync.app.ui.Overlay
+ import org.junit.Assert.assertEquals
+ import org.junit.Assert.assertFalse
+ import org.junit.Assert.assertTrue
+ import org.junit.Rule
+ import org.junit.Test
+ import org.junit.runner.RunWith
+ import org.robolectric.RobolectricTestRunner
+@@ -99,20 +105,55 @@ class SchedulePageGestureTest {
+             val y = height * 0.55f
+             swipe(
+                 start = Offset(width - width * 0.1f, y),
+                 end = Offset(width - width * 0.1f - width * fraction, y),
+                 durationMillis = durationMillis,
+             )
+         }
+         rule.waitForIdle()
+     }
+ 
++    /** 慢速右滑（位移 [fraction] 屏宽、向右=上一周方向）。 */
++    private fun slowSwipeRight(fraction: Float = 0.5f, durationMillis: Long = 400) {
++        rule.onRoot().performTouchInput {
++            val y = height * 0.55f
++            swipe(
++                start = Offset(width * 0.1f, y),
++                end = Offset(width * 0.1f + width * fraction, y),
++                durationMillis = durationMillis,
++            )
++        }
++        rule.waitForIdle()
++    }
++
++    /** 视口内（x∈[0, root宽]）的纵滚容器——三页各有一个，靠位置排除邻页。 */
++    private fun centerScroll(): SemanticsNodeInteraction {
++        val rootWidth = rule.onRoot().fetchSemanticsNode().size.width
++        val all = rule.onAllNodes(hasScrollAction())
++        val nodes = all.fetchSemanticsNodes()
++        val idx = nodes.indexOfFirst {
++            it.positionInRoot.x >= -1f && it.positionInRoot.x + it.size.width <= rootWidth + 1f
++        }
++        assertTrue("中页应有纵滚容器（实际=${nodes.map { it.positionInRoot }}）", idx >= 0)
++        return all[idx]
++    }
++
++    /** 视口内某格子的节点数（邻页在视口外，按位置排除）。 */
++    private fun centerCellCount(tag: String): Int {
++        val rootWidth = rule.onRoot().fetchSemanticsNode().size.width
++        return rule.onAllNodesWithTag(tag, useUnmergedTree = true)
++            .fetchSemanticsNodes()
++            .count {
++                it.positionInRoot.x >= -1f && it.positionInRoot.x + it.size.width <= rootWidth + 1f
++            }
++    }
++
+     // ---------- 邻页在场（档 A 三件套之二） ----------
+ 
+     @Test fun `neighbor pages present - three grids with their own week dates`() {
+         setPager()
+         assertWeek(2)
+         assertEquals("当页 + 左右两邻页 = 3 张 WeekGrid 同帧", 3, headerCount())
+         // 邻页是真页面（不是副本贴图）：早一周的周一是 9/21、晚一周是 10/5
+         rule.onNodeWithText("9/21", useUnmergedTree = true).assertExists()
+         rule.onNodeWithText("10/5", useUnmergedTree = true).assertExists()
+         // 当页周一是 9/28
+@@ -198,20 +239,120 @@ class SchedulePageGestureTest {
+         // 反方向（更晚）不受影响：可正常翻到第 2 周，且新左邻页补位 → 3 张
+         rule.onRoot().performTouchInput {
+             val y = height * 0.55f
+             swipe(start = Offset(width * 0.9f, y), end = Offset(width * 0.4f, y), durationMillis = 400)
+         }
+         rule.waitForIdle()
+         assertWeek(2)
+         assertEquals(3, headerCount())
+     }
+ 
++    // ---------- 条 3：页内滚动状态「跟周走」 ----------
++
++    /**
++     * 滚动状态属于周、不属于槽位/一次性：中页（第 2 周）纵滚到深处 → 翻到第 3 周 →
++     * 翻回第 2 周，第 2 周的滚动位置必须还在（首行格子仍不在视口内）。
++     * 若翻周销毁重建周页节点，滚动随节点丢失，翻回后回到顶部 → 本钉红。
++     */
++    @Test
++    fun `scroll position follows the week - survives flipping away and back`() {
++        setPager()
++        centerScroll().performScrollToIndex(5)
++        rule.waitForIdle()
++        assertEquals(
++            "控制组：滚动后首行格子须已滚出视口（否则本钉空转）",
++            0,
++            centerCellCount(cellTag(1, 1)),
++        )
++
++        slowSwipeLeft(fraction = 0.5f)          // → 第 3 周
++        assertWeek(3)
++        assertTrue(
++            "新到中页（第 3 周）须从顶部开始：滚动属周不属槽，不得继承第 2 周的滚动位移",
++            centerCellCount(cellTag(1, 1)) > 0,
++        )
++        slowSwipeRight(fraction = 0.5f)         // → 翻回第 2 周
++        rule.waitForIdle()
++        assertWeek(2)
++        assertEquals(
++            "翻走再翻回后第 2 周的滚动位置须保留（滚动状态跟周走，不随节点重建丢失）",
++            0,
++            centerCellCount(cellTag(1, 1)),
++        )
++    }
++
++    /**
++     * 源码钉：周页内容体传**稳定实例**的认领回调——内容体重发时若内联新建 lambda，
++     * WeekPage 参数全等跳过的前提（参数逐项相等）即被破坏（FlipTrace page body 钉的配套）。
++     */
++    @Test
++    fun `stable claim instance - saved page content passes a single claim instance`() {
++        val src = schedulePageSource()
++        assertTrue(
++            "内容体须传稳定实例认领回调（stableLongPressClaim）",
++            src.contains("onLongPressClaim = stableLongPressClaim"),
++        )
++        assertFalse(
++            "内容体内不得内联新建认领 lambda（参数不再全等）",
++            src.contains("onLongPressClaim = { longPressDragging = true }"),
++        )
++    }
++
++    // ---------- 条 3：周页内容按周保存（movableContent）不得返回陈旧课表 ----------
++
++    /**
++     * 课表数据变更（新增/编辑/删除/同步覆盖都走同一路径：新 List 实例）必须流进已保存的
++     * 周页内容——内容体按周保存后若直接捕获 courses 引用，列表更新后网格仍是旧课表（陈旧红线）。
++     */
++    @Test
++    fun `course changes flow into the saved week pages - never a stale grid`() {
++        val first = course(1, "初始课")
++        var courses by androidx.compose.runtime.mutableStateOf(listOf(first))
++        rule.setContent {
++            ScheduleSyncTheme(darkTheme = false) {
++                SchedulePageImpl(
++                    state = AppState(),
++                    courses = courses,
++                    lastUpdatedLabel = "—",
++                    teachingWeek = 1,
++                    today = monday,
++                    clock = Clock.systemDefaultZone(),
++                    termStartMonday = monday.minusWeeks(1),
++                )
++            }
++        }
++        rule.waitForIdle()
++        assertTextPresent("初始课")
++
++        FlipTrace.reset()
++        courses = courses + course(2, "新增课", day = 2, ps = 3)   // 模拟 DB 发出新列表（放另一格）
++        rule.waitForIdle()
++        assertTextPresent("新增课")
++        assertTextPresent("初始课")
++    }
++
++    /** 课块跨行 × 三页会命中多个节点，只断言「存在」。 */
++    private fun assertTextPresent(text: String) {
++        assertTrue(
++            "应存在文本「$text」的网格内容",
++            rule.onAllNodesWithText(text, useUnmergedTree = true)
++                .fetchSemanticsNodes().isNotEmpty(),
++        )
++    }
++
++    /** 课程夹具（与 VisibleInWeekTest 同构：every 周规则、当周可见）。 */
++    private fun course(id: Long, name: String, day: Int = 1, ps: Int = 1) =
++        com.schedulesync.app.data.CourseEntity(
++        id, name, null, null, null, day, ps, ps + 1, "every", null, null,
++        0, false, "2026-2", "manual", "2026-09-23T04:05:06Z",
++    )
++
+     // ---------- 条 3：翻周提交时序（周数标签即时 / 归位零重组 / 手势无锁） ----------
+ 
+     /** 从测试工作目录向上找 SchedulePageImpl.kt（与 WeekGridTest.weekGridSource 同法）。 */
+     private fun schedulePageSource(): String {
+         var dir: java.io.File? = java.io.File(".").absoluteFile
+         repeat(7) {
+             if (dir == null) return@repeat
+             val rel = "src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt"
+             listOf(java.io.File(dir, rel), java.io.File(dir, "app/$rel")).forEach { f ->
+                 if (f.exists()) return f.readText()
+diff --git a/android/app/src/test/java/com/schedulesync/app/ui/schedule/WeekCourseCacheTest.kt b/android/app/src/test/java/com/schedulesync/app/ui/schedule/WeekCourseCacheTest.kt
+new file mode 100644
+index 0000000..5b3e365
+--- /dev/null
++++ b/android/app/src/test/java/com/schedulesync/app/ui/schedule/WeekCourseCacheTest.kt
+@@ -0,0 +1,149 @@
++package com.schedulesync.app.ui.schedule
++
++import com.schedulesync.app.data.CourseEntity
++import org.junit.After
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNotSame
++import org.junit.Assert.assertSame
++import org.junit.Assert.assertTrue
++import org.junit.Before
++import org.junit.Test
++
++/**
++ * 条 3 周课表预存缓存（用户要求：提前预存前后近 n 周、严格防溢出、不占过多缓存）：
++ *
++ * - 命中 = 同实例直接复用（不重算）；
++ * - **失效红线**：courses 列表引用一变（新增/编辑/删除/同步覆盖都发新实例）→ 整表失效，
++ *   绝不返回陈旧课表；
++ * - **有界**：条目恒 ≤ [WeekCourseCache.MaxCachedWeeks]，LRU 淘汰（被访问过的条目更晚淘汰）；
++ * - 非正周次（开学前）不入表；
++ * - warm = 当前周 ±2 的提前预存窗口；
++ * - 接线源码钉：SchedulePageImpl 读缓存并调用 warm。
++ */
++class WeekCourseCacheTest {
++
++    private fun c(id: Long, day: Int = 1, ps: Int = 1) = CourseEntity(
++        id, "课$id", null, null, null, day, ps, ps + 1, "every", null, null,
++        0, false, "2026-2", "manual", "2026-09-23T04:05:06Z",
++    )
++
++    @Before
++    @After
++    fun resetCache() {
++        WeekCourseCache.clear()
++    }
++
++    @Test
++    fun `hit - same week returns the pre-stored instance without recompute`() {
++        val courses = listOf(c(1), c(2, day = 2))
++        val first = WeekCourseCache.visible(courses, 3)
++        val second = WeekCourseCache.visible(courses, 3)
++        assertSame("同周重复读须命中预存（同实例）", first, second)
++        assertEquals("命中结果与纯函数逐字一致", visibleInWeek(courses, 3), first)
++    }
++
++    @Test
++    fun `invalidation - a new courses list replaces every entry - never stale`() {
++        val v1 = listOf(c(1))
++        val cached3 = WeekCourseCache.visible(v1, 3)
++        val cached5 = WeekCourseCache.visible(v1, 5)
++
++        val v2 = v1 + c(99, day = 3, ps = 4)   // DB 发出新列表实例（新增课程）
++        val fresh3 = WeekCourseCache.visible(v2, 3)
++        assertNotSame("courses 变更后不得复用旧列表", cached3, fresh3)
++        assertTrue("新课必须出现在结果里（陈旧 = 正确性红线）", fresh3.any { it.id == 99L })
++
++        val fresh5 = WeekCourseCache.visible(v2, 5)
++        assertNotSame("其它周的旧条目一并失效", cached5, fresh5)
++        assertTrue(fresh5.any { it.id == 99L })
++    }
++
++    @Test
++    fun `bound - entries evicted at the MaxCachedWeeks hard limit`() {
++        val courses = listOf(c(1))
++        val week1First = WeekCourseCache.visible(courses, 1)
++        for (w in 2..WeekCourseCache.MaxCachedWeeks + 1) {
++            WeekCourseCache.visible(courses, w)
++        }
++        assertTrue(
++            "条目数须封顶 ${WeekCourseCache.MaxCachedWeeks}（实际 ${WeekCourseCache.size()}）",
++            WeekCourseCache.size() <= WeekCourseCache.MaxCachedWeeks,
++        )
++        assertNotSame(
++            "最旧的第 1 周应已被逐出（再读 = 重算新实例）",
++            week1First,
++            WeekCourseCache.visible(courses, 1),
++        )
++    }
++
++    @Test
++    fun `lru - the least recently accessed entry is the one evicted`() {
++        val courses = listOf(c(1))
++        val w1 = WeekCourseCache.visible(courses, 1)
++        val w2 = WeekCourseCache.visible(courses, 2)
++        WeekCourseCache.visible(courses, 3)
++        WeekCourseCache.visible(courses, 1)     // 触摸 week1 → 刷新新近度
++        WeekCourseCache.visible(courses, 4)
++        WeekCourseCache.visible(courses, 5)     // 恰好满员
++        WeekCourseCache.visible(courses, 6)     // 触发淘汰：应逐出 week2
++
++        assertSame("刚访问过的 week1 不得被淘汰", w1, WeekCourseCache.visible(courses, 1))
++        assertNotSame("week2 是最近最少使用者（淘汰对象）", w2, WeekCourseCache.visible(courses, 2))
++    }
++
++    @Test
++    fun `before term - non positive week returns empty and stores nothing`() {
++        val courses = listOf(c(1))
++        assertEquals(emptyList<CourseEntity>(), WeekCourseCache.visible(courses, 0))
++        assertEquals(emptyList<CourseEntity>(), WeekCourseCache.visible(courses, -1))
++        assertEquals("非正周次不入表", 0, WeekCourseCache.size())
++    }
++
++    @Test
++    fun `warm - prefetches the current week plus minus two for fast switching`() {
++        val courses = listOf(c(1))
++        val n = WeekCourseCache.warm(courses, 3)
++        assertEquals("窗口 = 当前周 ±2（5 档，恰为硬上限）", 5, n)
++        assertEquals(5, WeekCourseCache.size())
++        // 窗口下沿：第 1 周 warm 只有 1..3 三个正周次
++        WeekCourseCache.clear()
++        assertEquals(3, WeekCourseCache.warm(courses, 1))
++        // 中心周 0（开学前）：窗口 −2..+2 中的正周次 1、2 预存（为翻入第一周做准备）
++        WeekCourseCache.clear()
++        assertEquals(2, WeekCourseCache.warm(courses, 0))
++        assertEquals(2, WeekCourseCache.size())
++    }
++
++    // ---------- 接线源码钉：SchedulePageImpl 读缓存 + 调 warm ----------
++
++    private fun schedulePageSource(): String {
++        var dir: java.io.File? = java.io.File(".").absoluteFile
++        repeat(7) {
++            if (dir == null) return@repeat
++            val rel = "src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt"
++            listOf(java.io.File(dir, rel), java.io.File(dir, "app/$rel")).forEach { f ->
++                if (f.exists()) return f.readText()
++            }
++            dir = dir.parentFile
++        }
++        throw AssertionError("找不到 SchedulePageImpl.kt（工作目录 ${java.io.File(".").absolutePath}）")
++    }
++
++    @Test
++    fun `wiring - schedule page reads the cache and warms the window`() {
++        val src = schedulePageSource()
++        assertTrue(
++            "周页取数须走缓存（WeekCourseCache.visible）",
++            src.contains("WeekCourseCache.visible(courses, weekNumber)"),
++        )
++        assertTrue(
++            "须有提前预存调用（WeekCourseCache.warm）",
++            src.contains("WeekCourseCache.warm("),
++        )
++        assertFalse(
++            "周页不得绕过缓存直调纯函数",
++            src.contains("remember(courses, monday) { visibleInWeek("),
++        )
++    }
++}

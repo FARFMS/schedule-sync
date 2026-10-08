@@ -1,0 +1,685 @@
+a276e62 docs(手记): 补记方案A例外裁定(offset→graphicsLayer) — 上轮控制器只patch未commit, 现补交; 含用户授权原话/红线判定/三项风险/4处必改要点
+0fe840e test(条3 U7): 新增 SchedulePageDisplacementTest 8 枚钉 — 位移等价/命中等价/布局跳过/裁剪命中出局/源码钉
+a7e0244 perf(条3 U7): 翻页位移改 graphicsLayer 渲染层平移 — 4 处随 rawPx 动态的 offset{} 全改 translationX
+
+ .../app/ui/schedule/SchedulePageImpl.kt            |  97 ++++--
+ .../ui/schedule/SchedulePageDisplacementTest.kt    | 364 +++++++++++++++++++++
+ ...267\245\344\275\234\346\211\213\350\256\260.md" |  12 +
+ 3 files changed, 443 insertions(+), 30 deletions(-)
+
+diff --git a/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt b/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
+index 1fd8e8b..c60832d 100644
+--- a/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
++++ b/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
+@@ -2,21 +2,20 @@ package com.schedulesync.app.ui.schedule
+ 
+ import androidx.compose.animation.core.animate
+ import androidx.compose.foundation.gestures.awaitEachGesture
+ import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.BoxWithConstraints
+ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.fillMaxWidth
+-import androidx.compose.foundation.layout.offset
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.Button
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.SideEffect
+ import androidx.compose.runtime.derivedStateOf
+ import androidx.compose.runtime.getValue
+@@ -24,48 +23,48 @@ import androidx.compose.runtime.movableContentOf
+ import androidx.compose.runtime.mutableFloatStateOf
+ import androidx.compose.runtime.mutableIntStateOf
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
+ import androidx.compose.runtime.rememberCoroutineScope
+ import androidx.compose.runtime.rememberUpdatedState
+ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clipToBounds
++import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.input.pointer.PointerEventPass
+ import androidx.compose.ui.input.pointer.PointerInputChange
+ import androidx.compose.ui.input.pointer.pointerInput
+ import androidx.compose.ui.layout.Layout
+ import androidx.compose.ui.layout.MeasurePolicy
++import androidx.compose.ui.layout.onPlaced
+ import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.platform.LocalView
+ import androidx.compose.ui.platform.testTag
+-import androidx.compose.ui.unit.IntOffset
+ import androidx.compose.ui.unit.dp
+ import com.schedulesync.app.data.CourseEntity
+ import com.schedulesync.app.data.Periods
+ import com.schedulesync.app.data.TeachingWeek
+ import com.schedulesync.app.design.HapticLevel
+ import com.schedulesync.app.design.Haptics
+ import com.schedulesync.app.design.LocalDesignTokens
+ import com.schedulesync.app.design.Motion
+ import com.schedulesync.app.design.SchedulesyncDefaults
+ import com.schedulesync.app.ui.AppState
+ import com.schedulesync.app.ui.EditDraft
+ import com.schedulesync.app.ui.Overlay
+ import com.schedulesync.app.ui.splash.StartupPrep
+ import kotlinx.coroutines.Job
+ import kotlinx.coroutines.launch
+ import java.time.Clock
+ import java.time.LocalDate
+ import kotlin.math.abs
+-import kotlin.math.roundToInt
+ 
+ // ===================== T-06 档 A 翻页纯函数（JVM 可断言，WeekPagerTest 消费） =====================
+ 
+ /**
+  * 轴向决策（§3.1.8 手势冲突处理 / 约束 #4）：**水平 |dx|>|dy| 且过 2dp** 才消费水平方向，
+  * 否则（dy 领先或平手）让给纵向滚动；两轴都没过阈值则继续等（迟滞）。
+  */
+ internal enum class SwipeAxis { HORIZONTAL, VERTICAL, UNDECIDED }
+ 
+ internal fun axisDecision(totalDx: Float, totalDy: Float, thresholdPx: Float): SwipeAxis = when {
+@@ -443,21 +442,23 @@ fun SchedulePageImpl(
+             // BoxWithConstraintsScope 不是 Density，密度取 Local（WeekGrid 同法）
+             val pageDensity = LocalDensity.current
+             val pageWidthDp = maxWidth          // 页宽（Dp）→ 换算 px 供手势/偏移用
+             val pageWidthPx = with(pageDensity) { pageWidthDp.toPx() }
+             val earlierMonday = displayMonday.minusWeeks(1)
+             val laterMonday = displayMonday.plusWeeks(1)
+ 
+             // ---- 条 3 U4（简报 §3.1）：滑动中预组合——越过预触发点即提前组合即将翻入的远页 ----
+             // 判定读「阻尼后显示位移」（与 pageRelease 同一换算口径），经 derivedStateOf 折成
+             // {目标周|null}：rawPx 逐帧变化但目标值稳定 → 只有越过/回落两次跨越才使本作用域失效
+-            // （滑动中的常规帧零重组，offset 仍只走布局）；闩随 displayMonday/页宽/边界谓词变化
++            // （滑动中的常规帧零重组；三槽/预组合槽位移走 graphicsLayer 渲染层平移，不进
++            // layout pass —— 2026-10-03 用户批准的方案 A，原「只走布局」约定经例外裁定取代，
++            // 见 docs/控制器工作手记.md §二·补）；闩随 displayMonday/页宽/边界谓词变化
+             // 重建（翻周提交当帧新闩 armed=false → 创建即在阈值上方不触发 → 预组合不落回松手帧）。
+             val precomposeWeek by remember(displayMonday, canPageEarlier, pageWidthPx) {
+                 val latch = PrecomposeLatch()
+                 derivedStateOf {
+                     val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                     latch.evaluate(
+                         shown,
+                         pageWidthPx,
+                         // 内容右移 = 更早一页露出 → 提交后展示周−1 → 远页 = 展示周−2；边界挡下折 null
+                         if (canPageEarlier) earlierMonday.minusWeeks(1) else null,
+@@ -608,104 +609,140 @@ fun SchedulePageImpl(
+                                 } else {
+                                     velocity.add(change.uptimeMillis, change.position.x)
+                                     rawPx = rawPx + dx
+                                     change.consume()
+                                 }
+                             }
+                         }
+                     },
+             ) {
+                 // 中层：三层页各吃满约束（Box 子项共享父约束，页宽恒为整屏；Row 的主轴空间
+-                // 分配会把第 2/3 页算塌——已实测，故用 Box + 逐页显式 offset）。
+-                // 每页与当页恒差整一屏：无重叠无缝隙。shown 在各页 offset lambda 内算
+-                // → 只走布局，不触发子层重组。
++                // 分配会把第 2/3 页算塌——已实测，故用 Box + 逐页显式位移）。
++                // 每页与当页恒差整一屏：无重叠无缝隙。shown 在各页 graphicsLayer 块内算
++                // → 渲染层平移（translationX，px 浮点），不触发测量/放置、不触发子层重组；
++                // 换算（dampedOffset）与手势判定一字未动 —— 2026-10-03 用户批准的方案 A，
++                // 原「只走布局」设计约定经例外裁定取代（docs/控制器工作手记.md §二·补）。
+                 Box(Modifier.fillMaxSize()) {
+-                    // 三槽结构不动（逐页 offset 只走布局）；槽内改为调用「按周保存的可移动内容」：
++                    // 三槽结构不动（逐页 graphicsLayer 平移）；槽内改为调用「按周保存的可移动内容」：
+                     // 翻周时承载周内容整棵平移到新槽（页内滚动状态跟周走），新邻页从零组合。
+                     if (canPageEarlier) {
+                         Box(
+-                            Modifier.fillMaxSize().offset {
+-                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+-                                IntOffset((shown - pageWidthPx).roundToInt(), 0)
+-                            },
++                            Modifier
++                                .fillMaxSize()
++                                .graphicsLayer {
++                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
++                                    translationX = shown - pageWidthPx
++                                }
++                                .onPlaced { PlacementTrace.onPlaced() },
+                         ) {
+                             SlotPage { pageContent(earlierMonday).invoke() }
+                         }
+                     }
+                     Box(
+-                        Modifier.fillMaxSize().offset {
+-                            val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+-                            IntOffset(shown.roundToInt(), 0)
+-                        },
++                        Modifier
++                            .fillMaxSize()
++                            .graphicsLayer {
++                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
++                                translationX = shown
++                            }
++                            .onPlaced { PlacementTrace.onPlaced() },
+                     ) {
+                         SlotPage { pageContent(displayMonday).invoke() }
+                     }
+                     if (canPageLater) {
+                         Box(
+-                            Modifier.fillMaxSize().offset {
+-                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+-                                IntOffset((shown + pageWidthPx).roundToInt(), 0)
+-                            },
++                            Modifier
++                                .fillMaxSize()
++                                .graphicsLayer {
++                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
++                                    translationX = shown + pageWidthPx
++                                }
++                                .onPlaced { PlacementTrace.onPlaced() },
+                         ) {
+                             SlotPage { pageContent(laterMonday).invoke() }
+                         }
+                     }
+                     // ---- 条 3 U4 预组合槽：滑动中越过预触发点的远页先在此组合（视口外 2 页、
+                     // clipToBounds 不可见）；松手提交当帧周集合平移一格，本槽内容经 movableContent
+                     // 整棵平移进标准槽位（同帧另一侧槽恰在调用同一内容实例，不重建节点/主体）；
+                     // 回弹跌回阈值下方 → 目标归 null → 本槽撤销，条目由 retainAll 裁掉。
+                     val precomposeTarget = precomposeWeek
+                     if (precomposeTarget != null) {
+                         Box(
+-                            Modifier.fillMaxSize().offset {
+-                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+-                                val twoPages = 2f * pageWidthPx
+-                                val shift = if (precomposeTarget.isAfter(displayMonday)) {
+-                                    twoPages
+-                                } else {
+-                                    -twoPages
++                            Modifier
++                                .fillMaxSize()
++                                .graphicsLayer {
++                                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
++                                    val twoPages = 2f * pageWidthPx
++                                    translationX = if (precomposeTarget.isAfter(displayMonday)) {
++                                        shown + twoPages
++                                    } else {
++                                        shown - twoPages
++                                    }
+                                 }
+-                                IntOffset((shown + shift).roundToInt(), 0)
+-                            },
++                                .onPlaced { PlacementTrace.onPlaced() },
+                         ) {
+                             SlotPage { pageContent(precomposeTarget).invoke() }
+                         }
+                     }
+                 }
+             }
+         }
+     }
+ }
+ 
+ /**
+  * 槽侧周页测量计数（评审 I-3.3；FlipTrace/DockTrace 同款 O(1) 计数点，volatile 只读快照、
+  * 主线程单写）——「提交帧布局成本不高于 U5」的**槽侧端到端对账面**：
+  *
+  * - [measureCalls]：三槽 / 预组合槽的承载探针 [SlotPage] 被测量的次数；每次探针测量至多
+  *   伴随一次子测量（同约束的干净页由 Compose 约束缓存跳过）→ 该计数是槽侧页测量的上界口径；
+  * - **提交帧 = 恰三槽各一次**（进入周首次入槽 + 两个迁移周，= U5 现状的提交帧布局成本）；
+- * - 滑动期 `offset {}` 只走 placement、不触发测量 → 常规滑动帧计数不动。
++ * - 滑动期三槽位移走 `graphicsLayer {}`（渲染层平移，不进 layout pass，2026-10-03 方案 A）
++ *   → 常规滑动帧计数不动；「位移帧不重跑 layout」由 [PlacementTrace] 放置回调计数承担。
+  */
+ internal object SlotTrace {
+     @Volatile var measureCalls: Long = 0
+         private set
+ 
+     fun onMeasure() {
+         measureCalls += 1
+     }
+ 
+     /** 测试隔离。 */
+     fun reset() {
+         measureCalls = 0
+     }
+ }
+ 
++/**
++ * 槽侧**放置回调**计数点（U7 布局跳过钉；SlotTrace/DockTrace 同款 O(1) 计数，volatile 只读
++ * 快照、主线程单写）：三槽 / 预组合槽的 `onPlaced` 回调被调用即 +1。
++ *
++ * 口径：该回调只在布局 pass 放置该节点时触发，渲染层平移（`graphicsLayer` 的 translationX）
++ * 不触发放置 → 「位移帧不重跑 layout」的可测面——复位后单次位移帧计数须为 0；任一槽改回
++ * 布局阶段位移（`offset {}`）即逐帧递增，本计数随即红（突变取证见 U7 任务报告）。
++ */
++internal object PlacementTrace {
++    @Volatile var placeCalls: Long = 0
++        private set
++
++    fun onPlaced() {
++        placeCalls += 1
++    }
++
++    /** 测试隔离。 */
++    fun reset() {
++        placeCalls = 0
++    }
++}
++
+ /**
+  * 槽侧承载探针（评审 I-3.3 的测量计数点）：在三槽/预组合槽与其周页之间插一层**透传**
+  * [Layout]（约束、尺寸、放置逐项透传 → 三槽结构与手势层零动），测量策略被调用即 +1。
+  * 组合面不动：周页 movableContent 照常在探针下组合/迁移。
+  */
+ @Composable
+ private fun SlotPage(content: @Composable () -> Unit) {
+     Layout(
+         content = content,
+         measurePolicy = MeasurePolicy { measurables, constraints ->
+diff --git a/android/app/src/test/java/com/schedulesync/app/ui/schedule/SchedulePageDisplacementTest.kt b/android/app/src/test/java/com/schedulesync/app/ui/schedule/SchedulePageDisplacementTest.kt
+new file mode 100644
+index 0000000..7893f51
+--- /dev/null
++++ b/android/app/src/test/java/com/schedulesync/app/ui/schedule/SchedulePageDisplacementTest.kt
+@@ -0,0 +1,364 @@
++package com.schedulesync.app.ui.schedule
++
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.test.junit4.v2.createComposeRule
++import androidx.compose.ui.test.onAllNodesWithTag
++import androidx.compose.ui.test.onRoot
++import androidx.compose.ui.test.performTouchInput
++import androidx.compose.ui.unit.IntSize
++import com.schedulesync.app.design.ScheduleSyncTheme
++import com.schedulesync.app.ui.AppState
++import com.schedulesync.app.ui.Overlay
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNotNull
++import org.junit.Assert.assertTrue
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import java.time.Clock
++import java.time.LocalDate
++import kotlin.math.abs
++import kotlin.math.roundToInt
++
++/**
++ * U7（翻页位移改渲染层变换）的可测钉：三槽/预组合槽位移由布局阶段 `offset {}` 改为
++ * `graphicsLayer { translationX = … }` 后的三面证据——
++ *
++ * 1. **位移等价**：同一 `rawPx` 下屏上位移与 `dampedOffset` 返回值逐像素等价（≤0.5px），
++ *    且与旧 `offset` 的整数放置 `round(shown)` 等价；
++ * 2. **命中等价**：位移非零时点按「视觉位置」命中同一格、点按「未位移的布局位置」不命中该格；
++ *    邻页可视带上的点按落在「画在那里的那一页」（裁剪 + 命中出局的空间关系）；
++ * 3. **布局跳过**：位移帧内槽位放置回调与槽测量计数均为 0（页面确已移动为前提）。
++ *
++ * 换算（[dampedOffset]/[pageRelease]/[dampedOffsetForTarget]）与手势结构本身未动，本类只钉位移的
++ * 作用阶段；真机帧判据见 U7 任务报告。
++ */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [35])
++class SchedulePageDisplacementTest {
++    @get:Rule
++    val rule = createComposeRule()
++
++    /** 2026-09-28 是周一；与既有手势测试同基准（今天 = 第 2 周，首周非边界 → 三槽在场）。 */
++    private val monday = LocalDate.of(2026, 9, 28)
++
++    private lateinit var state: AppState
++
++    private fun setPager() {
++        state = AppState()
++        rule.setContent {
++            ScheduleSyncTheme(darkTheme = false) {
++                SchedulePageImpl(
++                    state = state,
++                    courses = emptyList(),
++                    lastUpdatedLabel = "—",
++                    teachingWeek = 1,
++                    today = monday,
++                    clock = Clock.systemDefaultZone(),
++                    termStartMonday = monday.minusWeeks(1),
++                )
++            }
++        }
++        rule.waitForIdle()
++    }
++
++    private fun rootW(): Int = rule.onRoot().fetchSemanticsNode().size.width
++
++    private fun cellTag(day: Int, p: Int) = "${GridCellTag}_${day}_$p"
++
++    /** 视口内某格子的 root 位置与尺寸（邻页在视口外，按位置排除）。 */
++    private fun viewportCell(day: Int, p: Int): Pair<Offset, IntSize>? {
++        val w = rootW()
++        val nodes = rule.onAllNodesWithTag(cellTag(day, p), useUnmergedTree = true)
++            .fetchSemanticsNodes()
++        val n = nodes.firstOrNull {
++            val x = it.positionInRoot.x
++            x >= -1f && x + it.size.width <= w + 1f
++        } ?: return null
++        return n.positionInRoot to n.size
++    }
++
++    /** 同一 (day,p) 在各页的 root 位置（按 x 升序）。 */
++    private fun allCellPositions(day: Int, p: Int): List<Offset> =
++        rule.onAllNodesWithTag(cellTag(day, p), useUnmergedTree = true)
++            .fetchSemanticsNodes().map { it.positionInRoot }.sortedBy { it.x }
++
++    /** 中页里挑一个 restX∈[0.45W,0.70W] 的格子（位移 10% 屏宽后仍在视口内）。 */
++    private fun pickTarget(): Triple<Int, Int, Pair<Offset, IntSize>> {
++        val w = rootW().toFloat()
++        for (day in 2..6) {
++            for (p in 1..2) {
++                val c = viewportCell(day, p) ?: continue
++                if (c.first.x in 0.45f * w..0.70f * w) return Triple(day, p, c)
++            }
++        }
++        throw AssertionError("找不到合适目标格")
++    }
++
++    /**
++     * 按住位移（不松手）：指针 0 起手后一次 moveTo，`rawPx` 1:1 累计 = 返回的位移量。
++     * 起点/终点均在容器内，速度远低于 800dp/s 越阈判据。
++     */
++    private fun dragHold(fraction: Float): Float {
++        val drag = rootW() * fraction
++        rule.onRoot().performTouchInput {
++            down(Offset(width * 0.15f, height * 0.55f))
++            advanceEventTime(50)
++            moveTo(Offset(width * 0.15f + drag, height * 0.55f))
++        }
++        rule.waitForIdle()
++        return drag
++    }
++
++    /** 位移非零时的单指点按（指针 1，不打断按住的指针 0）。 */
++    private fun tapAt(x: Float, y: Float) {
++        rule.onRoot().performTouchInput {
++            down(1, Offset(x, y))
++            advanceEventTime(60)
++            up(1)
++        }
++        rule.waitForIdle()
++    }
++
++    /** 松开按住的指针（亚阈位移 → M6 回弹，不提交翻周）。 */
++    private fun releaseHeld() {
++        rule.onRoot().performTouchInput { up(0) }
++        rule.waitForIdle()
++    }
++
++    // ---------- 钉 1：位移等价 ----------
++
++    /**
++     * 同一 `rawPx` 下屏上位移 = `dampedOffset` 返回的 px 浮点位移（旧 `offset` 取
++     * `round(shown)` 整数放置，两者逐像素等价，差 ≤0.5px）。
++     * 取 7% 屏宽（320px 屏 → 22.4px，非整数）才有区分度：整数位移下两种实现天然同值。
++     */
++    @Test
++    fun `displacement equivalence - the rendered shift matches the old layout offset within half a pixel`() {
++        setPager()
++        val w = rootW().toFloat()
++        val (day, p, atRest) = pickTarget()
++        val restX = atRest.first.x
++        val drag = dragHold(0.07f)
++        val shown = dampedOffset(drag, w, true, true)
++        val moved = viewportCell(day, p)
++        assertNotNull("位移后目标格须仍在视口内", moved)
++        val delta = moved!!.first.x - restX
++        assertTrue("位移须非零（否则本钉空转），delta=$delta", abs(delta) > 1f)
++        assertEquals("屏上位移须逐像素等于 translationX=$shown", shown, delta, 0.5f)
++        assertEquals(
++            "与旧 offset 整数放置 round(shown)=${shown.roundToInt()} 等价（差 ≤0.5px）",
++            shown.roundToInt().toFloat(),
++            delta,
++            0.5f,
++        )
++        releaseHeld()
++    }
++
++    // ---------- 钉 2：三槽几何（无重叠无缝隙） ----------
++
++    @Test
++    fun `slot geometry - the three pages stay exactly one page apart while displaced`() {
++        setPager()
++        val w = rootW().toFloat()
++        val (day, p, _) = pickTarget()
++        dragHold(0.10f)
++        val xs = allCellPositions(day, p).map { it.x }
++        assertEquals("三槽须同框在场（10% 位移低于 12.5% 预组合阈值 → 恰 3 个副本）", 3, xs.size)
++        assertEquals("早页与当页恒差整一屏（无重叠）", w, xs[1] - xs[0], 0.5f)
++        assertEquals("当页与晚页恒差整一屏（无缝隙）", w, xs[2] - xs[1], 0.5f)
++        releaseHeld()
++    }
++
++    // ---------- 钉 3：命中等价（正向） ----------
++
++    @Test
++    fun `hit test follows the rendered position - a tap at the displaced cell opens that cell`() {
++        setPager()
++        val w = rootW().toFloat()
++        val (day, p, atRest) = pickTarget()
++        val drag = dragHold(0.10f)
++        val shown = dampedOffset(drag, w, true, true)
++        val tapX = atRest.first.x + shown + atRest.second.width / 2f
++        val tapY = atRest.first.y + atRest.second.height / 2f
++        tapAt(tapX, tapY)
++        val overlay = state.overlay
++        assertTrue(
++            "点按视觉中心须命中目标格 day=$day p=$p，实际=$overlay",
++            overlay is Overlay.EditCourse &&
++                overlay.draft.day == day &&
++                overlay.draft.ps == p,
++        )
++        releaseHeld()
++    }
++
++    // ---------- 钉 4：命中等价（反向对照：未位移的布局坐标） ----------
++
++    @Test
++    fun `hit test ignores the untranslated layout position - a tap there opens another cell`() {
++        setPager()
++        val w = rootW().toFloat()
++        val (day, p, atRest) = pickTarget()
++        dragHold(0.10f)
++        val tapX = atRest.first.x + atRest.second.width / 2f
++        val tapY = atRest.first.y + atRest.second.height / 2f
++        tapAt(tapX, tapY)
++        val overlay = state.overlay
++        assertTrue(
++            "未位移坐标不得命中目标格 day=$day p=$p（命中已随渲染层平移），实际=$overlay",
++            overlay is Overlay.EditCourse &&
++                !(overlay.draft.day == day && overlay.draft.ps == p),
++        )
++        releaseHeld()
++    }
++
++    // ---------- 钉 5：布局跳过 ----------
++
++    /**
++     * 位移帧（重组为零、周集合不变）不得触发放置回调与槽测量；前提断言先证明页面确实移动了，
++     * 否则 0/0 只是「什么都没发生」。任一槽改回布局阶段位移（`offset {}`）本钉即红。
++     */
++    @Test
++    fun `layout skipped - a displacement frame places nothing while the pages move`() {
++        setPager()
++        val w = rootW().toFloat()
++        val (day, p, atRest) = pickTarget()
++        val restX = atRest.first.x
++        SlotTrace.reset()
++        PlacementTrace.reset()
++        DockTrace.reset()
++        val drag = dragHold(0.10f)
++        val shown = dampedOffset(drag, w, true, true)
++        val moved = viewportCell(day, p)
++        assertNotNull("位移后目标格须仍在视口内", moved)
++        val delta = moved!!.first.x - restX
++        assertTrue(
++            "前提：位移帧内页面确已移动（delta=$delta shown=$shown）",
++            abs(delta - shown) <= 0.5f && abs(delta) > 1f,
++        )
++        assertEquals("位移帧不得触发放置回调（不进 layout pass）", 0L, PlacementTrace.placeCalls)
++        assertEquals("位移帧不得触发槽测量", 0L, SlotTrace.measureCalls)
++        assertEquals("位移帧不得触发停靠容器测量", 0L, DockTrace.measureCalls)
++        releaseHeld()
++    }
++
++    // ---------- 钉 6：计数点活性（防钉 5 空转） ----------
++
++    @Test
++    fun `placement counter is live - the three slots count their initial placement`() {
++        PlacementTrace.reset()
++        setPager()
++        assertTrue(
++            "计数点须活着：三槽初始放置应计 ≥3 次（实测=${PlacementTrace.placeCalls}），" +
++                "否则钉 5 的 0 只是接线缺失",
++            PlacementTrace.placeCalls >= 3,
++        )
++    }
++
++    // ---------- 钉 7：裁剪与命中出局（邻页可视带） ----------
++
++    /**
++     * 位移 10% 屏宽时，容器左侧可视带画的是**早页**（当页被推到 shown 之后）。在该带内点按，
++     * 命中的必须是「按布局坐标 + 公式位移推算出来的那一页那一格」——
++     * 若命中仍按布局坐标走（层变换不作用于命中），三层槽的布局区间都是 [0,W]、最上层晚页会
++     * 全盘接管命中 → 本钉红。
++     */
++    @Test
++    fun `clipped hit test - a tap over the neighbour band lands on the page drawn there`() {
++        setPager()
++        val w = rootW().toFloat()
++        val (day, p, atRest) = pickTarget()
++        val y = atRest.first.y + atRest.second.height / 2f
++        // 静止时采集当页 7 天同排格子的布局位置（静止 translation=0 → 即布局坐标）
++        val restBounds = (1..7).mapNotNull { d ->
++            viewportCell(d, p)?.let { d to (it.first.x to it.second.width.toFloat()) }
++        }
++        assertEquals("七天同排格子须齐（否则本钉空转）", 7, restBounds.size)
++        val drag = dragHold(0.10f)
++        val shown = dampedOffset(drag, w, true, true)
++        // 早页可视带 screen = layout - W + shown；取带内落在某格中的一个布局点
++        val bandLo = w - shown + 2f
++        val hit = restBounds.firstOrNull { (_, b) ->
++            val (left, cw) = b
++            left + 2f < w && left + cw - 2f > bandLo
++        } ?: throw AssertionError("可视带内找不到格子（bandLo=$bandLo）")
++        val (expectedDay, b) = hit
++        val layoutX = maxOf(b.first + 2f, bandLo + 1f)
++        assertTrue("布局点须落在该格内", layoutX < b.first + b.second - 2f)
++        val tapX = layoutX - w + shown
++        assertTrue("点按点须在容器内 tapX=$tapX", tapX > 1f && tapX < w - 1f)
++        tapAt(tapX, y)
++        val overlay = state.overlay
++        assertTrue(
++            "可视带上的点按须命中「画在那里的那一页」的格子 day=$expectedDay p=$p，实际=$overlay",
++            overlay is Overlay.EditCourse &&
++                overlay.draft.day == expectedDay &&
++                overlay.draft.ps == p,
++        )
++        releaseHeld()
++    }
++
++    // ---------- 钉 8：源码面（4 处全改 + 裁剪容器 + 档 A 判定块在场） ----------
++
++    @Test
++    fun `source pin - four dynamic slots translate through graphicsLayer and the container clips`() {
++        val src = schedulePageSource()
++        assertTrue("翻页容器须保留 clipToBounds（露边裁剪面不动）", src.contains(".clipToBounds()"))
++
++        val region = src
++            .substringAfter("三槽结构不动")
++            .substringBefore("SlotPage { pageContent(precomposeTarget)")
++        assertEquals("槽位区 graphicsLayer 位移点恰 4 处", 4, Regex("graphicsLayer \\{").findAll(region).count())
++        assertFalse("槽位区不得再有布局阶段位移 offset（漏一处 layout pass 仍会整段执行）", region.contains(".offset {"))
++        assertFalse("本文件动态位移点全部改完（静态 -1e6px 停靠位移在 PreassembleDock.kt）", src.contains(".offset {"))
++
++        assertEquals("早页位移式", 1, src.lines().count { it.trim() == "translationX = shown - pageWidthPx" })
++        assertEquals("当页位移式", 1, src.lines().count { it.trim() == "translationX = shown" })
++        assertEquals("晚页位移式", 1, src.lines().count { it.trim() == "translationX = shown + pageWidthPx" })
++        assertTrue(
++            "预组合槽位移式（±2 屏）",
++            src.contains("shown + twoPages") && src.contains("shown - twoPages"),
++        )
++        assertEquals(
++            "dampedOffset 换算原样保留（槽位区 4 处调用参数逐字一致）",
++            4,
++            region.lines().count {
++                it.trim() == "val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)"
++            },
++        )
++
++        // 档 A 手势结构/判定块在场（逐字节 diff 证据见任务报告）
++        assertTrue("手势监听循环在场", src.contains("awaitEachGesture {"))
++        assertTrue("release 判定在场", src.contains("val rel = pageRelease("))
++        assertTrue("反解补偿在场", src.contains("dampedOffsetForTarget("))
++        assertTrue("轴向判定在场", src.contains("axisDecision(totalDx, totalDy, thresholdPx)"))
++
++        // 静态停靠位移（另文件）不动
++        val dock = sourceOf("PreassembleDock.kt")
++        assertTrue(
++            "停靠容器静态 -1e6px 位移不动",
++            dock.contains(".offset { IntOffset(DockOffscreenOffsetPx, 0) }"),
++        )
++    }
++
++    // ---------- 夹具 ----------
++
++    /** 从测试工作目录向上找 SchedulePageImpl 同目录下的源文件（与 SchedulePageGestureTest 同法）。 */
++    private fun sourceOf(fileName: String): String {
++        var dir: java.io.File? = java.io.File(".").absoluteFile
++        repeat(7) {
++            if (dir == null) return@repeat
++            val rel = "src/main/java/com/schedulesync/app/ui/schedule/$fileName"
++            listOf(java.io.File(dir, rel), java.io.File(dir, "app/$rel")).forEach { f ->
++                if (f.exists()) return f.readText()
++            }
++            dir = dir.parentFile
++        }
++        throw AssertionError("找不到 $fileName（工作目录 ${java.io.File(".").absolutePath}）")
++    }
++
++    private fun schedulePageSource(): String = sourceOf("SchedulePageImpl.kt")
++}
+diff --git "a/docs/\346\216\247\345\210\266\345\231\250\345\267\245\344\275\234\346\211\213\350\256\260.md" "b/docs/\346\216\247\345\210\266\345\231\250\345\267\245\344\275\234\346\211\213\350\256\260.md"
+index 8b82cee..e47ac01 100644
+--- "a/docs/\346\216\247\345\210\266\345\231\250\345\267\245\344\275\234\346\211\213\350\256\260.md"
++++ "b/docs/\346\216\247\345\210\266\345\231\250\345\267\245\344\275\234\346\211\213\350\256\260.md"
+@@ -21,20 +21,32 @@
+ 2. **每批 APK 真机验收由用户自己操作**：我构建出 APK 微信发给他，他自己装、自己测，**结果全部由他反馈给我**（截图/文字），我记入 `docs/测试/真实测试文档.md` 第 3 轮区。**不要要求用户为验收插线**。
+ 3. 条1 打点审计结论（A 批，零改动）：三段打点 + TTFD 已就位（tag `StartupTrace`）；口径缺口=Application/Activity 两段时间轴不一致，logcat 三段不可直接相加，读数以 `am start -W` 的 TotalTime 为总时长；主源码无 `runBlocking`/`Thread.sleep`，未拿到读数前不动。
+ 
+ 复测命令（读数回填时用）：
+ ```
+ adb logcat -s StartupTrace
+ adb shell am start -W -S com.schedulesync.app.debug/com.schedulesync.app.MainActivity
+ ```
+ 回填项：`AppContainer init` / `first composition` / `bootstrap` / `TotalTime`（+`FullyDrawnTime`）。
+ 
++## 二·补 重大例外裁定记录（持续追加）
++
++**2026-10-03 · 方案 A：翻页位移 `offset` → `graphicsLayer`（用户已批准）**
++- **背景**：10-03 手机端 trace 定位滑动顿挫剩余根因 = 翻页帧**布局遍历 42.6ms（占 90%）**，文本/重组已不是瓶颈（分别 4.1ms/0.3ms）。
++- **改动**：`SchedulePageImpl.kt` 中**全部 4 处随 `rawPx` 动态变化的 `Modifier.offset {}`**（三槽 行626/635/644 + U4 预组合槽 行659）→ `Modifier.graphicsLayer { translationX = ... }`，位移从布局阶段移到渲染层合成。
++- **红线判定（用户问过、已当面讲清）**：
++  - ✅ **不碰档A 手势结构红线**（交接文档 §4「整页跟手/阈值/spring(400)/轴向仲裁」+ 历次简报枚举 `axisDecision`/`pageRelease`/`dampedOffset`/`dampedOffsetForTarget`/`PageCommit*`/`awaitEachGesture`/`Motion.kt`）——`dampedOffset` 照用、换算与判定完全不变；
++  - ⚠️ **碰既有设计注释约定** `SchedulePageImpl.kt:458-461`「shown 在各页 offset lambda 内算 → 只走布局，不触发子层重组」——**属例外裁定，经用户 2026-10-03 明确批准**（原话「批准方案a，你可以开始做了」）。
++- **用户澄清时的关键认知**：graphicsLayer **不是截图贴图**，内容仍每帧实时绘制（非冻结）；省掉的是「每帧量尺寸摆位置」的 layout pass。
++- **必须验证的三项风险**：① 命中测试（点格子/长按拖拽落点/页内纵滚）② 裁剪（翻页不露边、外层 `clipToBounds` 行442）③ 停靠 17 页（`PreassembleDock` 依赖 clipToBounds 裁剪 + 命中出局）。
++- **技术要点**：**4 处必须全改**——只要树中存在随帧变化的 offset，layout pass 就整段执行，漏一处收益归零；静态 offset（停靠容器 -1e6px 固定值）不触发每帧 invalidate，可不动。
++
+ ## 三、当前现场状态（2026-09-29 14:5x 记）
+ 
+ - 分支 `upgrade/batch-a`（自 `059b4da` 切出），树净、stash 空、`server/` 零改动；local main=`059b4da` **领先 origin/main `21b6a9d` 3 个 docs commit 未 push**（随本批合并一并 push）。
+ - 测试：升级前基线 293/36/0；A 批终值 **300/36/0**（条2 +0 / 条3 +5 / 条4 +4 / 条8 −2），XML mtime 14:02。
+ - A 批实现者 `deleg_ff4cfa5a` 已停止并交卷（报告 14:04，4 个 commit：`56f79c2` 条2、`829bc4e` 条3、`8f2cf27` 条4、`fcd18e5` 条8；条1 零改动）。
+ - 评审包 `review-main..UA.diff`（2064 行）已打；独立评审 `deleg_2365289b` 进行中。
+ 
+ ## 四、批次队列与红线（沿用交接文档，此处只放指针）
+ 
+ - 需求权威：`docs/REQUIREMENTS.md §10 / §10.2`（逐字）；队列 A→B→C→D，详见交接文档 §2。

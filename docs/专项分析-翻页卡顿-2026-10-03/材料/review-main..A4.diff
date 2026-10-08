@@ -1,0 +1,703 @@
+6f1640f feat(条3 U4 主修): 滑动中预组合接线——derivedStateOf 读阻尼后显示位移(与 pageRelease 同口径)折 {目标周|null} + 第4预组合槽(视口外2页, 松手提交经 movableContent 平移进标准槽) + retainAll 下移至同作用域并把活跃预组合目标纳入窗口(静止3条/滑动至多4条); 翻周提交当帧闩重建即静默→松手帧只剩既有提交+振动 5~7ms; FlipTrace 4钉(松手前组合+快照次序 instance/body 先于 commit/8%阈下零组合/15%回弹+数据换表不重建/第一周边界挡下); 实测 39 suites/330 tests/0 fail
+140a83b feat(条3 U4): 预组合闩 PrecomposeLatch + 预触发点常量 PagePrecomposeWidthFraction=提交阈值一半(12.5% 屏宽, KDoc 论证早/中/晚取值与速度甩动盲区); 纯状态机 armed/fired——创建即在阈值上方不触发(防预组合落回松手当帧)/越过后驻留同值/回落清空重武装/边界 null 目标; 8 钉(阈值对偶/驻留/反向重触发/创建保护/边界恢复/退化输入/常量口径); 实测 39 suites/326 tests/0 fail
+1a36260 test/chore(条3 捎带): 评审 Minor×3——FlipTraceTest 补 MaxRecords=64 字面量断言(注入88次与常量脱钩) + probe 补组合计数断言(instances/bodies=1 且为晚一页) + WeekCourseCache.warm KDoc 措辞与实现同口径; 实测 38 suites/318 tests/0 fail
+dfa34d3 docs: 回填 2026-09-30 条3 修复包真机帧复测证据(工作区既有内容随分支收录, 供 U4 预组合取据)
+
+ .../app/ui/schedule/SchedulePageImpl.kt            | 114 +++++++++++++-
+ .../app/ui/schedule/WeekCourseCache.kt             |   3 +-
+ .../schedulesync/app/ui/schedule/FlipTraceTest.kt  | 174 ++++++++++++++++++++-
+ .../app/ui/schedule/PrecomposeLatchTest.kt         | 142 +++++++++++++++++
+ ...265\213\350\257\225\346\226\207\346\241\243.md" |  25 +++
+ 5 files changed, 452 insertions(+), 6 deletions(-)
+
+diff --git a/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt b/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
+index 8906cd8..e59b0cf 100644
+--- a/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
++++ b/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
+@@ -11,20 +11,21 @@ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.offset
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.Button
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.SideEffect
++import androidx.compose.runtime.derivedStateOf
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.movableContentOf
+ import androidx.compose.runtime.mutableFloatStateOf
+ import androidx.compose.runtime.mutableIntStateOf
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
+ import androidx.compose.runtime.rememberCoroutineScope
+ import androidx.compose.runtime.rememberUpdatedState
+ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Alignment
+@@ -220,20 +221,81 @@ internal class FlingVelocity {
+         val first = samples.first()
+         val last = samples.last()
+         val dtMillis = last.first - first.first
+         if (dtMillis <= 0L) return 0f
+         return (last.second - first.second) * 1000f / dtMillis
+     }
+ }
+ 
+ // ====================================================================================================
+ 
++/**
++ * 条 3 U4 **预组合触发点** = 提交阈值 [PageCommitWidthFraction] 的一半（12.5% 屏宽，
++ * 简报 §3.1 建议口径；真机可调）。
++ *
++ * 取值理由（滑动帧实测基线 ~6ms，16.7ms 帧预算下松手帧只剩 ~10ms，而新邻页从零组合
++ * 实测 25~61ms / 均值 ~37ms，必须挪进滑动过程）：
++ * - **取一半（12.5%）**：越过它意味着本次手势已朝一个方向走出可观位移、大概率会提交
++ *   （距 25% 硬阈值还剩一半行程），提前组合的命中率高、回弹白付的组合少；且 12.5% 处
++ *   离松手仍有 ≥12.5% 屏宽的行程——慢滑 400ms/50% 全程约剩 100ms（~6 帧）把组合帧推离
++ *   松手当帧，滑动前段吸收（该帧 = 6ms 基线 + ~37ms 组合，代价落在滑动早段而非松手/归位帧）。
++ * - **更早（如刚锁轴即组合）**：方向未稳，手指常「先向一侧试探再反向」，会组合错页并反向
++ *   再付一次 37ms（最坏 74ms），表条目还反复进出；阈值化让方向在位移上自证。
++ * - **更晚（如 20%）**：离松手太近，快速甩动常在越过预触发点后 1~2 帧内松手，组合来不及
++ *   在滑动帧完成、退化回松手当帧组合（现状）；阈值越低越早启动、命中窗口越宽。
++ * - **速度越阈的甩动**（位移 < 12.5% 即提交）本方案覆盖不到：手势层速度样本在监听循环内
++ *   （档 A 冻结、不可外读），该类松手仍按现状在松手当帧组合——列入报告顾虑清单。
++ */
++internal const val PagePrecomposeWidthFraction: Float = PageCommitWidthFraction / 2f
++
++/**
++ * 预组合闩（条 3 U4，纯状态机、JVM 可断言——PrecomposeLatchTest 消费）：
++ * 把「显示位移是否越过预触发点」折成 `{提前组合的目标周 | null}`，供组合侧决定预组合槽
++ * 是否在场。
++ *
++ * 状态机（两个实例字段，闩实例由组合侧 `remember` 持有、键变化即重建）：
++ * - [armed] = 是否已观察到一次「阈值下方」（初值 false：**创建即在阈值上方不得触发**——
++ *   提交补偿会把显示位移平移到阈值上方，若创建即可触发，预组合会精确落回松手当帧，
++ *   正是本任务要消灭的场景；须先跌回阈值下方重新武装）；
++ * - [fired] = 越过时锁定的目标周——**驻留阈值上方期间逐帧返回同一值**（值稳定 → 组合侧
++ *   只在越过那帧失效一次，不逐帧重组），跌回下方即清空（允许反向/新手势重新触发）。
++ *
++ * 输入 = 阻尼后显示位移；被边界挡住的方向由调用点折成 null 目标（越过但不产出周）。
++ */
++internal class PrecomposeLatch {
++    private var armed: Boolean = false
++    private var fired: LocalDate? = null
++
++    /**
++     * 逐帧求值：[shown] = 阻尼后显示位移，[widthPx] = 页宽，
++     * [earlierTarget]/[laterTarget] = 更早/更晚方向的远页（提交后展示周 ∓2；被边界挡住
++     * 的方向传 null）。返回应提前组合的周，或 null。
++     */
++    internal fun evaluate(
++        shown: Float,
++        widthPx: Float,
++        earlierTarget: LocalDate?,
++        laterTarget: LocalDate?,
++    ): LocalDate? {
++        if (widthPx <= 0f) return null
++        if (kotlin.math.abs(shown) < widthPx * PagePrecomposeWidthFraction) {
++            armed = true
++            fired = null
++            return null
++        }
++        if (!armed) return fired
++        armed = false
++        fired = if (shown > 0f) earlierTarget else laterTarget
++        return fired
++    }
++}
++
+ /**
+  * 课表页实现（Task 9；T-06 档 A 整页跟手翻页收口）：数据由 Task 11 宿主注入，本页纯展示 + 手势。
+  *
+  * 注记收敛：① Overlay.CourseDetail/EditCourse FQN；② 顶栏周数按展示周
+  * `TeachingWeek.weekNumberOn(displayMonday, termStartMonday)` 计算（签名加
+  * termStartMonday）；⑥ **T-06 落地**：横滑从「单层 offset 平移」升级为档 A——
+  * 早/当/晚**三张完整 WeekGrid 同帧在场**、随手指 1:1 平移（有效位移经 [dampedOffset]），
+  * 松手按「25% 屏宽或 800dp/s」判定（[pageRelease]），越阈 **当帧翻周**——周数据与顶栏
+  * 「第 x 周」标签在松手判定瞬间一并提交（位移经 [dampedOffsetForTarget] 补偿，屏上像素
+  * 逐点等价），随后 `Motion.PageSettle`（M6）带释放初速归位到 0 + `haptic(LIGHT)`；
+@@ -302,24 +364,22 @@ fun SchedulePageImpl(
+     // - 新邻页从零组合（每翻周恰一次），离场周条目立即丢弃 → 表恒 ≤3 条，无界增长不可能；
+     // - 参数一律经 rememberUpdatedState 读最新值：courses 变更（新增/编辑/删除/同步覆盖）
+     //   会触发内容重组重过滤，绝不返回陈旧课表（正确性红线，测试钉住）。
+     val latestCourses by rememberUpdatedState(courses)
+     val latestToday by rememberUpdatedState(today)
+     val latestClock by rememberUpdatedState(clock)
+     val latestTermStart by rememberUpdatedState(termStartMonday)
+     val latestState by rememberUpdatedState(state)
+     val latestHaptics by rememberUpdatedState(haptics)
+     val weekPages = remember { mutableMapOf<LocalDate, @Composable () -> Unit>() }
+-    // 离场周即弃（其内容已不在任何槽被调用）→ 条目表有界（当前窗口三周）
+-    weekPages.keys.retainAll(
+-        setOf(displayMonday.minusWeeks(1), displayMonday, displayMonday.plusWeeks(1)),
+-    )
++    // 离场周即弃的 retainAll 已随预组合决策下移到翻页容器作用域（裁剪须与预组合目标同源同帧读取，
++    // 见 BoxWithConstraints 内 U4 段）——本表因此恒有界：静止 3 条、滑动中至多 +1 条预组合目标。
+     fun pageContent(week: LocalDate): @Composable () -> Unit = weekPages.getOrPut(week) {
+         movableContentOf {
+             WeekPage(
+                 monday = week,
+                 termStartMonday = latestTermStart,
+                 courses = latestCourses,
+                 today = latestToday,
+                 clock = latestClock,
+                 state = latestState,
+                 haptics = latestHaptics,
+@@ -371,20 +431,45 @@ fun SchedulePageImpl(
+ 
+         // ---- 档 A 翻页容器（§3.1.8 落点：Box(weight 1f) + 三层页随手指 1:1） ----
+         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+             // BoxWithConstraintsScope 不是 Density，密度取 Local（WeekGrid 同法）
+             val pageDensity = LocalDensity.current
+             val pageWidthDp = maxWidth          // 页宽（Dp）→ 换算 px 供手势/偏移用
+             val pageWidthPx = with(pageDensity) { pageWidthDp.toPx() }
+             val earlierMonday = displayMonday.minusWeeks(1)
+             val laterMonday = displayMonday.plusWeeks(1)
+ 
++            // ---- 条 3 U4（简报 §3.1）：滑动中预组合——越过预触发点即提前组合即将翻入的远页 ----
++            // 判定读「阻尼后显示位移」（与 pageRelease 同一换算口径），经 derivedStateOf 折成
++            // {目标周|null}：rawPx 逐帧变化但目标值稳定 → 只有越过/回落两次跨越才使本作用域失效
++            // （滑动中的常规帧零重组，offset 仍只走布局）；闩随 displayMonday/页宽/边界谓词变化
++            // 重建（翻周提交当帧新闩 armed=false → 创建即在阈值上方不触发 → 预组合不落回松手帧）。
++            val precomposeWeek by remember(displayMonday, canPageEarlier, pageWidthPx) {
++                val latch = PrecomposeLatch()
++                derivedStateOf {
++                    val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
++                    latch.evaluate(
++                        shown,
++                        pageWidthPx,
++                        // 内容右移 = 更早一页露出 → 提交后展示周−1 → 远页 = 展示周−2；边界挡下折 null
++                        if (canPageEarlier) earlierMonday.minusWeeks(1) else null,
++                        // 内容左移 = 更晚一页露出 → 提交后展示周+1 → 远页 = 展示周+2
++                        if (canPageLater) laterMonday.plusWeeks(1) else null,
++                    )
++                }
++            }
++            // 离场周即弃（其内容已不在任何槽被调用）→ 条目表恒有界：窗口 = 当前三周 +
++            // 活跃预组合目标（回弹/提交后目标归 null，裁剪即回到三周窗口）
++            weekPages.keys.retainAll(
++                setOfNotNull(earlierMonday, displayMonday, laterMonday, precomposeWeek),
++            )
++
+             Box(
+                 Modifier
+                     .fillMaxSize()
+                     // today/termStartMonday 进 key：这两者决定边界谓词，变化时重建手势闭包；
+                     // weekOffset 不进 key（读取走状态委托，release 时取的都是现值），
+                     // 避免每次翻周打断正在监听的手势。
+                     .pointerInput(today, termStartMonday) {
+                         // 轴向锁定阈值按当前 density 换算（pointerInput scope 是 Density）
+                         val thresholdPx = with(density) { AxialLockThresholdDp.dp.toPx() }
+                         // 松手落点：越阈→当帧翻周 + M6 带初速归位；边界→M9 归位；否则→M6 回弹
+@@ -532,20 +617,41 @@ fun SchedulePageImpl(
+                     if (canPageLater) {
+                         Box(
+                             Modifier.fillMaxSize().offset {
+                                 val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
+                                 IntOffset((shown + pageWidthPx).roundToInt(), 0)
+                             },
+                         ) {
+                             pageContent(laterMonday).invoke()
+                         }
+                     }
++                    // ---- 条 3 U4 预组合槽：滑动中越过预触发点的远页先在此组合（视口外 2 页、
++                    // clipToBounds 不可见）；松手提交当帧周集合平移一格，本槽内容经 movableContent
++                    // 整棵平移进标准槽位（同帧另一侧槽恰在调用同一内容实例，不重建节点/主体）；
++                    // 回弹跌回阈值下方 → 目标归 null → 本槽撤销，条目由 retainAll 裁掉。
++                    val precomposeTarget = precomposeWeek
++                    if (precomposeTarget != null) {
++                        Box(
++                            Modifier.fillMaxSize().offset {
++                                val shown = dampedOffset(rawPx, pageWidthPx, canPageEarlier, canPageLater)
++                                val twoPages = 2f * pageWidthPx
++                                val shift = if (precomposeTarget.isAfter(displayMonday)) {
++                                    twoPages
++                                } else {
++                                    -twoPages
++                                }
++                                IntOffset((shown + shift).roundToInt(), 0)
++                            },
++                        ) {
++                            pageContent(precomposeTarget).invoke()
++                        }
++                    }
+                 }
+             }
+         }
+     }
+ }
+ 
+ /**
+  * 一页周网格（档 A 的一页）：本页课按展示周过滤，手势回调与旧单页实现逐条等价
+  * （tap 建课/tap 详情/长按拖拽落定，haptic SUCCESS/MEDIUM 原样，约束 #3）。
+  * [onLongPressClaim] = 子层长按拖拽起手时通知手势层（三手势仲裁用，不做其它事）。
+diff --git a/android/app/src/main/java/com/schedulesync/app/ui/schedule/WeekCourseCache.kt b/android/app/src/main/java/com/schedulesync/app/ui/schedule/WeekCourseCache.kt
+index 429d4ef..9f70cf0 100644
+--- a/android/app/src/main/java/com/schedulesync/app/ui/schedule/WeekCourseCache.kt
++++ b/android/app/src/main/java/com/schedulesync/app/ui/schedule/WeekCourseCache.kt
+@@ -46,21 +46,22 @@ internal object WeekCourseCache {
+                 source = courses
+             }
+             entries[weekNumber]?.let { return it }
+             val fresh = visibleInWeek(courses, weekNumber)
+             entries[weekNumber] = fresh
+             return fresh
+         }
+     }
+ 
+     /**
+-     * 提前预存 [centerWeek]±2 窗口（翻周时直接命中）；返回实际入表的周数。
++     * 提前预存 [centerWeek]±2 窗口（翻周时直接命中）；返回本次处理的正周次数量——
++     * 已命中预存的周同样计数、非正周次（开学前）跳过不计（与实现逐行同口径）。
+      * O(5×filter)、微秒级，单次调用不构成帧成本。
+      */
+     fun warm(courses: List<CourseEntity>, centerWeek: Int): Int {
+         var warmed = 0
+         for (delta in -2..2) {
+             val w = centerWeek + delta
+             if (w <= 0) continue
+             visible(courses, w)
+             warmed++
+         }
+diff --git a/android/app/src/test/java/com/schedulesync/app/ui/schedule/FlipTraceTest.kt b/android/app/src/test/java/com/schedulesync/app/ui/schedule/FlipTraceTest.kt
+index 145f870..6bdc593 100644
+--- a/android/app/src/test/java/com/schedulesync/app/ui/schedule/FlipTraceTest.kt
++++ b/android/app/src/test/java/com/schedulesync/app/ui/schedule/FlipTraceTest.kt
+@@ -1,17 +1,20 @@
+ package com.schedulesync.app.ui.schedule
+ 
+ import androidx.compose.ui.geometry.Offset
+ import androidx.compose.ui.test.junit4.v2.createComposeRule
+ import androidx.compose.ui.test.onRoot
+ import androidx.compose.ui.test.performTouchInput
+ import androidx.compose.ui.test.swipe
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.setValue
+ import com.schedulesync.app.design.ScheduleSyncTheme
+ import com.schedulesync.app.ui.AppState
+ import org.junit.Assert.assertEquals
+ import org.junit.Assert.assertTrue
+ import org.junit.Before
+ import org.junit.Rule
+ import org.junit.Test
+ import org.junit.runner.RunWith
+ import org.robolectric.RobolectricTestRunner
+ import org.robolectric.annotation.Config
+@@ -87,20 +90,28 @@ class FlipTraceTest {
+         val instances = recordsOf(FlipTrace.Kind.PAGE_INSTANCE)
+         val bodies = recordsOf(FlipTrace.Kind.PAGE_BODY)
+         val commits = recordsOf(FlipTrace.Kind.COMMIT)
+         println(
+             "PROBE commits=${commits.map { it.dir to it.monday }}" +
+                 " instances=${instances.map { it.monday }} bodies=${bodies.map { it.monday }}",
+         )
+         assertEquals("翻周恰记一次提交", 1, commits.size)
+         assertEquals("提交方向 = 下一周", 1, commits.single().dir)
+         assertEquals("提交后展示周一 = 2026-10-05", LocalDate.of(2026, 10, 5), commits.single().monday)
++        // 探针即钉（评审 Minor#2：名字写 composition counts，断言就真的对组合计数下结论）
++        assertEquals("一次越阈翻周只新建一个周页节点", 1, instances.size)
++        assertEquals("一次越阈翻周只执行一个周页主体", 1, bodies.size)
++        assertEquals(
++            "新邻页 = 提交后的晚一页（2026-10-12）",
++            listOf(LocalDate.of(2026, 10, 12)),
++            instances.map { it.monday },
++        )
+     }
+ 
+     // ---------- 提交事件 ----------
+ 
+     @Test
+     fun `commit record - crossing swipe logs the new week exactly once`() {
+         setPager()
+         FlipTrace.reset()
+         slowSwipeLeft(fraction = 0.5f)
+         val commits = recordsOf(FlipTrace.Kind.COMMIT)
+@@ -158,25 +169,186 @@ class FlipTraceTest {
+         FlipTrace.reset()
+         slowSwipeLeft(fraction = 0.5f)
+         val bodies = recordsOf(FlipTrace.Kind.PAGE_BODY)
+         assertEquals(
+             "翻周当帧只应执行新邻页主体（复用页主体整段跳过）：实际=$bodies",
+             listOf(LocalDate.of(2026, 10, 12)),
+             bodies.map { it.monday },
+         )
+     }
+ 
++    // ---------- 主修钉（U4）：滑动中预组合——新邻页组合挪出松手当帧 ----------
++
++    /**
++     * 核心行为：位移越过预触发点（12.5% 屏宽）即提前组合即将翻入的远页——**松手前**
++     * `page instance`/`page body` 已落盘；松手提交只补记一条 `commit`，远页跨槽平移
++     * 不再重建节点/主体（组合事件在快照中的次序先于提交）。
++     */
++    @Test
++    fun `precompose - the entering page builds while the finger is still down before commit`() {
++        setPager()
++        FlipTrace.reset()
++        rule.onRoot().performTouchInput {
++            down(Offset(width - width * 0.1f, height * 0.55f))
++        }
++        rule.onRoot().performTouchInput {
++            moveTo(Offset(width - width * 0.1f - width * 0.3f, height * 0.55f))
++        }
++        rule.waitForIdle()
++        assertEquals(
++            "松手前（越过 12.5% 预触发点）就应组合远页节点 2026-10-12：实际=${
++                recordsOf(FlipTrace.Kind.PAGE_INSTANCE).map { it.monday }
++            }",
++            listOf(LocalDate.of(2026, 10, 12)),
++            recordsOf(FlipTrace.Kind.PAGE_INSTANCE).map { it.monday },
++        )
++        assertEquals(
++            "松手前就应执行远页主体",
++            listOf(LocalDate.of(2026, 10, 12)),
++            recordsOf(FlipTrace.Kind.PAGE_BODY).map { it.monday },
++        )
++        assertTrue("手指未抬起 → 不得有提交记录", recordsOf(FlipTrace.Kind.COMMIT).isEmpty())
++
++        // 抬手前把事件时钟推后 600ms：尾窗内无速度样本 → 提交只由 30% 位移驱动（口径确定）
++        rule.onRoot().performTouchInput {
++            advanceEventTime(600)
++            up()
++        }
++        rule.waitForIdle()
++        assertEquals("松手越阈提交恰一条", 1, recordsOf(FlipTrace.Kind.COMMIT).size)
++        assertEquals(
++            "快照次序 = 组合先于提交（预组合已把成本挪出松手当帧）：实际=${
++                FlipTrace.snapshot().map { it.kind }
++            }",
++            listOf(FlipTrace.Kind.PAGE_INSTANCE, FlipTrace.Kind.PAGE_BODY, FlipTrace.Kind.COMMIT),
++            FlipTrace.snapshot().map { it.kind },
++        )
++        assertEquals("提交后远页跨槽平移，节点不得重建", 1, recordsOf(FlipTrace.Kind.PAGE_INSTANCE).size)
++        assertEquals("提交后主体不得重跑", 1, recordsOf(FlipTrace.Kind.PAGE_BODY).size)
++    }
++
++    /** 阈值下（8% < 12.5%）慢滑不预组合；松手回弹也无任何组合与提交（不白付 37ms）。 */
++    @Test
++    fun `precompose - a sub pretrigger drag composes nothing at all`() {
++        setPager()
++        FlipTrace.reset()
++        slowSwipeLeft(fraction = 0.08f)     // 与既有 sub-threshold 钉同口径：8% 位移 + 低速 → 回弹
++        assertTrue(
++            "阈值下方全程不得预组合节点",
++            recordsOf(FlipTrace.Kind.PAGE_INSTANCE).isEmpty(),
++        )
++        assertTrue("回弹后无主体执行", recordsOf(FlipTrace.Kind.PAGE_BODY).isEmpty())
++        assertTrue("未越 25% 提交阈值 → 无提交", recordsOf(FlipTrace.Kind.COMMIT).isEmpty())
++    }
++
++    /**
++     * 回弹路径 + 表窗口钉：越过预触发点（15%）但未到 25% 提交阈值 → 松手回弹、不提交；
++     * 预组合页在**表窗口内**保留——期间课表数据换新 List 实例（body 重跑）不得把它逐出
++     * 重建（若 retainAll 窗口漏掉预组合目标，数据变更当帧会把它踢出表 → 重新 getOrPut
++     * 组合第二次节点 → 本钉 instance 计数变 2）。
++     */
++    @Test
++    fun `precompose - the built page stays in the week table across a data swap and a rebound`() {
++        var courses by androidx.compose.runtime.mutableStateOf(listOf(course(1, "初始课")))
++        rule.setContent {
++            ScheduleSyncTheme(darkTheme = false) {
++                SchedulePageImpl(
++                    state = AppState(),
++                    courses = courses,
++                    lastUpdatedLabel = "—",
++                    teachingWeek = 1,
++                    today = monday,
++                    clock = Clock.systemDefaultZone(),
++                    termStartMonday = monday.minusWeeks(1),
++                )
++            }
++        }
++        rule.waitForIdle()
++        FlipTrace.reset()
++        rule.onRoot().performTouchInput {
++            down(Offset(width - width * 0.1f, height * 0.55f))
++        }
++        rule.onRoot().performTouchInput {
++            moveTo(Offset(width - width * 0.1f - width * 0.15f, height * 0.55f))
++        }
++        rule.waitForIdle()
++        assertEquals(
++            "越过预触发点已预组合远页",
++            listOf(LocalDate.of(2026, 10, 12)),
++            recordsOf(FlipTrace.Kind.PAGE_INSTANCE).map { it.monday },
++        )
++
++        // 手势按住期间 DB 发出新列表实例 → 全页主体重跑；预组合页条目须仍在表内（不重建节点）
++        courses = courses + course(2, "追加课", day = 2, ps = 3)
++        rule.waitForIdle()
++        assertEquals(
++            "数据变更不得逐出预组合页重建节点（retainAll 窗口含预组合目标）：实际=${
++                recordsOf(FlipTrace.Kind.PAGE_INSTANCE).map { it.monday }
++            }",
++            listOf(LocalDate.of(2026, 10, 12)),
++            recordsOf(FlipTrace.Kind.PAGE_INSTANCE).map { it.monday },
++        )
++
++        // 抬手前推事件时钟 600ms：尾窗速度归零 → 15% 位移不足 25% → 必回弹不提交
++        rule.onRoot().performTouchInput {
++            advanceEventTime(600)
++            up()
++        }
++        rule.waitForIdle()
++        assertTrue("15% < 25% → 回弹不提交", recordsOf(FlipTrace.Kind.COMMIT).isEmpty())
++        assertEquals(
++            "全程只组合一次（回弹清槽后不得在松手帧重建）",
++            listOf(LocalDate.of(2026, 10, 12)),
++            recordsOf(FlipTrace.Kind.PAGE_INSTANCE).map { it.monday },
++        )
++    }
++
++    /** 第一周边界：更早方向被挡（阻尼后仍越过 12.5% 预触发点）→ 目标折 null、不预组合。 */
++    @Test
++    fun `precompose - the blocked earlier direction at week one builds nothing`() {
++        setPager(termStart = monday)
++        FlipTrace.reset()
++        rule.onRoot().performTouchInput {
++            down(Offset(width * 0.1f, height * 0.55f))
++        }
++        // 右拖 40%：撞边阻尼后 shown ≈ 13.3% 屏宽，越过 12.5% 预触发点（正是要被闸挡下的场景）
++        rule.onRoot().performTouchInput {
++            moveTo(Offset(width * 0.1f + width * 0.4f, height * 0.55f))
++        }
++        rule.waitForIdle()
++        assertTrue(
++            "边界挡住的方向不得预组合（该提交永远不会发生）",
++            recordsOf(FlipTrace.Kind.PAGE_INSTANCE).isEmpty(),
++        )
++        rule.onRoot().performTouchInput {
++            advanceEventTime(600)
++            up()
++        }
++        rule.waitForIdle()
++        assertTrue("边界松手无提交", recordsOf(FlipTrace.Kind.COMMIT).isEmpty())
++        assertTrue("边界松手无组合", recordsOf(FlipTrace.Kind.PAGE_INSTANCE).isEmpty())
++    }
++
++    /** 课程夹具（与 VisibleInWeekTest 同构：every 周规则、当周可见）。 */
++    private fun course(id: Long, name: String, day: Int = 1, ps: Int = 1) =
++        com.schedulesync.app.data.CourseEntity(
++            id, name, null, null, null, day, ps, ps + 1, "every", null, null,
++            0, false, "2026-2", "manual", "2026-09-23T04:05:06Z",
++        )
++
+     // ---------- 有界 + 可关闭（O(1) 成本红线） ----------
+ 
+     @Test
+     fun `records bounded - buffer never exceeds MaxRecords`() {
+-        val total = FlipTrace.MaxRecords + 24
++        // 评审 Minor#1：上限用字面量断言钉死（防常量被静默放宽），注入次数与常量无关
++        assertEquals("环形缓冲上限字面量 = 64", 64, FlipTrace.MaxRecords)
++        val total = 88
+         for (i in 0 until total) {
+             FlipTrace.onCommit(dir = 1, monday = monday.plusWeeks(i.toLong()))
+         }
+         assertTrue(
+             "记录条数须封顶（上限 ${FlipTrace.MaxRecords}）",
+             FlipTrace.snapshot().size <= FlipTrace.MaxRecords,
+         )
+         // 封顶保留的是最近记录（打点读取关心最新翻周）
+         assertEquals(
+             LocalDate.of(2026, 9, 28).plusWeeks((total - 1).toLong()),
+diff --git a/android/app/src/test/java/com/schedulesync/app/ui/schedule/PrecomposeLatchTest.kt b/android/app/src/test/java/com/schedulesync/app/ui/schedule/PrecomposeLatchTest.kt
+new file mode 100644
+index 0000000..ad2706c
+--- /dev/null
++++ b/android/app/src/test/java/com/schedulesync/app/ui/schedule/PrecomposeLatchTest.kt
+@@ -0,0 +1,142 @@
++package com.schedulesync.app.ui.schedule
++
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertNull
++import org.junit.Test
++import java.time.LocalDate
++
++/**
++ * 条 3 U4 预组合闩（[PrecomposeLatch]）的纯函数证据（JVM 快套件，无 Robolectric）：
++ *
++ * - **越过预触发点才提前组合**：显示位移 |shown| ≥ 屏宽 [PagePrecomposeWidthFraction]
++ *   才产出「即将翻入的远页」周；阈值下方恒 null（不白付组合成本）；
++ * - **触发后保持**：同一次越过期间每帧重算都返回同一目标（值稳定 → 组合侧不反复失效）；
++ * - **回落重武装**：跌回阈值下方清空已触发目标，允许新手势重新触发（含反向）；
++ * - **创建即在阈值上方不得触发**（松手当帧保护）：提交后新实例（rawPx 已补偿到阈值上方）
++ *   必须先观察到一次「阈值下方」才允许触发——否则预组合会精确落回松手当帧（本任务要消灭的场景）；
++ * - **被边界挡住的方向**（第一周不可更早翻 → 目标为 null）不产出周、且武装消耗后可恢复；
++ * - **退化输入**（页宽 ≤ 0）恒 null。
++ */
++class PrecomposeLatchTest {
++
++    // 测试口径：width=1000px、预触发点 = 12.5% = 125px（= 提交阈值 25% 的一半）
++    private val w = 1000f
++    /** 更早方向远页（提交后展示周 −2）。 */
++    private val earlierFar = LocalDate.of(2026, 9, 21)
++    /** 更晚方向远页（提交后展示周 +2）。 */
++    private val laterFar = LocalDate.of(2026, 10, 12)
++
++    private fun latch(): PrecomposeLatch = PrecomposeLatch()
++
++    // ---------- 阈值判据（12.5% 屏宽，严格 < 不触发、≥ 触发） ----------
++
++    @Test
++    fun `sub pretrigger displacement never fires`() {
++        val l = latch()
++        assertNull("静止（0 位移）不触发", l.evaluate(0f, w, earlierFar, laterFar))
++        assertNull("12.4% < 12.5% 不触发", l.evaluate(w * 0.124f, w, earlierFar, laterFar))
++        assertNull("反向 12.4% 同样不触发", l.evaluate(-w * 0.124f, w, earlierFar, laterFar))
++        assertNull("反复抖动在阈值下方不触发", l.evaluate(-w * 0.124f, w, earlierFar, laterFar))
++    }
++
++    @Test
++    fun `crossing the pretrigger fires the entering week and holds it while above`() {
++        val l = latch()
++        assertNull(l.evaluate(0f, w, earlierFar, laterFar))
++        assertEquals(
++            "恰在 12.5% 触发（阈值为 ≥，与 sub 钉的严格 < 对偶）",
++            laterFar,
++            l.evaluate(-w * PagePrecomposeWidthFraction, w, earlierFar, laterFar),
++        )
++        assertEquals(
++            "越过后逐帧重算须返回同一目标（组合侧只失效一次）",
++            laterFar,
++            l.evaluate(-w * 0.2f, w, earlierFar, laterFar),
++        )
++        assertEquals(laterFar, l.evaluate(-w * 0.249f, w, earlierFar, laterFar))
++    }
++
++    @Test
++    fun `positive displacement targets the earlier far week`() {
++        val l = latch()
++        l.evaluate(0f, w, earlierFar, laterFar)
++        assertEquals(
++            "内容右移 = 更早一页露出 → 目标为更早方向远页",
++            earlierFar,
++            l.evaluate(w * 0.13f, w, earlierFar, laterFar),
++        )
++        assertEquals(earlierFar, l.evaluate(w * 0.5f, w, earlierFar, laterFar))
++    }
++
++    // ---------- 回落清空 + 反向重触发 ----------
++
++    @Test
++    fun `dropping below the pretrigger clears the target and re-arms for the opposite direction`() {
++        val l = latch()
++        l.evaluate(0f, w, earlierFar, laterFar)
++        assertEquals(earlierFar, l.evaluate(w * 0.2f, w, earlierFar, laterFar))
++        assertNull("跌回阈值下方：已触发目标清空", l.evaluate(w * 0.05f, w, earlierFar, laterFar))
++        assertNull(l.evaluate(-w * 0.05f, w, earlierFar, laterFar))
++        assertEquals(
++            "清空后可朝反方向重新触发",
++            laterFar,
++            l.evaluate(-w * 0.2f, w, earlierFar, laterFar),
++        )
++    }
++
++    // ---------- 松手当帧保护：创建即在阈值上方的实例必须先见下方 ----------
++
++    @Test
++    fun `a latch created above the threshold stays quiet until it sees a dip below`() {
++        val l = latch()
++        assertNull(
++            "创建即在阈值上方（提交补偿位移）：不得触发——否则预组合落回松手当帧",
++            l.evaluate(w * 0.5f, w, earlierFar, laterFar),
++        )
++        assertNull("尚未观察过阈值下方：持续静默", l.evaluate(w * 0.45f, w, earlierFar, laterFar))
++        assertNull("跌回阈值下方（归位中）→ 重新武装", l.evaluate(w * 0.05f, w, earlierFar, laterFar))
++        assertEquals(
++            "观察到阈值下方 → 重新武装后再次过阈才触发",
++            earlierFar,
++            l.evaluate(w * 0.13f, w, earlierFar, laterFar),
++        )
++    }
++
++    // ---------- 边界方向被挡（目标为 null） ----------
++
++    @Test
++    fun `a blocked direction consumes the crossing but never yields a week`() {
++        val l = latch()
++        l.evaluate(0f, w, null, laterFar)
++        assertNull("第一周向更早拖：目标被边界挡住 → null", l.evaluate(w * 0.13f, w, null, laterFar))
++        assertNull("驻留在阈值上方仍是 null", l.evaluate(w * 0.2f, w, null, laterFar))
++        assertNull("回落重武装", l.evaluate(w * 0.05f, w, null, laterFar))
++        assertEquals(
++            "被挡消耗后可恢复：反向越阈正常产出",
++            laterFar,
++            l.evaluate(-w * 0.13f, w, null, laterFar),
++        )
++    }
++
++    // ---------- 退化输入 ----------
++
++    @Test
++    fun `degenerate width never fires`() {
++        val l = latch()
++        assertNull("页宽 0 不触发", l.evaluate(500f, 0f, earlierFar, laterFar))
++        val l2 = latch()
++        assertNull("负页宽（异常注入）不触发", l2.evaluate(0f, -1f, earlierFar, laterFar))
++    }
++
++    // ---------- 常量口径 ----------
++
++    @Test
++    fun `pretrigger constant is half of the commit threshold`() {
++        assertEquals(
++            "预触发点 = 提交阈值一半（简报 §3.1 建议口径）",
++            PageCommitWidthFraction / 2f,
++            PagePrecomposeWidthFraction,
++            0f,
++        )
++    }
++}
+diff --git "a/docs/\346\265\213\350\257\225/\347\234\237\345\256\236\346\265\213\350\257\225\346\226\207\346\241\243.md" "b/docs/\346\265\213\350\257\225/\347\234\237\345\256\236\346\265\213\350\257\225\346\226\207\346\241\243.md"
+index f3c2d14..cd80091 100644
+--- "a/docs/\346\265\213\350\257\225/\347\234\237\345\256\236\346\265\213\350\257\225\346\226\207\346\241\243.md"
++++ "b/docs/\346\265\213\350\257\225/\347\234\237\345\256\236\346\265\213\350\257\225\346\226\207\346\241\243.md"
+@@ -144,20 +144,45 @@
+ - ### 2026-09-29 条3 修复包验收（`eda0a7b` 包，用户真机 · **未通过**）
+ 
+ | 项 | 用户反馈 |
+ | --- | --- |
+ | 条3 翻周手感 | ⚠️ **仍卡顿，体感与修复前「一样明显」**。**关键细节（用户原话）**：「我松手后手机振动时才会卡顿，松手之前是不会卡顿的」——卡顿与翻周 LIGHT 震动同帧出现，滑动跟手阶段不卡 |
+ | 条2 时间红线 | ✅ 「红线还在」 |
+ | 条4 退出口径 | ✅ **用户拍板：退出登录只清登录态，不删除课表**（= 现状实现正确，无需改动）→ 已回写 `REQUIREMENTS.md §10.2 条4` |
+ | 页内滚动跟周 | ⏸️ 用户未测（当时不理解该项含义，已向其解释） |
+ | 真机读数 | ⏸️ **今晚无法采集**——用户已回家，工作电脑在公司，明日回公司再连 USB 做 `FlipTrace` + `gfxinfo` 前后对比 |
+ 
++### 2026-09-30 条3 修复包真机帧复测（`eda0a7b`，小米13，翻页 14 次）
++
++**采集**：`logcat -c` + `gfxinfo reset` → 用户翻页 14 次 → `FlipTrace` + `gfxinfo` + `framestats`。
++
++| 指标 | 基线（修复前） | **本轮（修复后）** |
++| --- | --- | --- |
++| 近 120 帧 >100ms 长帧 | **10 帧** | **3 帧** |
++| 近 120 帧 >250ms | 10 帧 | **0 帧** |
++| 95 分位（framestats） | 350ms | **16.9ms** |
++| 90 分位 | 48ms | **10.8ms** |
++| A 段 `Vsync→HandleInput`（长帧均值） | 161ms | **110ms** |
++| D 段 `DrawStart→SyncQueued`（长帧均值） | 134ms | **59ms** |
++| GPU 段 | 1.8ms | **1.3ms** |
++| `Janky frames` | 4.64% | **1.11%** |
++| `Missed Vsync` | 29 | **8** |
++| 最长帧 | 375ms | **249ms** |
++
++**FlipTrace 实测（14 次翻周，全部同构）**：每次翻周 = `commit` 恰 1 条 + `page instance` 恰 1 条 + `page body` 恰 1 条 → **根因修复生效，每翻周仅新邻页 1 页从零组合（原 3 页全重建）**。
++- `commit → page instance`：**5~7ms**（提交 + 振动 + 开始组合）→ **H2「振动调用阻塞」排除**，振动不是卡顿成因。
++- `page instance → page body`：**25~61ms**（均值约 37ms）= **新邻页从零组合的实际成本**，是 16.7ms 帧预算的 2~4 倍。
++
++**结论**：改善客观存在（长帧 10→3、250ms 级 10→0、95 分位 350→16.9ms），但**未达丝滑**——剩余 3 帧 104/208/249ms 掉帧仍明显可感知（用户体感「一样明显」与此吻合，振动的触觉使其更易被注意）。
++**剩余根因 = 新邻页组合仍压在松手当帧**（H1 确认，H2 排除）。
++**下一步方向**：把新邻页组合**提前到滑动过程中**（位移过阈前预触发组合，滑动帧仅 6ms、有充足余量吸收 37ms），即用户最初「预存」思路在 UI 层的落地；不得动档 A 结构。
++
+ **控制器初判（待明日数据验证，不作结论）**：卡顿仍集中在松手当帧。两个待区分的假设——
+ H1 松手当帧仍有新邻页从零组合（11×7 格 + 课程块），剩余成本足够产生可见掉帧；
+ H2 `Haptics.fire()`（`Haptics.kt:32` `view.performHapticFeedback`，失败落 `:40 vibrate()`）为同步跨进程调用，落在提交同帧的关键路径上。
+ 振动也可能只是「卡顿时刻的触觉标记」而非成因（两者同帧发生）。**区分手段 = 明日真机帧分解**（A 段/D 段分别对比基线与本包），未拿到数据前不改代码。
+ 
+ **条1 待办**：在 `Activity.onCreate → 首帧` 之间补细分打点（Compose 首次组合 / 资源主题加载 / 首帧前同步 IO），拿到构成比例才定向优化；**未拿到细分读数前不盲改**。
+ 
+ **条3 卡顿根因取证（2026-09-29 16:0x，同机 `a2ec9c5` 包，`dumpsys gfxinfo`）**
+ 
+ 采集方式：`adb shell dumpsys gfxinfo com.schedulesync.app.debug reset` → 用户左右翻页 10~15 次 → `dumpsys gfxinfo` + `framestats`。
