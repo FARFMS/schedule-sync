@@ -18,3 +18,10 @@ android/local.properties
 schedule_sync.pem
 connect.txt
 deploy-payload/
+
+# JVM 崩溃/重放日志（工具运行产物，非源码）
+hs_err_pid*.log
+replay_pid*.log
+
+# server 编译输出
+server/bin/
