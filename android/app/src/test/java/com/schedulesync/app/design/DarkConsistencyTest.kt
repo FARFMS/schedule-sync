@@ -297,11 +297,13 @@ class DarkConsistencyTest {
         assertEquals("课块文字在 8 色板上 8/8 达 4.5:1", 8, ok)
 
         // 主题无关：底色取固定色板（非主题 token），文字色只吃底色、不取 LocalDesignTokens
+        // U8 等价改写：课块文字由 Text 改 CourseBlockCanvas 直绘，色参数名 color → textColor，
+        // 断言对象（「文字色 = courseBlockTextColor(blockBg)」这一等式）与强度逐字不变。
         val weekGrid = main("ui/schedule/WeekGrid.kt")
         assertTrue("课块底 = CoursePalette[colorIndex]", weekGrid.contains("SchedulesyncDefaults.CoursePalette[paletteIdx]"))
-        assertTrue("课块文字 = courseBlockTextColor(blockBg)", weekGrid.contains("color = courseBlockTextColor(blockBg)"))
+        assertTrue("课块文字 = courseBlockTextColor(blockBg)", weekGrid.contains("textColor = courseBlockTextColor(blockBg)"))
         assertFalse("课块文字不得改取主题 token（暗色 textPrimary 是近白）",
-            weekGrid.contains("color = tokens.textPrimary,\n                                                    maxLines = 2"))
+            weekGrid.contains("textColor = tokens.textPrimary"))
 
         // known-below 反向守护：暗色 textPrimary（#F2F2F2 近白）落在 8 色板上 8/8 <4.5 ——
         // 这正是「课块文字必须与主题无关」的证据；谁把消费改成 tokens.textPrimary，本守护即红。
