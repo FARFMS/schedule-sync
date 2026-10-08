@@ -619,8 +619,10 @@ class CourseBlockCanvasTest {
     private val cases = listOf(
         Case("单行课名", "高等数学"),
         Case("课名+地点两行", "高等数学\n教301"),
-        // Robolectric 的文本度量被模拟（单字符 ≈ 1px、可用宽 128px）→ 须 >2×128 字符才换行并省略
-        Case("长文本触两行省略", "高等数学与基础分析综合课程进阶专题".repeat(30), expectEllipsis = true),
+        // R1/M-2：本环境文本不换行（度量被模拟），本用例为「同环境长文本对拍」，
+        // 不声称已验证真实两行省略；expectEllipsis 语义见 checkCase —— 环境可触发时
+        // 断言两侧同样省略，不可触发时走显式降级断言（省略语义由钉10 参数钉 + 真机承接）
+        Case("长文本同环境对拍（JVM不换行）", "高等数学与基础分析综合课程进阶专题".repeat(30), expectEllipsis = true),
     )
 
     /** 取参考 `Text` 的布局结果（原实现的排版口径）。 */
@@ -727,6 +729,17 @@ class CourseBlockCanvasTest {
             val ourEllipsized =
                 ours.lineCount >= 2 && ours.getEllipsisCount(ours.lineCount - 1) > 0
             diff("[${c.label}] 省略号行为", refEllipsized, ourEllipsized)
+            if (c.expectEllipsis) {
+                // R1/M-2：expectEllipsis 接到断言上（原先只进 println）
+                if (refEllipsized) {
+                    // 环境可触发省略：参考已省略 → 本实现必须同样省略
+                    diff("[${c.label}] expectEllipsis：参考已省略须同省略", true, ourEllipsized)
+                } else {
+                    // 显式降级：本环境不换行（[U8省略] 打印可复核），两侧须同为未省略
+                    // （不得出现幽灵省略号）；截断语义由钉10 参数钉 + 真机目检承接
+                    diff("[${c.label}] expectEllipsis 环境降级：两侧均未省略", false, ourEllipsized)
+                }
+            }
             println(
                 "[U8省略] ${c.label}: ref(lineCount=${ref.lineCount} ell=" +
                     "${if (ref.lineCount >= 2) ref.isLineEllipsized(ref.lineCount - 1) else null}) " +
@@ -772,7 +785,7 @@ class CourseBlockCanvasTest {
     fun `Canvas排版与原Text逐项等价 - 课名与地点两行 - C4`() = checkCase(cases[1])
 
     @Test
-    fun `Canvas排版与原Text逐项等价 - 长文本两行省略 - C4`() = checkCase(cases[2])
+    fun `Canvas排版与原Text逐项等价 - 长文本同环境对拍 - C4`() = checkCase(cases[2])
 
     // ---------- 钉6 · 颜色链路：paint 颜色 = 传入的 A-07 对比度色 ----------
 
