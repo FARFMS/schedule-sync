@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 
@@ -43,11 +44,19 @@ internal const val CourseBlockMaxLines = 2
  * - [builds]：`StaticLayout` 真实构建次数（缓存命中不增）。
  *
  * 两者都是普通字段（非快照状态），只由本对象单点写入，不参与重组。
+ *
+ * R1 观测快照（固定个数普通原始值，`reset` 一并清零）：[lastBuildLineHeightPx] 记录最近一次
+ * `StaticLayout` 构建所用的行高请求值 —— 在真实构建边界写入、不参与 Compose 状态、不持有
+ * layout/paint/集合 引用，供组件级钉读取「组件组合期实际请求的行高」这一最后一跳。
  */
 internal object CourseBlockCanvasTrace {
     var bodyRuns = 0
         private set
     var builds = 0
+        private set
+
+    /** 最近一次构建所用的行高请求值（px；0 = 尚未构建）。 */
+    var lastBuildLineHeightPx = 0f
         private set
 
     fun onBodyRun() {
@@ -58,9 +67,14 @@ internal object CourseBlockCanvasTrace {
         builds++
     }
 
+    fun onLayoutBuilt(lineHeightPx: Float) {
+        lastBuildLineHeightPx = lineHeightPx
+    }
+
     fun reset() {
         bodyRuns = 0
         builds = 0
+        lastBuildLineHeightPx = 0f
     }
 }
 
@@ -105,6 +119,50 @@ private fun lineSpacingExtra(lineHeightPx: Float, paint: TextPaint): Float {
 }
 
 /**
+ * R1/I-1：课块行高请求值 —— 与 Compose ui-text-android 1.11.0 `SpannableExtensions.android.kt`
+ * 的 `resolveLineHeightInPx`（上游225-246 行）同口径：
+ *
+ * - `Sp` + 非线性缩放未激活（`fontScale > 1.05` 为否）：直接 `toPx(lineHeight)`（线性区口径不变）；
+ * - `Sp` + 非线性激活：分母 = `with(density) { contextFontSize.toSp() }`（实际字号回折的 sp，
+ *   **不是写死的字面字号**），行高 = `lineHeight.value / fontSizeSp.value × contextFontSize`
+ *   （保留原比例，而非平台非线性表直换 —— 直换会比本口径少 1~4px/行）；
+ * - `Em`：`lineHeight.value × contextFontSize`；
+ * - `Unspecified`（上游 else 分支返回 NaN）与除零/非有限/非正结果：本层统一落 0f ——
+ *   [lineSpacingExtra] 处 0f 等价于「不加行距增量」，不把 NaN/Inf 喂给 `StaticLayout`。
+ *
+ * [contextFontSize] 取 `style.fontSize` 的 px 值（C2：随主题字阶与 fontScale 走，非字面 11）。
+ * 对拍证据：钉11（上游算法独立转写逐格对拍，fontScale 1.0/1.5/2.0 × 默认/主题字号变更）、
+ * 钉12（真实组件构建边界快照 vs 参考 `Text` 同环境基线距）。
+ */
+internal fun courseBlockLineHeightPx(style: TextStyle, density: Density): Float {
+    val lineHeight = style.lineHeight
+    val contextFontSize =
+        if (style.fontSize.isSpecified) with(density) { style.fontSize.toPx() } else Float.NaN
+    val resolved = when (lineHeight.type) {
+        TextUnitType.Sp ->
+            if (density.fontScale <= 1.05f) {
+                // 非线性缩放未激活：此 SP 可直接换算（上游同式）
+                with(density) { lineHeight.toPx() }
+            } else if (contextFontSize.isFinite() && contextFontSize > 0f) {
+                // 非线性分支：分母 = 实际 contextFontSize 回折的 sp（上游同式，非写死 11sp）
+                val fontSizeSp = with(density) { contextFontSize.toSp() }
+                if (fontSizeSp.type == TextUnitType.Sp &&
+                    fontSizeSp.value.isFinite() && fontSizeSp.value != 0f
+                ) {
+                    lineHeight.value / fontSizeSp.value * contextFontSize
+                } else {
+                    Float.NaN
+                }
+            } else {
+                Float.NaN
+            }
+        TextUnitType.Em -> lineHeight.value * contextFontSize
+        else -> Float.NaN
+    }
+    return if (resolved.isFinite() && resolved > 0f) resolved else 0f
+}
+
+/**
  * 构建课块排版（**只在缓存未命中时调用**，构造点在组合期，不在 draw lambda 内 —— 源码钉守住）。
  *
  * 与原 `Text` 逐项对齐：可用宽 = 格宽 − 2×6dp、`maxLines=2`、末尾省略号、行高 = 字阶 lineHeight。
@@ -116,13 +174,16 @@ internal fun buildCourseBlockLayout(
     paint: TextPaint,
 ): StaticLayout {
     CourseBlockCanvasTrace.onBuild()
-    return StaticLayout.Builder
+    val layout = StaticLayout.Builder
         .obtain(text, 0, text.length, paint, widthPx.coerceAtLeast(1))
         .setMaxLines(CourseBlockMaxLines)
         .setEllipsize(TextUtils.TruncateAt.END)
         .setLineSpacing(lineSpacingExtra(lineHeightPx, paint), 1f)
         .setIncludePad(false)
         .build()
+    // R1 观测快照：真实构建边界记录（原始值，非状态）
+    CourseBlockCanvasTrace.onLayoutBuilt(lineHeightPx)
+    return layout
 }
 
 /**
@@ -194,8 +255,8 @@ fun CourseBlockCanvas(
         if (location == null) courseName else "$courseName\n$location"
     }
     val hPadPx = with(density) { CourseBlockHPad.roundToPx() }
-    val lineHeightPx =
-        if (style.lineHeight.isSpecified) with(density) { style.lineHeight.toPx() } else 0f
+    // R1/I-1：行高换算统一走生产函数（与上游 resolveLineHeightInPx 同口径，见函数注释）
+    val lineHeightPx = courseBlockLineHeightPx(style, density)
     var widthPx by remember { mutableIntStateOf(0) }
     val availableWidth = widthPx - 2 * hPadPx
     val cache = remember { CourseBlockLayoutCache() }

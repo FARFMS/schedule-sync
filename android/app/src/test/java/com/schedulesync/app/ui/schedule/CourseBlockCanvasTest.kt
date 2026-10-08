@@ -33,7 +33,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.schedulesync.app.data.CourseEntity
 import com.schedulesync.app.design.ScheduleSyncTheme
@@ -55,6 +58,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlin.math.abs
 
 /**
  * U8（11 号方案阶段1）新钉：课块文字由 `Text` 改为 `CourseBlockCanvas` 直绘后的
@@ -290,6 +294,223 @@ class CourseBlockCanvasTest {
             1, grid.split("Canvas(").size - 1,
         )
         assertFalse("不得引入 11 号的 EmptyCourseBlockCanvas（空格不建节点）", grid.contains("EmptyCourseBlockCanvas"))
+    }
+
+    // ---------- 钉11 · R1/I-1 行高换算：与上游 resolveLineHeightInPx 同口径 ----------
+
+    /**
+     * 独立转写：Compose ui-text-android 1.11.0 `SpannableExtensions.android.kt:225-250`
+     * 的 `resolveLineHeightInPx` —— 按上游原始行逐分支转写（Sp 线性/非线性、Em、Unspecified→NaN），
+     * **不调用被测生产函数**，作为行高请求值的对拍基准。
+     */
+    private fun upstreamResolveLineHeightInPx(
+        lineHeight: TextUnit,
+        contextFontSize: Float,
+        density: Density,
+    ): Float = when (lineHeight.type) {
+        TextUnitType.Sp ->
+            if (!(density.fontScale > 1.05f)) {
+                with(density) { lineHeight.toPx() }
+            } else {
+                val fontSizeSp = with(density) { contextFontSize.toSp() }
+                lineHeight.value / fontSizeSp.value * contextFontSize
+            }
+        TextUnitType.Em -> lineHeight.value * contextFontSize
+        else -> Float.NaN
+    }
+
+    /**
+     * R1/I-1：行高换算对拍 —— fontScale 1.0/1.5/2.0 × 默认字阶与主题字号变更，
+     * 逐格与上游算法独立转写对拍；非线性区另设「不得退化为直换 toPx」的单点判别断言
+     * （旧口径 = 直换 toPx，在此判红）；非法输入防除零/NaN。
+     */
+    @Test
+    fun `行高换算与上游resolveLineHeightInPx同口径且非线性区不退化 - 钉11`() {
+        val styleCases = listOf(
+            "默认labelSmall" to ScheduleSyncTypography.labelSmall,
+            "主题字号变更21/30" to ScheduleSyncTypography.labelSmall
+                .copy(fontSize = 21.sp, lineHeight = 30.sp),
+        )
+        val mismatches = mutableListOf<String>()
+        for (fontScale in listOf(1.0f, 1.5f, 2.0f)) {
+            for ((label, style) in styleCases) {
+                val density = Density(2.75f, fontScale)
+                val ctxPx = with(density) { style.fontSize.toPx() }
+                val expected = upstreamResolveLineHeightInPx(style.lineHeight, ctxPx, density)
+                val actual = courseBlockLineHeightPx(style, density)
+                val direct = with(density) { style.lineHeight.toPx() }
+                println(
+                    "[U8行高] fontScale=$fontScale $label ctxPx=$ctxPx " +
+                        "上游=$expected 实测=$actual 直换toPx=$direct",
+                )
+                if (expected.isNaN()) {
+                    if (actual != 0f) {
+                        mismatches += "$fontScale/$label：上游 NaN（非法输入）须落 0f，实测=$actual"
+                    }
+                } else if (abs(expected - actual) > 0.01f) {
+                    mismatches += "$fontScale/$label：与上游算法分歧 上游=$expected 实测=$actual"
+                }
+                // 单点判别力：非线性区（fontScale>1.05）不得退化为旧口径「直换 toPx」
+                if (fontScale > 1.05f && abs(actual - direct) <= 0.01f) {
+                    mismatches += "$fontScale/$label：非线性区退化为直换 toPx=$direct（I-1 旧口径）"
+                }
+            }
+        }
+        // Em 分支：上游 = lineHeight.value × contextFontSize
+        run {
+            val density = Density(2.75f, 1.5f)
+            val style = ScheduleSyncTypography.labelSmall.copy(lineHeight = 1.2.em)
+            val ctxPx = with(density) { style.fontSize.toPx() }
+            val expected = upstreamResolveLineHeightInPx(style.lineHeight, ctxPx, density)
+            val actual = courseBlockLineHeightPx(style, density)
+            println("[U8行高] Em分支 ctxPx=$ctxPx 上游=$expected 实测=$actual")
+            if (abs(expected - actual) > 0.01f) {
+                mismatches += "Em 分支：上游=$expected 实测=$actual"
+            }
+        }
+        // 防除零/非法值：未指定与字号 0 都不得产出 NaN/Inf/负值
+        val guardCases = listOf(
+            "lineHeight未指定" to ScheduleSyncTypography.labelSmall
+                .copy(lineHeight = TextUnit.Unspecified),
+            "fontSize未指定" to ScheduleSyncTypography.labelSmall
+                .copy(fontSize = TextUnit.Unspecified),
+            "fontSize=0" to ScheduleSyncTypography.labelSmall.copy(fontSize = 0.sp),
+        )
+        for ((label, style) in guardCases) {
+            val v = courseBlockLineHeightPx(style, Density(2.75f, 2.0f))
+            if (!v.isFinite() || v < 0f) {
+                mismatches += "$label：非法输入须落非负有限值，实测=$v"
+            }
+        }
+        assertTrue("钉11 差项（0 项为过）：\n" + mismatches.joinToString("\n"), mismatches.isEmpty())
+    }
+
+    // ---------- 钉12 · R1/I-1 组件接线：组件实际请求的行高与参考 Text 同环境对拍 ----------
+
+    /**
+     * 真实组合生产组件 [CourseBlockCanvas] + 参考 `Text`（原实现）于同一环境，
+     * 在 fontScale 1.5/2.0 与主题字号变更三步下，读取组件在真实构建边界记录的
+     * 行高请求值（[CourseBlockCanvasTrace.lastBuildLineHeightPx]），与参考 Text 的
+     * 实测基线距、上游算法独立转写三方对拍；非线性区同时断言不退化为直换 toPx。
+     */
+    @Test
+    fun `组件行距请求与参考Text同环境对拍1_5与2_0与主题字号 - 钉12`() {
+        CourseBlockCanvasTrace.reset()
+        val fontScaleState = mutableStateOf(1.5f)
+        val bigTypeState = mutableStateOf(false)
+        val refText = "高等数学\n教301"
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) {
+                val base = LocalDensity.current
+                CompositionLocalProvider(
+                    LocalDensity provides Density(base.density, fontScaleState.value),
+                ) {
+                    val typo = if (bigTypeState.value) {
+                        ScheduleSyncTypography.copy(
+                            labelSmall = ScheduleSyncTypography.labelSmall
+                                .copy(fontSize = 21.sp, lineHeight = 30.sp),
+                        )
+                    } else {
+                        ScheduleSyncTypography
+                    }
+                    MaterialTheme(typography = typo) {
+                        capturedStyle = MaterialTheme.typography.labelSmall
+                        capturedDensity = LocalDensity.current
+                        Column {
+                            // 参考侧：原实现的真实 Text（同一密度/字阶/环境）。
+                            // 注：本环境字体度量失真（单行行盒 ≈36-38px，远超字阶 24px），
+                            // 若盒子高 52px 会被环境按可用高度吞掉第二行 —— 参考盒给足高度，
+                            // 只取基线距（行距），不取盒高。
+                            Box(Modifier.size(140.dp, 200.dp)) {
+                                Text(
+                                    refText,
+                                    Modifier
+                                        .align(Alignment.CenterStart)
+                                        .padding(horizontal = 6.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.Black,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            // 被测侧：真实生产组件
+                            Box(Modifier.size(140.dp, 52.dp)) {
+                                CourseBlockCanvas(
+                                    courseName = "高等数学",
+                                    location = "教301",
+                                    textColor = Color.Black,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        val mismatches = mutableListOf<String>()
+        fun step(name: String) {
+            rule.waitForIdle()
+            val style = capturedStyle!!
+            val density = capturedDensity!!
+            val node = rule.onNodeWithText(refText, useUnmergedTree = true).fetchSemanticsNode()
+            val action = node.config[SemanticsActions.GetTextLayoutResult].action
+            assertNotNull("参考 Text 须挂 GetTextLayoutResult", action)
+            val results = mutableListOf<TextLayoutResult>()
+            action!!.invoke(results)
+            assertTrue("参考 Text 须取到布局结果", results.isNotEmpty())
+            val ref = results.first()
+            val refLines: Int = ref.lineCount
+            val refSpacing: Float =
+                if (refLines >= 2) (ref.getLineBaseline(1) - ref.getLineBaseline(0)).toFloat() else -1f
+            val ours = CourseBlockCanvasTrace.lastBuildLineHeightPx
+            val ctxPx = with(density) { style.fontSize.toPx() }
+            val upstream = upstreamResolveLineHeightInPx(style.lineHeight, ctxPx, density)
+            val direct = with(density) { style.lineHeight.toPx() }
+            println(
+                "[U8组件行高] $name refLines=$refLines ref基线距=$refSpacing 组件请求=$ours 上游=$upstream " +
+                    "直换toPx=$direct builds=${CourseBlockCanvasTrace.builds} " +
+                    "refSize=${ref.size} textLen=${ref.layoutInput.text.length} " +
+                    "maxLines=${ref.layoutInput.maxLines} " +
+                    "constraints=${ref.layoutInput.constraints} " +
+                    "inDensity=${ref.layoutInput.density} " +
+                    "codes=${ref.layoutInput.text.map { it.code }}",
+            )
+            // 平台 StaticLayout 直探：同一字符串/字号/宽度下平台侧行数（判别 Compose 段落 vs 环境）
+            val probePaint = android.text.TextPaint().apply { textSize = ctxPx }
+            val probeLayout = android.text.StaticLayout.Builder
+                .obtain(ref.layoutInput.text, 0, ref.layoutInput.text.length, probePaint, 128)
+                .build()
+            println(
+                "[U8组件行高] $name 平台probeLines=${probeLayout.lineCount} " +
+                    "probeH=${probeLayout.height} ctxPx=$ctxPx",
+            )
+            if (refLines < 2) mismatches += "$name：参考行数=$refLines（显式换行应≥2）"
+            if (ours == 0f) mismatches += "$name：组件未构建布局（快照未写入）"
+            if (abs(ours - upstream) > 0.01f) {
+                mismatches += "$name：组件请求≠上游 上游=$upstream 实测=$ours"
+            }
+            if (refLines >= 2 && abs(refSpacing - ours) > 0.5f) {
+                mismatches += "$name：与参考 Text 基线距分歧 ref=$refSpacing 组件=$ours"
+            }
+            if (density.fontScale > 1.05f && abs(ours - direct) <= 0.01f) {
+                mismatches += "$name：非线性区退化为直换 toPx=$direct（I-1 旧口径）"
+            }
+        }
+
+        step("fontScale=1.5 默认字阶")
+        fontScaleState.value = 2.0f
+        step("fontScale=2.0 默认字阶")
+        fontScaleState.value = 1.5f
+        bigTypeState.value = true
+        step("fontScale=1.5 主题字号21/30")
+
+        // 组件接线源码钉：组件组合期必须调用生产换算函数（最后一跳的源码面）
+        assertTrue(
+            "组件必须以 courseBlockLineHeightPx(style, density) 接线行高（I-1）",
+            courseBlockSource().contains("courseBlockLineHeightPx(style, density)"),
+        )
+        assertTrue("钉12 差项（0 项为过）：\n" + mismatches.joinToString("\n"), mismatches.isEmpty())
     }
 
     // ---------- 钉5 · C4 排版等价：与原 Text 的约束/行数/行高/行宽/省略号逐项对齐 ----------
