@@ -356,10 +356,14 @@ class WeekGridTest {
 
     /**
      * U8 等价改写（改前：`styleOf("高等数学")` 直接读 Text 节点的 `TextStyle.color`；改后：
-     * 课块已无 Text 节点，Canvas 不产出样式语义）—— 颜色链路改为钉三段，逐段都比原单点更强：
-     * ① 纯函数输出本体（原断言的核心不变）；② WeekGrid 接线把该值传给 CourseBlockCanvas（源码钉）；
-     * ③ Canvas 画笔吃进传入色（功能钉，在 CourseBlockCanvasTest 颜色钉，8 色板全测）。
-     * 另补语义在场断言：课程信息由格子合并语义给出（contentDescription）。
+     * 课块已无 Text 节点，Canvas 不产出样式语义）—— 颜色链路分段钉：
+     * ① 纯函数输出本体（黑/白按底色亮度择优；R1/I-3 起为判别断言 —— 原同式自比断言
+     * `assertEquals(courseBlockTextColor(bg), fg)` 两侧同源恒真、判别力为 0，已改写）；
+     * ② WeekGrid 色源接线（源码钉 `textColor = courseBlockTextColor(blockBg)`）；
+     * ③ 组件内 textColor → 画笔最后一跳由 `CourseBlockCanvasTest` 钉15 组件接线钉承接（R1 补钉），
+     *    工厂吃色 + 8 色板由钉8 承接。
+     * 另补语义在场断言：课程信息由格子合并语义给出（contentDescription）——
+     * **语义在场 ≠ 文字实际绘出**（R1/M-4 措辞：绘出与否归真机判据）。
      */
     @Test
     fun `课块文字按底色亮度择黑白 - A07`() {
@@ -370,7 +374,18 @@ class WeekGridTest {
         )
         val bg = SchedulesyncDefaults.CoursePalette[0]
         val fg = courseBlockTextColor(bg)
-        assertEquals("课块文字须由底色亮度函数决定（纯函数未动）", courseBlockTextColor(bg), fg)
+        // R1/I-3：此处原为 assertEquals(courseBlockTextColor(bg), fg) —— 与 fg 同源自比（恒真、
+        // 零判别力）。改为择优判别断言：黑/白二择一 + 取对比度更高的一侧，错选/异色在此转红。
+        assertTrue(
+            "A-07 语义：课块文字须在黑/白之间择一（实测=$fg）",
+            fg == Color.Black || fg == Color.White,
+        )
+        val other = if (fg == Color.Black) Color.White else Color.Black
+        assertTrue(
+            "A-07 择优：contrast(fg)=${contrastRatio(fg, bg)} 须 ≥ 另一侧=" +
+                "${contrastRatio(other, bg)}",
+            contrastRatio(fg, bg) >= contrastRatio(other, bg),
+        )
         assertNotEquals("A-07：白字在色板上不达标，不得回退", Color.White, fg)
         assertTrue(
             "课块文字对比 ${contrastRatio(fg, bg)} 须 ≥4.5:1",

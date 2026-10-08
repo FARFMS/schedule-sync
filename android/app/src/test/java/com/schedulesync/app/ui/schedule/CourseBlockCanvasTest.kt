@@ -539,6 +539,79 @@ class CourseBlockCanvasTest {
         assertTrue("守卫须先于 fallback 开关调用（守卫包住调用）", guardIdx < callIdx)
     }
 
+    // ---------- 钉15 · R1/I-3 组件色源最后一跳：传入 textColor → 真正创建的画笔 ----------
+
+    /**
+     * I-3：钉6/钉8/钉7 只钉住「纯函数本体 + WeekGrid 色源接线 + 工厂吃色」，
+     * 组件内部把哪个值喂给工厂此前无钉（实参换成固定错误色不会红任何既有钉）。
+     * 本钉真实组合生产组件 [CourseBlockCanvas]，读取构建边界快照（最近构建所用画笔颜色）：
+     * 期望色在此独立给定（非黑非白），把组件实参换成任何固定色都会分歧 → 判红。
+     */
+    @Test
+    fun `组件传入textColor落进真正创建的画笔 - 组件色源最后一跳钉`() {
+        CourseBlockCanvasTrace.reset()
+        val given = Color(0xFF123456)
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) {
+                Box(Modifier.size(140.dp, 52.dp)) {
+                    CourseBlockCanvas(
+                        courseName = "高等数学",
+                        location = "教301",
+                        textColor = given,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        assertTrue(
+            "接线活性：组件须已构建布局（builds=${CourseBlockCanvasTrace.builds}）",
+            CourseBlockCanvasTrace.builds >= 1,
+        )
+        assertEquals(
+            "组件实际传入的 textColor 必须落进真正创建并用于布局的画笔（I-3 最后一跳）",
+            given.toArgb(), CourseBlockCanvasTrace.lastBuildColor,
+        )
+    }
+
+    // ---------- 钉16 · R1/I-4 组件宽度接线：测量宽 → 布局可用宽（扣两侧 6dp） ----------
+
+    /**
+     * I-4：钉5 的可用宽在测试内自算喂给工厂，组件自身 `widthPx - 2*hPadPx` 接线曾无钉。
+     * 本钉真实组合生产组件，读取构建边界快照（最近构建的布局宽度）—— 少扣一侧（如
+     * `widthPx - hPadPx`）会使快照与规格值（格宽 − 2×6dp，独立取数、不喂被测组件）分歧 → 判红。
+     */
+    @Test
+    fun `组件测量宽扣两侧6dp后进入布局构建 - 组件宽度接线钉`() {
+        CourseBlockCanvasTrace.reset()
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) {
+                capturedDensity = LocalDensity.current
+                Box(Modifier.size(140.dp, 52.dp)) {
+                    CourseBlockCanvas(
+                        courseName = "高等数学",
+                        location = "教301",
+                        textColor = Color.Black,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        val density = capturedDensity!!
+        // 期望按 C4 规格独立取数：格宽 − 2×6dp（实际值来自组件真实构建边界，非测试自算喂入）
+        val cellPx = with(density) { 140.dp.roundToPx() }
+        val expected = cellPx - 2 * with(density) { CourseBlockHPad.roundToPx() }
+        assertTrue(
+            "接线活性：组件须已构建布局（builds=${CourseBlockCanvasTrace.builds}）",
+            CourseBlockCanvasTrace.builds >= 1,
+        )
+        assertEquals(
+            "组件实测宽必须扣两侧 6dp 后进入布局构建（少扣一侧即红，I-4）",
+            expected, CourseBlockCanvasTrace.lastBuildWidthPx,
+        )
+    }
+
     // ---------- 钉5 · C4 排版等价：与原 Text 的约束/行数/行高/行宽/省略号逐项对齐 ----------
 
     private data class Case(val label: String, val text: String, val expectEllipsis: Boolean = false)

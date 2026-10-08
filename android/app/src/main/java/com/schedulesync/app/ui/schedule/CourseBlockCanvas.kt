@@ -46,9 +46,10 @@ internal const val CourseBlockMaxLines = 2
  *
  * 两者都是普通字段（非快照状态），只由本对象单点写入，不参与重组。
  *
- * R1 观测快照（固定个数普通原始值，`reset` 一并清零）：[lastBuildLineHeightPx] 记录最近一次
- * `StaticLayout` 构建所用的行高请求值 —— 在真实构建边界写入、不参与 Compose 状态、不持有
- * layout/paint/集合 引用，供组件级钉读取「组件组合期实际请求的行高」这一最后一跳。
+ * R1 观测快照（固定个数普通原始值，`reset` 一并清零）：[lastBuildLineHeightPx]/[lastBuildColor]/
+ * [lastBuildWidthPx] 记录最近一次 `StaticLayout` 构建所用的行高请求值、画笔颜色与布局宽度 ——
+ * 在真实构建边界写入、不参与 Compose 状态、不持有 layout/paint/集合 引用，供组件级钉读取
+ * 「组件组合期实际喂给构建的值」这一最后一跳（I-1 行高、I-3 色源、I-4 可用宽）。
  */
 internal object CourseBlockCanvasTrace {
     var bodyRuns = 0
@@ -60,6 +61,14 @@ internal object CourseBlockCanvasTrace {
     var lastBuildLineHeightPx = 0f
         private set
 
+    /** 最近一次构建所用画笔的 color（ARGB int；0 = 尚未构建）。 */
+    var lastBuildColor = 0
+        private set
+
+    /** 最近一次构建的布局宽度（px；0 = 尚未构建）。 */
+    var lastBuildWidthPx = 0
+        private set
+
     fun onBodyRun() {
         bodyRuns++
     }
@@ -68,7 +77,9 @@ internal object CourseBlockCanvasTrace {
         builds++
     }
 
-    fun onLayoutBuilt(lineHeightPx: Float) {
+    fun onLayoutBuilt(color: Int, widthPx: Int, lineHeightPx: Float) {
+        lastBuildColor = color
+        lastBuildWidthPx = widthPx
         lastBuildLineHeightPx = lineHeightPx
     }
 
@@ -76,6 +87,8 @@ internal object CourseBlockCanvasTrace {
         bodyRuns = 0
         builds = 0
         lastBuildLineHeightPx = 0f
+        lastBuildColor = 0
+        lastBuildWidthPx = 0
     }
 }
 
@@ -188,8 +201,8 @@ internal fun buildCourseBlockLayout(
         builder.setUseLineSpacingFromFallbacks(true)
     }
     val layout = builder.build()
-    // R1 观测快照：真实构建边界记录（原始值，非状态）
-    CourseBlockCanvasTrace.onLayoutBuilt(lineHeightPx)
+    // R1 观测快照：真实构建边界记录（原始值，非状态；I-3 色源 / I-4 布局宽 / I-1 行高）
+    CourseBlockCanvasTrace.onLayoutBuilt(paint.color, layout.width, lineHeightPx)
     return layout
 }
 
