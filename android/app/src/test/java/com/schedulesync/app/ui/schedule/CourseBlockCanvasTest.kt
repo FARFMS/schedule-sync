@@ -274,6 +274,10 @@ class CourseBlockCanvasTest {
         )
         val drawRegion = src.substringAfter("Canvas(modifier.onSizeChanged", missingDelimiterValue = "")
         assertFalse("draw lambda 内不得出现构造/测量字样", drawRegion.contains("StaticLayout.Builder"))
+        assertFalse(
+            "draw lambda 内也不得调用布局构造函数（只允许读缓存）",
+            drawRegion.contains("buildCourseBlockLayout("),
+        )
         assertTrue("draw lambda 只做直绘", drawRegion.contains("layout.draw(") || drawRegion.contains(".draw(this)"))
         // C4 起笔几何：左缘 6dp（原 padding(horizontal = 6.dp)）+ 垂直居中（原 Alignment.CenterStart）
         assertTrue("draw 内按 6dp 起笔（水平内距与原 Text 一致）", drawRegion.contains("translate(hPadPx"))
