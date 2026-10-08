@@ -513,6 +513,32 @@ class CourseBlockCanvasTest {
         assertTrue("钉12 差项（0 项为过）：\n" + mismatches.joinToString("\n"), mismatches.isEmpty())
     }
 
+    // ---------- 钉13 · R1/I-2 fallback 行距开关：API 守卫 + 启用值接线（源码钉） ----------
+
+    /**
+     * I-2：`useLineSpacingFromFallbacks` 原实现未设置（Builder 默认 false），与原 `Text` 侧
+     * （Compose `TextLayout.android.kt` fallbackLineSpacing=true 实传 true）确定性相反。
+     * minSdk=26 → 调用必须有 `Build.VERSION.SDK_INT >= 28` 守卫（运行时行为面由
+     * [CourseBlockFallbackGuardTest] 在 SDK26 沙箱取证）；此处钉「启用值 true + 守卫存在 + 守卫先于调用」。
+     */
+    @Test
+    fun `fallback行距开关API28守卫且启用true - 钉13`() {
+        val src = courseBlockSource()
+        val callIdx = src.indexOf("setUseLineSpacingFromFallbacks")
+        assertTrue("须调用 setUseLineSpacingFromFallbacks（原实现缺失该开关）", callIdx >= 0)
+        assertTrue(
+            "启用值须为 true（与 Compose fallbackLineSpacing=true 同口径）",
+            src.contains("setUseLineSpacingFromFallbacks(true)"),
+        )
+        assertFalse(
+            "不得启用 false（与原 Text 的 true 口径相反）",
+            src.contains("setUseLineSpacingFromFallbacks(false)"),
+        )
+        val guardIdx = src.indexOf("Build.VERSION.SDK_INT >= 28")
+        assertTrue("API28 守卫须存在（minSdk26 不得调用不可用 API）", guardIdx >= 0)
+        assertTrue("守卫须先于 fallback 开关调用（守卫包住调用）", guardIdx < callIdx)
+    }
+
     // ---------- 钉5 · C4 排版等价：与原 Text 的约束/行数/行高/行宽/省略号逐项对齐 ----------
 
     private data class Case(val label: String, val text: String, val expectEllipsis: Boolean = false)
@@ -797,5 +823,31 @@ class CourseBlockCanvasTest {
                 courseBlockSource().contains("TruncateAt.END"),
         )
         assertFalse("WeekGrid 内不得残留课程块 Text", grid.contains("block.name +"))
+    }
+}
+
+/**
+ * R1/I-2 守卫行为钉（独立类：最小沙箱，不挂 Compose 规则）。
+ *
+ * 在 Robolectric SDK26（= minSdk，该 android-all 中不存在
+ * `StaticLayout.Builder.setUseLineSpacingFromFallbacks` 方法）直调生产 `buildCourseBlockLayout`：
+ * 若删除 `Build.VERSION.SDK_INT >= 28` 守卫，此处将以 `NoSuchMethodError` 判红 ——
+ * 这是「minSdk26 路径不得调用不可用 API」的运行时行为证据；启用值（true）与守卫字面
+ * 由 `CourseBlockCanvasTest` 钉13 源码钉承接。
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [26])
+class CourseBlockFallbackGuardTest {
+    @Test
+    fun `API26沙箱下构建课块布局不触达API28的fallback开关 - 守卫行为钉`() {
+        val density = Density(2.75f, 1f)
+        val style = ScheduleSyncTypography.labelSmall
+        val paint = courseBlockTextPaint(style, Color.Black, density, null)
+        val lineHeightPx = with(density) { style.lineHeight.toPx() }
+        val layout = buildCourseBlockLayout("高等数学\n教301", 240, lineHeightPx, paint)
+        assertEquals(
+            "布局须正常构建且显式换行成 2 行（无守卫时此处 NoSuchMethodError）",
+            2, layout.lineCount,
+        )
     }
 }

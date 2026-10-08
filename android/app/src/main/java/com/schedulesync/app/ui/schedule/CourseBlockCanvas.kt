@@ -1,6 +1,7 @@
 package com.schedulesync.app.ui.schedule
 
 import android.graphics.Typeface
+import android.os.Build
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
@@ -174,13 +175,19 @@ internal fun buildCourseBlockLayout(
     paint: TextPaint,
 ): StaticLayout {
     CourseBlockCanvasTrace.onBuild()
-    val layout = StaticLayout.Builder
+    val builder = StaticLayout.Builder
         .obtain(text, 0, text.length, paint, widthPx.coerceAtLeast(1))
         .setMaxLines(CourseBlockMaxLines)
         .setEllipsize(TextUtils.TruncateAt.END)
         .setLineSpacing(lineSpacingExtra(lineHeightPx, paint), 1f)
         .setIncludePad(false)
-        .build()
+    // R1/I-2：与原 Text（Compose）同值 —— TextLayout.android.kt fallbackLineSpacing=true 实传 true，
+    // Builder.obtain 默认 false（AOSP StaticLayout.java:116），两侧开关必须对齐；
+    // 该 API 为 API28+，minSdk26 路径必须走守卫（行为面由 CourseBlockFallbackGuardTest SDK26 沙箱取证）
+    if (Build.VERSION.SDK_INT >= 28) {
+        builder.setUseLineSpacingFromFallbacks(true)
+    }
+    val layout = builder.build()
     // R1 观测快照：真实构建边界记录（原始值，非状态）
     CourseBlockCanvasTrace.onLayoutBuilt(lineHeightPx)
     return layout
