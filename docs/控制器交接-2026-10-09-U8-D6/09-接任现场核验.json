@@ -1,0 +1,74 @@
+{
+  "captured_at": "2026-10-09T14:42:27.661749+08:00",
+  "head_before_handoff": "2fd50af639ae455180b6579348490d3dd7c2c196",
+  "origin_tracking_main": "7bcbe1a228d5a5a0a4c28ed714e77a489cfc0794",
+  "branch": "main",
+  "status_during_handoff_preparation": "M \"docs/\\346\\216\\247\\345\\210\\266\\345\\231\\250\\345\\267\\245\\344\\275\\234\\346\\211\\213\\350\\256\\260.md\"\n M \"docs/\\346\\265\\213\\350\\257\\225/\\347\\234\\237\\345\\256\\236\\346\\265\\213\\350\\257\\225\\346\\226\\207\\346\\241\\243.md\"\n?? \"docs/\\346\\216\\247\\345\\210\\266\\345\\231\\250\\344\\272\\244\\346\\216\\245-2026-10-09-U8-D6/\"",
+  "initial_preflight": {
+    "timestamp": "2026-10-09T13:11:38+08:00",
+    "clean": true,
+    "stash_empty": true,
+    "evidence": "actual initial terminal preflight before artifact creation"
+  },
+  "live_remote_main_at_start": "7bcbe1a228d5a5a0a4c28ed714e77a489cfc0794",
+  "remote_evidence": "gh auth preflight exit0; gh api repos/FARFMS/schedule-sync/git/ref/heads/main exit0 during this handoff; no push",
+  "stash_before_handoff": "",
+  "source_delta_after_tested_apk": "",
+  "frozen": {
+    "android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt": {
+      "same_all_refs": true,
+      "git_blob_sha256": {
+        "f65a09b": "63e20e5a44c4827fdbc563a32916706724c05a6e44c9380d5e9e96b012eb7739",
+        "7bcbe1a": "63e20e5a44c4827fdbc563a32916706724c05a6e44c9380d5e9e96b012eb7739",
+        "HEAD": "63e20e5a44c4827fdbc563a32916706724c05a6e44c9380d5e9e96b012eb7739"
+      }
+    },
+    "android/app/src/main/java/com/schedulesync/app/ui/AppState.kt": {
+      "same_all_refs": true,
+      "git_blob_sha256": {
+        "f65a09b": "a4130cf2a10735846e0356250544f2cfd05293393700f739f7289efc69549748",
+        "7bcbe1a": "a4130cf2a10735846e0356250544f2cfd05293393700f739f7289efc69549748",
+        "HEAD": "a4130cf2a10735846e0356250544f2cfd05293393700f739f7289efc69549748"
+      }
+    },
+    "android/app/src/main/java/com/schedulesync/app/design/Motion.kt": {
+      "same_all_refs": true,
+      "git_blob_sha256": {
+        "f65a09b": "2f813913eac8607b409c43d76216cac2806cee8fef4fcd56bee36dbea313fdc0",
+        "7bcbe1a": "2f813913eac8607b409c43d76216cac2806cee8fef4fcd56bee36dbea313fdc0",
+        "HEAD": "2f813913eac8607b409c43d76216cac2806cee8fef4fcd56bee36dbea313fdc0"
+      }
+    }
+  },
+  "existing_final_xml": {
+    "suite_files": 47,
+    "totals": {
+      "tests": 388,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "mtime_min": "2026-10-08T22:30:30.526192+08:00",
+    "mtime_max": "2026-10-08T22:30:30.550128+08:00",
+    "this_handoff_did_not_execute_tests": true
+  },
+  "models_safe": {
+    "hermes_home": "C:\\Users\\Administrator\\AppData\\Local\\hermes",
+    "global_model": {
+      "default": "mimo-v2.6-flash",
+      "provider": "xiaomi",
+      "api_mode": "chat_completions"
+    },
+    "delegation": {
+      "model": "mimo-v2.6-flash",
+      "provider": "xiaomi",
+      "api_mode": "chat_completions",
+      "reasoning_effort": "max",
+      "max_iterations": 250
+    },
+    "explicit_worker_base_url_present": false,
+    "native_thinking_type": "enabled",
+    "no_config_changes_performed": true
+  },
+  "latest_device_state_not_queried_because_task_is_paused": true
+}

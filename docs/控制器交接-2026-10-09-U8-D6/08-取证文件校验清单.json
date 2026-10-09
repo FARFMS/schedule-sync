@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "source_root": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence",
+  "dataset_count": 4,
+  "required_datasets": [
+    {
+      "dataset": "initial",
+      "folder": "20261009T092806+0800-initial-uncontrolled",
+      "required_count": 10,
+      "missing": []
+    },
+    {
+      "dataset": "S0",
+      "folder": "20261009T094024+0800-S0-idle70s-page-unconfirmed",
+      "required_count": 8,
+      "missing": [],
+      "finish_state": "collected",
+      "pid": "25546",
+      "end_pid_matches": null,
+      "end_target_focus": true
+    },
+    {
+      "dataset": "S1",
+      "folder": "20261009T100831+0800-S1-settings-scroll",
+      "required_count": 10,
+      "missing": [],
+      "finish_state": "collected",
+      "pid": "25546",
+      "end_pid_matches": true,
+      "end_target_focus": true,
+      "arm_to_action_start_seconds": 67.0
+    },
+    {
+      "dataset": "S2a",
+      "folder": "20261009T112250+0800-S2a-warm-empty-week-slow",
+      "required_count": 8,
+      "missing": [],
+      "finish_state": "collected",
+      "pid": "25546",
+      "end_pid_matches": true,
+      "end_target_focus": true,
+      "arm_to_action_start_seconds": 151.0
+    }
+  ],
+  "missing_required_files": [],
+  "file_count": 44,
+  "total_bytes": 15968219,
+  "files": [
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/capture-status.json",
+      "bytes": 1460,
+      "sha256": "faf3c7395eb5960cae43c3c09032e139d27504f3c97b1d25bad2096cb3322059"
+    },
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/framestats-initial.txt",
+      "bytes": 44506,
+      "sha256": "be94140c1f2dee81f8bc194fe4518938d9fdbeaca5964c02dd11c46357907271"
+    },
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/gfxinfo-initial.txt",
+      "bytes": 5304,
+      "sha256": "caf5da3b32962894a27afc42df1929e47084619245ab0edecb82b12777858d70"
+    },
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/installed-apk-identity.json",
+      "bytes": 127,
+      "sha256": "0d81fd69f2a512c363cdd0ce529ff3876f866a423580c2ba64e0b4addaff1cf6"
+    },
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/installed-base.apk",
+      "bytes": 15685466,
+      "sha256": "4386a27c81aa0e0716ac241542c9a0b17568263626ba5d4314eed769232672e7"
+    },
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/meminfo-initial.txt",
+      "bytes": 4311,
+      "sha256": "4750d5c5c86867016043435c0907ec0782d2234a2a3b87b4d22b69ec3825e9a1"
+    },
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/metadata.json",
+      "bytes": 587,
+      "sha256": "b404697a3a15db73136cc708d5f9c368062066759f3be8555dee59a2b882c2e6"
+    },
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/parsed-initial-summary-flags0-32.json",
+      "bytes": 5044,
+      "sha256": "708a056d5bb358d2dd795b7ebb6495d4c7529d5fb74b0e712782cc8a72fa3c6f"
+    },
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/parsed-initial-summary.json",
+      "bytes": 1261,
+      "sha256": "07dff30698c9aa287c9c1a9cb5d32c61777c6bb0a8ce28520ed3246f9530fe6f"
+    },
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/performance-switches-read-only.json",
+      "bytes": 262,
+      "sha256": "e4bafd8c5551c724cab074b1a81a261e6efca3d6d46d243ad54d5fb349fb1bb3"
+    },
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/target-focus-only.json",
+      "bytes": 78,
+      "sha256": "96633b9b26c9c804a3314fd61477cbc505df5969a2720cae3e166f5bddc93b7f"
+    },
+    {
+      "path": "20261009T092806+0800-initial-uncontrolled/top-target-initial.txt",
+      "bytes": 5353,
+      "sha256": "73e3e10f0c7531687b6db196db6aa45ca21cdc4cf493c623eddd56c7dc602408"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/finish.json",
+      "bytes": 1278,
+      "sha256": "912a3dee6fb5b76e05c509ec949a6c12ac2bcef9c585011fd0230fcbc7b49582"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/followup-framestats.txt",
+      "bytes": 18787,
+      "sha256": "87c7e7dec131b981844832ff10e27d62dbb20838ab3e6e907442ed60e35fc5fb"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/followup-gfxinfo.txt",
+      "bytes": 5258,
+      "sha256": "ff618c2718b3b6df9a4400b0648566072659691ed2f9cc101db5b1b0ce0245fd"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/framestats.txt",
+      "bytes": 9011,
+      "sha256": "8a30f4365046f4aa4c75499836c5d09542494d8f4818639725474f7a5394d9df"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/gfxinfo.txt",
+      "bytes": 5250,
+      "sha256": "63e8e127a67cc78b140488b23fc2adac792fc90a5bda50490cb07b76aa49f10d"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/meminfo-after.txt",
+      "bytes": 4311,
+      "sha256": "442c87f279b33703ec3c383a8a5e39d030bca9042012391ccf3280eb3a8ac6c3"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/parsed-summary.json",
+      "bytes": 2711,
+      "sha256": "3d4de0c2ad98d95adb581aa9049263e60c6133faa55fdab03f60e7ca72b0af92"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/periodicity-and-scope-note.json",
+      "bytes": 731,
+      "sha256": "69e458baac829f7e75586f0dab6d27d6a8d8e08426c66ec019dcdac68e8e8ca5"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/reset-readback.txt",
+      "bytes": 5267,
+      "sha256": "49dea7accb225ce0a7ea418a897999eeb6f63cd58b031bbc806b920475af4ec4"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/reset-return.txt",
+      "bytes": 5306,
+      "sha256": "c6e917b24ef6d9aa862b3b080eab2d7b22bef8a6aac68d3b566a8252fa8215b4"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/start.json",
+      "bytes": 351,
+      "sha256": "9f5d40844f012a2e6174627f4c66df42d37789266f19443fed8c2ed41f8c4937"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/top-target-after.txt",
+      "bytes": 5461,
+      "sha256": "5f77ab4abb683df4793c6c8775cec37d0bb8ca0c99e051c257d6eb9f4f533767"
+    },
+    {
+      "path": "20261009T094024+0800-S0-idle70s-page-unconfirmed/user-page-confirmation.json",
+      "bytes": 144,
+      "sha256": "1b2a99b045cfba06339ae5a6e175981ff6261f6a757db45f11c9b3b355084564"
+    },
+    {
+      "path": "20261009T100831+0800-S1-settings-scroll/armed.json",
+      "bytes": 569,
+      "sha256": "1e944572eaea3415d90bd5630e1813d61230ef27503d41123fcc42ab2857d9d8"
+    },
+    {
+      "path": "20261009T100831+0800-S1-settings-scroll/finish.json",
+      "bytes": 983,
+      "sha256": "f76642c3e330041c23cf6dc7c539081d89dee8c4185a5f88e92b81566bc2ec5f"
+    },
+    {
+      "path": "20261009T100831+0800-S1-settings-scroll/gfxinfo-framestats-combined.txt",
+      "bytes": 44895,
+      "sha256": "326cb0da611931069f5079487f95afd9c527df6dd07f4cf188456179a24d5042"
+    },
+    {
+      "path": "20261009T100831+0800-S1-settings-scroll/meminfo-after-scroll.txt",
+      "bytes": 4311,
+      "sha256": "e96f0b737d8cacc5aa353d084bbb214ff936fc81046bd4c6c61d63eadfc6eea0"
+    },
+    {
+      "path": "20261009T100831+0800-S1-settings-scroll/parsed-summary.json",
+      "bytes": 4027,
+      "sha256": "b93f0ad5ea1d9d53dba9f95a4d651d24f7702aa53d301c14f2bed8f5060c34d5"
+    },
+    {
+      "path": "20261009T100831+0800-S1-settings-scroll/recovery-audit.json",
+      "bytes": 1275,
+      "sha256": "90eb2f4ffe0eabaf332d34129a34ae76612d33fbc605e95f11c182d57fcc6f7c"
+    },
+    {
+      "path": "20261009T100831+0800-S1-settings-scroll/reset-readback.txt",
+      "bytes": 5726,
+      "sha256": "c8a0e4d91abfec93343c9bf03f489ffd0c755eef0344fe71ba635232a02cb527"
+    },
+    {
+      "path": "20261009T100831+0800-S1-settings-scroll/reset-return.txt",
+      "bytes": 5730,
+      "sha256": "a2a8f44ed956185e73853f101c73bdb33bf16f6f8485f196d1c961c6d6d18aff"
+    },
+    {
+      "path": "20261009T100831+0800-S1-settings-scroll/top-target-during-scroll.txt",
+      "bytes": 10930,
+      "sha256": "2db9ba26a91a0808ebd5715f1d1783b1f11f8b75e9c07f1a43755a899187c8b0"
+    },
+    {
+      "path": "20261009T100831+0800-S1-settings-scroll/user-action-and-feel-confirmation.json",
+      "bytes": 527,
+      "sha256": "f7096722fdfa92c0b013a7ff39266725745cf109a84116267bf1607f34a31a52"
+    },
+    {
+      "path": "20261009T112250+0800-S2a-warm-empty-week-slow/armed.json",
+      "bytes": 1064,
+      "sha256": "c2a510abfb45c72fdbacfd4d4ae859ee649eef79b12de2a8cfd00cc4e55c1e41"
+    },
+    {
+      "path": "20261009T112250+0800-S2a-warm-empty-week-slow/compact-readout.json",
+      "bytes": 1771,
+      "sha256": "a81549f4edbcaa29c5329653cb47b170fdb2a34d96782cc6c16acf0718cd00a4"
+    },
+    {
+      "path": "20261009T112250+0800-S2a-warm-empty-week-slow/finish.json",
+      "bytes": 1452,
+      "sha256": "64277e49daed91cb5bffc32d8c918245ea2cf7e26144d4c6087e33cf7421838a"
+    },
+    {
+      "path": "20261009T112250+0800-S2a-warm-empty-week-slow/gfxinfo-framestats-combined.txt",
+      "bytes": 44999,
+      "sha256": "1db76a438b1eb42ae38314097790931afb6b18f3ecf86d3fa88f0d738a9c7584"
+    },
+    {
+      "path": "20261009T112250+0800-S2a-warm-empty-week-slow/parsed-summary.json",
+      "bytes": 5752,
+      "sha256": "d026d76d8cb5f0f60c771db9fb8636c5e091d453851a039036705efc843b1af4"
+    },
+    {
+      "path": "20261009T112250+0800-S2a-warm-empty-week-slow/reset-readback.txt",
+      "bytes": 5415,
+      "sha256": "451fd76fdfe4860b8839cc982816446d4dc0214aa6c603746da89ec3bb1e634f"
+    },
+    {
+      "path": "20261009T112250+0800-S2a-warm-empty-week-slow/reset-return.txt",
+      "bytes": 5472,
+      "sha256": "818284fe628d391c8b1be69e5fdb7a59513e3b9d17343e9f2cbf316c9379deb2"
+    },
+    {
+      "path": "20261009T112250+0800-S2a-warm-empty-week-slow/timing-boundaries.json",
+      "bytes": 261,
+      "sha256": "54968d736cdf3fe009d7b87faf6681f16c7205b600f3491452811e870508d1e9"
+    },
+    {
+      "path": "capture-index.md",
+      "bytes": 5435,
+      "sha256": "fceffb1cb4bbf8716847d0b49704ffe9cedc28209868f36f639b26a59760a86c"
+    }
+  ],
+  "native_histogram_checks": [
+    {
+      "dataset": "initial",
+      "native_blocks": [
+        {
+          "total": 2449,
+          "HISTOGRAM_sum": 2449,
+          "GPU HISTOGRAM_sum": 2449
+        }
+      ],
+      "duplicates_not_added": true
+    },
+    {
+      "dataset": "S0",
+      "native_blocks": [
+        {
+          "total": 8,
+          "HISTOGRAM_sum": 8,
+          "GPU HISTOGRAM_sum": 8
+        }
+      ],
+      "duplicates_not_added": true
+    },
+    {
+      "dataset": "S1",
+      "native_blocks": [
+        {
+          "total": 7456,
+          "HISTOGRAM_sum": 7456,
+          "GPU HISTOGRAM_sum": 7456
+        },
+        {
+          "total": 7456,
+          "HISTOGRAM_sum": 7456,
+          "GPU HISTOGRAM_sum": 7456
+        }
+      ],
+      "duplicates_not_added": true
+    },
+    {
+      "dataset": "S2a",
+      "native_blocks": [
+        {
+          "total": 2290,
+          "HISTOGRAM_sum": 2290,
+          "GPU HISTOGRAM_sum": 2290
+        },
+        {
+          "total": 2290,
+          "HISTOGRAM_sum": 2290,
+          "GPU HISTOGRAM_sum": 2290
+        }
+      ],
+      "duplicates_not_added": true
+    }
+  ],
+  "installed_apk_sha256": "4386a27c81aa0e0716ac241542c9a0b17568263626ba5d4314eed769232672e7",
+  "only_existing_pc_artifacts_read": true
+}

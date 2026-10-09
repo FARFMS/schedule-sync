@@ -1,0 +1,800 @@
+{
+  "created_at": "2026-10-09T14:51:58.169757+08:00",
+  "copied_count": 126,
+  "copied_bytes": 18146118,
+  "all_source_copy_sha256_equal": true,
+  "copies": [
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\capture-status.json",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/capture-status.json",
+      "bytes": 1460,
+      "sha256": "faf3c7395eb5960cae43c3c09032e139d27504f3c97b1d25bad2096cb3322059"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\framestats-initial.txt",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/framestats-initial.txt",
+      "bytes": 44506,
+      "sha256": "be94140c1f2dee81f8bc194fe4518938d9fdbeaca5964c02dd11c46357907271"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\gfxinfo-initial.txt",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/gfxinfo-initial.txt",
+      "bytes": 5304,
+      "sha256": "caf5da3b32962894a27afc42df1929e47084619245ab0edecb82b12777858d70"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\installed-apk-identity.json",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/installed-apk-identity.json",
+      "bytes": 127,
+      "sha256": "0d81fd69f2a512c363cdd0ce529ff3876f866a423580c2ba64e0b4addaff1cf6"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\installed-base.apk",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/installed-base.apk",
+      "bytes": 15685466,
+      "sha256": "4386a27c81aa0e0716ac241542c9a0b17568263626ba5d4314eed769232672e7"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\meminfo-initial.txt",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/meminfo-initial.txt",
+      "bytes": 4311,
+      "sha256": "4750d5c5c86867016043435c0907ec0782d2234a2a3b87b4d22b69ec3825e9a1"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\metadata.json",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/metadata.json",
+      "bytes": 587,
+      "sha256": "b404697a3a15db73136cc708d5f9c368062066759f3be8555dee59a2b882c2e6"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\parsed-initial-summary-flags0-32.json",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/parsed-initial-summary-flags0-32.json",
+      "bytes": 5044,
+      "sha256": "708a056d5bb358d2dd795b7ebb6495d4c7529d5fb74b0e712782cc8a72fa3c6f"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\parsed-initial-summary.json",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/parsed-initial-summary.json",
+      "bytes": 1261,
+      "sha256": "07dff30698c9aa287c9c1a9cb5d32c61777c6bb0a8ce28520ed3246f9530fe6f"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\performance-switches-read-only.json",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/performance-switches-read-only.json",
+      "bytes": 262,
+      "sha256": "e4bafd8c5551c724cab074b1a81a261e6efca3d6d46d243ad54d5fb349fb1bb3"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\target-focus-only.json",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/target-focus-only.json",
+      "bytes": 78,
+      "sha256": "96633b9b26c9c804a3314fd61477cbc505df5969a2720cae3e166f5bddc93b7f"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T092806+0800-initial-uncontrolled\\top-target-initial.txt",
+      "copy": "材料/D6-evidence/20261009T092806+0800-initial-uncontrolled/top-target-initial.txt",
+      "bytes": 5353,
+      "sha256": "73e3e10f0c7531687b6db196db6aa45ca21cdc4cf493c623eddd56c7dc602408"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\finish.json",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/finish.json",
+      "bytes": 1278,
+      "sha256": "912a3dee6fb5b76e05c509ec949a6c12ac2bcef9c585011fd0230fcbc7b49582"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\followup-framestats.txt",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/followup-framestats.txt",
+      "bytes": 18787,
+      "sha256": "87c7e7dec131b981844832ff10e27d62dbb20838ab3e6e907442ed60e35fc5fb"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\followup-gfxinfo.txt",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/followup-gfxinfo.txt",
+      "bytes": 5258,
+      "sha256": "ff618c2718b3b6df9a4400b0648566072659691ed2f9cc101db5b1b0ce0245fd"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\framestats.txt",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/framestats.txt",
+      "bytes": 9011,
+      "sha256": "8a30f4365046f4aa4c75499836c5d09542494d8f4818639725474f7a5394d9df"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\gfxinfo.txt",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/gfxinfo.txt",
+      "bytes": 5250,
+      "sha256": "63e8e127a67cc78b140488b23fc2adac792fc90a5bda50490cb07b76aa49f10d"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\meminfo-after.txt",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/meminfo-after.txt",
+      "bytes": 4311,
+      "sha256": "442c87f279b33703ec3c383a8a5e39d030bca9042012391ccf3280eb3a8ac6c3"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\parsed-summary.json",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/parsed-summary.json",
+      "bytes": 2711,
+      "sha256": "3d4de0c2ad98d95adb581aa9049263e60c6133faa55fdab03f60e7ca72b0af92"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\periodicity-and-scope-note.json",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/periodicity-and-scope-note.json",
+      "bytes": 731,
+      "sha256": "69e458baac829f7e75586f0dab6d27d6a8d8e08426c66ec019dcdac68e8e8ca5"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\reset-readback.txt",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/reset-readback.txt",
+      "bytes": 5267,
+      "sha256": "49dea7accb225ce0a7ea418a897999eeb6f63cd58b031bbc806b920475af4ec4"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\reset-return.txt",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/reset-return.txt",
+      "bytes": 5306,
+      "sha256": "c6e917b24ef6d9aa862b3b080eab2d7b22bef8a6aac68d3b566a8252fa8215b4"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\start.json",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/start.json",
+      "bytes": 351,
+      "sha256": "9f5d40844f012a2e6174627f4c66df42d37789266f19443fed8c2ed41f8c4937"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\top-target-after.txt",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/top-target-after.txt",
+      "bytes": 5461,
+      "sha256": "5f77ab4abb683df4793c6c8775cec37d0bb8ca0c99e051c257d6eb9f4f533767"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T094024+0800-S0-idle70s-page-unconfirmed\\user-page-confirmation.json",
+      "copy": "材料/D6-evidence/20261009T094024+0800-S0-idle70s-page-unconfirmed/user-page-confirmation.json",
+      "bytes": 144,
+      "sha256": "1b2a99b045cfba06339ae5a6e175981ff6261f6a757db45f11c9b3b355084564"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T100831+0800-S1-settings-scroll\\armed.json",
+      "copy": "材料/D6-evidence/20261009T100831+0800-S1-settings-scroll/armed.json",
+      "bytes": 569,
+      "sha256": "1e944572eaea3415d90bd5630e1813d61230ef27503d41123fcc42ab2857d9d8"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T100831+0800-S1-settings-scroll\\finish.json",
+      "copy": "材料/D6-evidence/20261009T100831+0800-S1-settings-scroll/finish.json",
+      "bytes": 983,
+      "sha256": "f76642c3e330041c23cf6dc7c539081d89dee8c4185a5f88e92b81566bc2ec5f"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T100831+0800-S1-settings-scroll\\gfxinfo-framestats-combined.txt",
+      "copy": "材料/D6-evidence/20261009T100831+0800-S1-settings-scroll/gfxinfo-framestats-combined.txt",
+      "bytes": 44895,
+      "sha256": "326cb0da611931069f5079487f95afd9c527df6dd07f4cf188456179a24d5042"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T100831+0800-S1-settings-scroll\\meminfo-after-scroll.txt",
+      "copy": "材料/D6-evidence/20261009T100831+0800-S1-settings-scroll/meminfo-after-scroll.txt",
+      "bytes": 4311,
+      "sha256": "e96f0b737d8cacc5aa353d084bbb214ff936fc81046bd4c6c61d63eadfc6eea0"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T100831+0800-S1-settings-scroll\\parsed-summary.json",
+      "copy": "材料/D6-evidence/20261009T100831+0800-S1-settings-scroll/parsed-summary.json",
+      "bytes": 4027,
+      "sha256": "b93f0ad5ea1d9d53dba9f95a4d651d24f7702aa53d301c14f2bed8f5060c34d5"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T100831+0800-S1-settings-scroll\\recovery-audit.json",
+      "copy": "材料/D6-evidence/20261009T100831+0800-S1-settings-scroll/recovery-audit.json",
+      "bytes": 1275,
+      "sha256": "90eb2f4ffe0eabaf332d34129a34ae76612d33fbc605e95f11c182d57fcc6f7c"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T100831+0800-S1-settings-scroll\\reset-readback.txt",
+      "copy": "材料/D6-evidence/20261009T100831+0800-S1-settings-scroll/reset-readback.txt",
+      "bytes": 5726,
+      "sha256": "c8a0e4d91abfec93343c9bf03f489ffd0c755eef0344fe71ba635232a02cb527"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T100831+0800-S1-settings-scroll\\reset-return.txt",
+      "copy": "材料/D6-evidence/20261009T100831+0800-S1-settings-scroll/reset-return.txt",
+      "bytes": 5730,
+      "sha256": "a2a8f44ed956185e73853f101c73bdb33bf16f6f8485f196d1c961c6d6d18aff"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T100831+0800-S1-settings-scroll\\top-target-during-scroll.txt",
+      "copy": "材料/D6-evidence/20261009T100831+0800-S1-settings-scroll/top-target-during-scroll.txt",
+      "bytes": 10930,
+      "sha256": "2db9ba26a91a0808ebd5715f1d1783b1f11f8b75e9c07f1a43755a899187c8b0"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T100831+0800-S1-settings-scroll\\user-action-and-feel-confirmation.json",
+      "copy": "材料/D6-evidence/20261009T100831+0800-S1-settings-scroll/user-action-and-feel-confirmation.json",
+      "bytes": 527,
+      "sha256": "f7096722fdfa92c0b013a7ff39266725745cf109a84116267bf1607f34a31a52"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T112250+0800-S2a-warm-empty-week-slow\\armed.json",
+      "copy": "材料/D6-evidence/20261009T112250+0800-S2a-warm-empty-week-slow/armed.json",
+      "bytes": 1064,
+      "sha256": "c2a510abfb45c72fdbacfd4d4ae859ee649eef79b12de2a8cfd00cc4e55c1e41"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T112250+0800-S2a-warm-empty-week-slow\\compact-readout.json",
+      "copy": "材料/D6-evidence/20261009T112250+0800-S2a-warm-empty-week-slow/compact-readout.json",
+      "bytes": 1771,
+      "sha256": "a81549f4edbcaa29c5329653cb47b170fdb2a34d96782cc6c16acf0718cd00a4"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T112250+0800-S2a-warm-empty-week-slow\\finish.json",
+      "copy": "材料/D6-evidence/20261009T112250+0800-S2a-warm-empty-week-slow/finish.json",
+      "bytes": 1452,
+      "sha256": "64277e49daed91cb5bffc32d8c918245ea2cf7e26144d4c6087e33cf7421838a"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T112250+0800-S2a-warm-empty-week-slow\\gfxinfo-framestats-combined.txt",
+      "copy": "材料/D6-evidence/20261009T112250+0800-S2a-warm-empty-week-slow/gfxinfo-framestats-combined.txt",
+      "bytes": 44999,
+      "sha256": "1db76a438b1eb42ae38314097790931afb6b18f3ecf86d3fa88f0d738a9c7584"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T112250+0800-S2a-warm-empty-week-slow\\parsed-summary.json",
+      "copy": "材料/D6-evidence/20261009T112250+0800-S2a-warm-empty-week-slow/parsed-summary.json",
+      "bytes": 5752,
+      "sha256": "d026d76d8cb5f0f60c771db9fb8636c5e091d453851a039036705efc843b1af4"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T112250+0800-S2a-warm-empty-week-slow\\reset-readback.txt",
+      "copy": "材料/D6-evidence/20261009T112250+0800-S2a-warm-empty-week-slow/reset-readback.txt",
+      "bytes": 5415,
+      "sha256": "451fd76fdfe4860b8839cc982816446d4dc0214aa6c603746da89ec3bb1e634f"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T112250+0800-S2a-warm-empty-week-slow\\reset-return.txt",
+      "copy": "材料/D6-evidence/20261009T112250+0800-S2a-warm-empty-week-slow/reset-return.txt",
+      "bytes": 5472,
+      "sha256": "818284fe628d391c8b1be69e5fdb7a59513e3b9d17343e9f2cbf316c9379deb2"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\20261009T112250+0800-S2a-warm-empty-week-slow\\timing-boundaries.json",
+      "copy": "材料/D6-evidence/20261009T112250+0800-S2a-warm-empty-week-slow/timing-boundaries.json",
+      "bytes": 261,
+      "sha256": "54968d736cdf3fe009d7b87faf6681f16c7205b600f3491452811e870508d1e9"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\D6-evidence\\capture-index.md",
+      "copy": "材料/D6-evidence/capture-index.md",
+      "bytes": 5435,
+      "sha256": "fceffb1cb4bbf8716847d0b49704ffe9cedc28209868f36f639b26a59760a86c"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\animation-android\\commonMain\\androidx\\compose\\animation\\AnimatedContent.kt",
+      "copy": "材料/framework-evidence/animation-android/commonMain/androidx/compose/animation/AnimatedContent.kt",
+      "bytes": 46992,
+      "sha256": "e1585722c7d1c7484309e21cdef1d34d9b01e7d17114e732ad35d1dcf95dc287"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\animation-android-1.11.0-sources.jar",
+      "copy": "材料/framework-evidence/animation-android-1.11.0-sources.jar",
+      "bytes": 108026,
+      "sha256": "814569f2f33a75bad2cf9b3875c363456e0cba392e8caa8cf02753fc3c360df4"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\source-manifest.json",
+      "copy": "材料/framework-evidence/source-manifest.json",
+      "bytes": 3772,
+      "sha256": "4018b144c87cd0d4dc043d8125259487fb612a6a0251b1a7a59b7c8185e5d64a"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\ui-android\\androidMain\\androidx\\compose\\ui\\platform\\AndroidComposeViewAccessibilityDelegateCompat.android.kt",
+      "copy": "材料/framework-evidence/ui-android/androidMain/androidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat.android.kt",
+      "bytes": 169176,
+      "sha256": "29616ea6501cf785d0de5c2ae325df09c58504683cc54b7576efb84b2a892e62"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\ui-android\\commonMain\\androidx\\compose\\ui\\ComposeUiFlags.kt",
+      "copy": "材料/framework-evidence/ui-android/commonMain/androidx/compose/ui/ComposeUiFlags.kt",
+      "bytes": 6425,
+      "sha256": "f07b38b2d2749a57cf1d7a2752dca6a3e7e4539192ae5eb23955b4713a7d0d04"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\ui-android\\commonMain\\androidx\\compose\\ui\\layout\\OnRemeasuredModifier.kt",
+      "copy": "材料/framework-evidence/ui-android/commonMain/androidx/compose/ui/layout/OnRemeasuredModifier.kt",
+      "bytes": 3836,
+      "sha256": "459dcc115f11537e1ea618cd410e5833c868434270c815b68489993bd7681696"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\ui-android\\commonMain\\androidx\\compose\\ui\\semantics\\SemanticsModifier.kt",
+      "copy": "材料/framework-evidence/ui-android/commonMain/androidx/compose/ui/semantics/SemanticsModifier.kt",
+      "bytes": 9263,
+      "sha256": "8930cfe84e345fedbe898e84340a159b37aa53af3963fbffee367e83a71601e9"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\ui-android\\commonMain\\androidx\\compose\\ui\\semantics\\SemanticsNode.kt",
+      "copy": "材料/framework-evidence/ui-android/commonMain/androidx/compose/ui/semantics/SemanticsNode.kt",
+      "bytes": 22715,
+      "sha256": "a67f468ba80afe0e6dc4c0c1b126f9445822b368e0be4d0088b7ee75c2ba9e6b"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\ui-android\\commonMain\\androidx\\compose\\ui\\semantics\\SemanticsOwner.kt",
+      "copy": "材料/framework-evidence/ui-android/commonMain/androidx/compose/ui/semantics/SemanticsOwner.kt",
+      "bytes": 15685,
+      "sha256": "04ece4a92933540f54359540cff5d973de94d327ec9a745f655332d3c8ae6633"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\ui-android\\commonMain\\androidx\\compose\\ui\\semantics\\SemanticsProperties.kt",
+      "copy": "材料/framework-evidence/ui-android/commonMain/androidx/compose/ui/semantics/SemanticsProperties.kt",
+      "bytes": 66527,
+      "sha256": "cbbf5daf85022c7bdd276057ea21d82305311e139e8e2813e6bb2f8a7cac1d8f"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\ui-android-1.11.0-sources.jar",
+      "copy": "材料/framework-evidence/ui-android-1.11.0-sources.jar",
+      "bytes": 1005330,
+      "sha256": "aafb071a46db33fc841234f58061c5bc543ddaa2c8e56247409cee8e81a7b6d2"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\ui-text-android\\commonMain\\androidx\\compose\\ui\\text\\font\\FontFamilyResolver.kt",
+      "copy": "材料/framework-evidence/ui-text-android/commonMain/androidx/compose/ui/text/font/FontFamilyResolver.kt",
+      "bytes": 10181,
+      "sha256": "56dddf1dcc6a2f0a471a7a47be1193f66409cb41eb9cf151b9919821949edeac"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\framework-evidence\\ui-text-android-1.11.0-sources.jar",
+      "copy": "材料/framework-evidence/ui-text-android-1.11.0-sources.jar",
+      "bytes": 346550,
+      "sha256": "6b19bce917b4725973ce0365b797644e14610729f0084818163e05ddb360ab59"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\task-U8-brief.md",
+      "copy": "材料/工作报告/task-U8-brief.md",
+      "bytes": 8061,
+      "sha256": "76a7e9445e72cd36471883bd27bce9f7d2d2eb5df72d957c8f76b40fd0a3f153"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\task-U8-report.md",
+      "copy": "材料/工作报告/task-U8-report.md",
+      "bytes": 39553,
+      "sha256": "057dd051aa78811d956d6260d91ffe808db3dc7923ca6c23c423ba01d42f9642"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\task-U8-review.md",
+      "copy": "材料/工作报告/task-U8-review.md",
+      "bytes": 33878,
+      "sha256": "2d5704306a0aedcd65107aee88c664c061d839c2b1c0c9c5af9488f30c8ccb9e"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\task-U8-fix-R1-findings.md",
+      "copy": "材料/工作报告/task-U8-fix-R1-findings.md",
+      "bytes": 10926,
+      "sha256": "b62c9ba4a80b74b45826e363dd1ec72cb3af3db0e5f05aa92cb9bad6575191c9"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\task-U8-fix-R1-brief.md",
+      "copy": "材料/工作报告/task-U8-fix-R1-brief.md",
+      "bytes": 9980,
+      "sha256": "53944643eeb22231439e9a3c7edb97dceae5814d142733e0574ac9f9d59b3ee3"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\task-U8-fix-R1-report.md",
+      "copy": "材料/工作报告/task-U8-fix-R1-report.md",
+      "bytes": 17292,
+      "sha256": "7501a2accd1838cdf1819873913f1d0a308ef24daf294842a1eee46ad154edea"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\task-U8-fix-R1-review-brief.md",
+      "copy": "材料/工作报告/task-U8-fix-R1-review-brief.md",
+      "bytes": 7014,
+      "sha256": "466ce66391ba8577c149f8f7305fa1167201c98c1579f947d722e147e12d1944"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\task-U8-fix-R1-review.md",
+      "copy": "材料/工作报告/task-U8-fix-R1-review.md",
+      "bytes": 20603,
+      "sha256": "382ae862ede967f5850ebb396a2e43183a7d48abafe064087da2aa94ef62301f"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\u8-fix-R1-controller-verification.json",
+      "copy": "材料/工作报告/u8-fix-R1-controller-verification.json",
+      "bytes": 21984,
+      "sha256": "f99f1a972c9ef56f31d2216d6872e3365808e0cd6281e206cb9070c5a447ee94"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\u8-fix-R1-controller-verification.md",
+      "copy": "材料/工作报告/u8-fix-R1-controller-verification.md",
+      "bytes": 4433,
+      "sha256": "8ad30472f6d76afcd36cbed386326480b7ef0055f0755180def2eb9a773c0f6f"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\u8-regression-controller-readout.md",
+      "copy": "材料/工作报告/u8-regression-controller-readout.md",
+      "bytes": 6550,
+      "sha256": "e6b89ac0735f4cb8d6875ae9b9b3853696c8f42a12c6deb687acae3b5275caac"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\task-U8-regression-static-brief.md",
+      "copy": "材料/工作报告/task-U8-regression-static-brief.md",
+      "bytes": 3768,
+      "sha256": "5132308add65b8691cc3f414a020a983d87a0af13f6c991e1a544b04e21bde5d"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\task-U8-regression-static-analysis.md",
+      "copy": "材料/工作报告/task-U8-regression-static-analysis.md",
+      "bytes": 11438,
+      "sha256": "422facbbc9990ab2caab3d676407e2fab60740ced599497e70bb4a25d54413cf"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\u8-regression-capture-protocol.md",
+      "copy": "材料/工作报告/u8-regression-capture-protocol.md",
+      "bytes": 4096,
+      "sha256": "cbf75b4984e971b915b4907b579e9f586b6b05296c20649d781a7daf7d86dc49"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\u8-final-controller-test.log",
+      "copy": "材料/工作报告/u8-final-controller-test.log",
+      "bytes": 4969,
+      "sha256": "34c6956915eca7b604cb456a70cd640221c89bb85f9d0bd3bce979251df90aab"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\u8-merged-test.log",
+      "copy": "材料/工作报告/u8-merged-test.log",
+      "bytes": 4905,
+      "sha256": "f01919b06391d441aba3df13295c527ddebd7d9bd64be403a3736787559a43ad"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\u8-merged-assemble.log",
+      "copy": "材料/工作报告/u8-merged-assemble.log",
+      "bytes": 4572,
+      "sha256": "742509270722bb19edabe45c7e805f2975eb831572cd43e476cf27bf7c2a8195"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\review-U8-fix-R1.diff",
+      "copy": "材料/工作报告/review-U8-fix-R1.diff",
+      "bytes": 43266,
+      "sha256": "e48936bd77e00469eac95467da52687fc7d4c6177f331e31c02707d8ad7712a6"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\fix-R1-evidence\\xml-aggregate-final.txt",
+      "copy": "材料/工作报告/旧失败聚合记录-xml-aggregate-final.txt",
+      "bytes": 256,
+      "sha256": "59e9955fbb3f3145eadf0af6a6aa9555a9bb797b687cc8cc9fff38a9c0c1aedf"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.auth.AuthRepositoryTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.auth.AuthRepositoryTest.xml",
+      "bytes": 2297,
+      "sha256": "55f39ce7737dee6d6403506992215461ebcc68a3fe7d7011effc82e7eee7abb0"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.data.DaosRobolectricTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.data.DaosRobolectricTest.xml",
+      "bytes": 1049,
+      "sha256": "e6916745a259c4dda5c3b5031ebb9d826ce52695228759c1a7990b0a365d7d6e"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.data.PeriodsTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.data.PeriodsTest.xml",
+      "bytes": 597,
+      "sha256": "37ba1959e39ed7e3eec6dd2da4e9e9d62c62a95943fb6abac3b1ce3d6304f2b2"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.data.WeekRulesTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.data.WeekRulesTest.xml",
+      "bytes": 1191,
+      "sha256": "056f05e622e9d16b65114dc1440814fbf4a0f55ee455f65686e9a69c68c0d4dd"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.design.DarkConsistencyTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.design.DarkConsistencyTest.xml",
+      "bytes": 2131,
+      "sha256": "188a87afc3b7a5e968927e66f222f3f526de5435afd4f05da7df57ab94a1b4b0"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.design.DesignScaleTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.design.DesignScaleTest.xml",
+      "bytes": 1067,
+      "sha256": "27d2b21d5f92e9ea313fd5b7fb29e5a1ff9f60f308f030773a6d16e7b0fa7dc2"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.design.DesignTokensTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.design.DesignTokensTest.xml",
+      "bytes": 2102,
+      "sha256": "ff7dd36b5e5c23e72a24ae80373d71c6dcec64660a6f12380c2ea467f43f54d4"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.design.HapticAuditTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.design.HapticAuditTest.xml",
+      "bytes": 2877,
+      "sha256": "2a687d8581ef0ce49426245fcde603f4fe06a127ae41a8ea2b54f9867bcf79d3"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.design.MotionTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.design.MotionTest.xml",
+      "bytes": 2183,
+      "sha256": "547fc040b750524c91d37e5922895d7901c07c161eecc7e94eda9cad9b619c41"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.design.ThemeContrastTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.design.ThemeContrastTest.xml",
+      "bytes": 2589,
+      "sha256": "27a67ffd5b33fc85c860e2ca8d013d0c8ab587306a4edb75113d51327e8e5010"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.design.ThemeSchemeTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.design.ThemeSchemeTest.xml",
+      "bytes": 1382,
+      "sha256": "6a2a808adb735bbb4fa6f679186942f3843df099b90d621c0473e7afd300e2b5"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.network.ApiContractTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.network.ApiContractTest.xml",
+      "bytes": 1742,
+      "sha256": "96baf6d9c581ed9db5e4b589929aa90f96685a248c771da38c80f1faebad5ae4"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.schedule.ColorPickerTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.schedule.ColorPickerTest.xml",
+      "bytes": 1096,
+      "sha256": "f62c0734784ce0c086601b74a022ed1cbb51e80e48e43e535cc7f4bea8fca710"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.SmokeTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.SmokeTest.xml",
+      "bytes": 428,
+      "sha256": "1f8bb13c49d545f763aefc7ac02ca657c17e3e8c5303cbcc8576ed94430a5b42"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.sync.ColorResetterTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.sync.ColorResetterTest.xml",
+      "bytes": 480,
+      "sha256": "91b23eee00d8f4a7263317b7889c359e2b7cea5719fa294e8e7dbfa8cf1ea908"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.sync.SyncCoordinatorTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.sync.SyncCoordinatorTest.xml",
+      "bytes": 882,
+      "sha256": "d89ffc174e0d576cbc3a045d1ba77048918f1536eff4aa824b457291840d8224"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.sync.SyncEngineTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.sync.SyncEngineTest.xml",
+      "bytes": 1597,
+      "sha256": "063ce96019746e5fb823d838addff493604ec1e5114df02a010e5bb5cec813ff"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.AppStateTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.AppStateTest.xml",
+      "bytes": 1579,
+      "sha256": "80acab08a19033c8d3451abc5a05057b5f7891a11798e25071f3514ecc3dc190"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.CourseDetailSheetTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.CourseDetailSheetTest.xml",
+      "bytes": 3172,
+      "sha256": "2734123177dc3a090a410592886ad28311121f70b8d602d5b6d6edb93de9d644"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.edit.EditPageSheetTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.edit.EditPageSheetTest.xml",
+      "bytes": 2910,
+      "sha256": "d05ab6fc404eb906239658285b0781c317ddf43db36a946c0a7446b319db7cc9"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.free.FreePageComposeTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.free.FreePageComposeTest.xml",
+      "bytes": 668,
+      "sha256": "1580f7368e375964603318850d33878f793bc8055576f36e0b0d90458e8bf27c"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.free.FreePageTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.free.FreePageTest.xml",
+      "bytes": 759,
+      "sha256": "196c6dd6001a5d3dc4a2d6d5f9917e5e7201e901b8a1ae0e541c1bd504cc1537"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.free.FreePageVisualTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.free.FreePageVisualTest.xml",
+      "bytes": 1103,
+      "sha256": "b621fb94ad739696f67160b683db62080c9c76ce900d4cd4fa19246732fc0097"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.LastUpdatedTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.LastUpdatedTest.xml",
+      "bytes": 812,
+      "sha256": "47fd1a7f6c6c71b4be68a3618bcb40ad75c879a7f5136a6f0d419d0ca530d587"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.LoginOverlayTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.LoginOverlayTest.xml",
+      "bytes": 2038,
+      "sha256": "d748af9a185529615ff41ed4cd2b1f7de17b8ecd2a4dfd96cdd9a9baf65a2295"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.PairingSheetTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.PairingSheetTest.xml",
+      "bytes": 2389,
+      "sha256": "1f6122c5ffc2508ed6f450ff6006344cb63b71f3d715adb78a340061667295c0"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.CourseBlockCanvasTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.CourseBlockCanvasTest.xml",
+      "bytes": 6689,
+      "sha256": "37ac56c1f6e05888f8bb8745b7b6ca7f33553c7fd8e5a1da2a58bb84aaa92a01"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.CourseBlockFallbackGuardTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.CourseBlockFallbackGuardTest.xml",
+      "bytes": 731,
+      "sha256": "f92cc48e2932d70754030de8d9dc1a9068369a87b75a83b59fe95b27d32c9f4f"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.DockProbeTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.DockProbeTest.xml",
+      "bytes": 1157,
+      "sha256": "88a1cb300474d2429761a2f508b3c08660b7d02347e89b330d5c029572eeb89b"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.DragCalcTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.DragCalcTest.xml",
+      "bytes": 984,
+      "sha256": "261d687ff3fff1ae4de13080d6443678dc4c43bbcff1394a9139976d5ff78ffd"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.FlipTraceTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.FlipTraceTest.xml",
+      "bytes": 2273,
+      "sha256": "d37fd1054bab2d968d633d7491acbcfb5d61ca365b994eb40b5238439337f848"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.PrecomposeLatchTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.PrecomposeLatchTest.xml",
+      "bytes": 1600,
+      "sha256": "a2fe85be5bdaf9cd6a7ebfb0244dd79c9b94f35dbd3931af3e110e6384e6d236"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.ScheduleEmptyGuideTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.ScheduleEmptyGuideTest.xml",
+      "bytes": 982,
+      "sha256": "5e0bb396565c22c72cdfb2c8b14e2a76197be11a19a2990e1e2577113af82a59"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.SchedulePageGestureTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.SchedulePageGestureTest.xml",
+      "bytes": 2399,
+      "sha256": "272d853c8e4e98df91b9c16fb19e9ecb7d73a6e7768534af3a2d7fac545400f7"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.VisibleInWeekTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.VisibleInWeekTest.xml",
+      "bytes": 617,
+      "sha256": "63b4509ba2d21c161bc110ab44d02db5a44bbb0f367ce039b0cadc76fc3d7ff7"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.WeekCourseCacheTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.WeekCourseCacheTest.xml",
+      "bytes": 1475,
+      "sha256": "f42b43e1ecfc6f7a05acfd8e1573ce595ac90206d295297dfec280e3a4ee6132"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.WeekGridSemanticsBudgetTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.WeekGridSemanticsBudgetTest.xml",
+      "bytes": 1810,
+      "sha256": "02088e3b0ac86021f9b4a3f8d02af319a306f4872f6e14ce7563cbda5e5f30d4"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.WeekGridStructureTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.WeekGridStructureTest.xml",
+      "bytes": 1750,
+      "sha256": "557eaf1fe38362f3ba891c13c867213f88b00da99eb416c561dff16d78ca8ac2"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.WeekGridTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.WeekGridTest.xml",
+      "bytes": 2704,
+      "sha256": "14385b4a668d3f6814695e5e857e9e784c32ca68eda853d0307cf5a86d01c10a"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.WeekPagerTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.WeekPagerTest.xml",
+      "bytes": 2765,
+      "sha256": "4ddde0f3452d8ba2280a8a938dba323ddcaff3bfae0593dab21ccade47a17047"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.schedule.WeekPreassembleTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.schedule.WeekPreassembleTest.xml",
+      "bytes": 1781,
+      "sha256": "b010f077f39529af299e8766cdc00279f34a1fb983bf16e8781e779ea4754e02"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.SettingsPageTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.SettingsPageTest.xml",
+      "bytes": 1927,
+      "sha256": "120fe22e490a0ecdd4c43e36794043a76963ca51c8f90a5539cb86fc79289d17"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.splash.StartupPrepTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.splash.StartupPrepTest.xml",
+      "bytes": 2543,
+      "sha256": "80aa7e079c14f99f6364701a036611ec3cdbf727f21680d94a0ab7869c196300"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.splash.StartupSplashTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.splash.StartupSplashTest.xml",
+      "bytes": 1649,
+      "sha256": "6c94dc6a4707ad205b7e9475c3534e7bfe6996e6748fca8fba24a1e66c497eaa"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.splash.StartupWiringTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.splash.StartupWiringTest.xml",
+      "bytes": 948,
+      "sha256": "3c54fd7aa9a62ccd84d9a5009b3649f5278118a2e8bd39dcd64d57e73e3deb84"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.TabBarTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.TabBarTest.xml",
+      "bytes": 1580,
+      "sha256": "c43978db4b6eed734ddfb287e1130ec2d6103b33db2077e9770c3848d7dfc34e"
+    },
+    {
+      "source": "D:\\code\\schedule-sync\\android\\app\\build\\test-results\\testDebugUnitTest\\TEST-com.schedulesync.app.ui.WindowInsetsTest.xml",
+      "copy": "材料/现有最终XML/TEST-com.schedulesync.app.ui.WindowInsetsTest.xml",
+      "bytes": 1266,
+      "sha256": "24d5b8e6bd6f94cf70e7b0ea461bf463bbbf8088cd5cd7f2a3c8e75f2c37f731"
+    },
+    {
+      "source": "C:\\Users\\Administrator\\AppData\\Local\\hermes\\cache\\scratch\\schedule-sync-handoff-audit-20261009.py",
+      "copy": "材料/封存核验脚本/schedule-sync-handoff-audit-20261009.py",
+      "bytes": 9215,
+      "sha256": "afe0f2bb15e9e0ac4cbf9dbc6359c908dddc06b4f5e4d46ad475b816dd1d17ad"
+    },
+    {
+      "source": "C:\\Users\\Administrator\\AppData\\Local\\hermes\\cache\\scratch\\schedule-sync-handoff-copy-20261009.py",
+      "copy": "材料/封存核验脚本/schedule-sync-handoff-copy-20261009.py",
+      "bytes": 7890,
+      "sha256": "144a15e39f1f27ee9366991db2fff8c7f50a03450588c16b048b4816a5e49a9d"
+    },
+    {
+      "source": "C:\\Users\\Administrator\\AppData\\Local\\hermes\\cache\\scratch\\schedule-sync-handoff-verify-20261009.py",
+      "copy": "材料/封存核验脚本/schedule-sync-handoff-verify-20261009.py",
+      "bytes": 8022,
+      "sha256": "0c2d08dc31cbe1873cd03d6fe0844b29739fa6aff810d5b30c4f7857a1bab58b"
+    }
+  ],
+  "historical_large_artifacts": [
+    {
+      "path": "docs/专项分析-翻页卡顿-2026-10-03/材料/trace-kalama-BP2A.250605.031.A3-2026-10-08-10-18-40.perfetto-trace",
+      "bytes": 70013640,
+      "sha256": "9307d3e8457fe656694a635cd238a2d409a6fbab9bdd2debec460f77437e5afc",
+      "git_tracked": true,
+      "included_in_new_zip": false,
+      "reason": "historical large source retained in original repo; not D6 new capture"
+    },
+    {
+      "path": "docs/专项分析-翻页卡顿-2026-10-03/材料/trace-kalama-BP2A.250605.031.A3-2026-10-08-10-47-14-空白周.perfetto-trace",
+      "bytes": 77833076,
+      "sha256": "9a58923c21596f2e01b577f258d52cbc31d31f6a6fb74cb50ad5183eddf399ac",
+      "git_tracked": true,
+      "included_in_new_zip": false,
+      "reason": "historical large source retained in original repo; not D6 new capture"
+    },
+    {
+      "path": "docs/测试/图像/wakeup课程表演示视频.mp4",
+      "bytes": 269806,
+      "sha256": "598f46cc6ed4f345ffd13bec6eec0aa2afacf5a6127c328493da2490be3615fd",
+      "git_tracked": true,
+      "included_in_new_zip": false,
+      "reason": "Wakeup reference material by project record/name, not a D6 recording; frames not re-viewed in this document task"
+    }
+  ],
+  "excluded_sensitive_locations": [
+    "config.yaml",
+    ".env",
+    "request dumps",
+    "credentials",
+    "SSH keys",
+    "connect.txt",
+    "old handover containing historical credentials"
+  ],
+  "no_phone_commands_or_builds": true
+}
