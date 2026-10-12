@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -164,25 +165,37 @@ fun MainScreen(
                 label = "settingsAlpha",
             )
 
-            // 课表页：alpha 控制可见性（归零即离开组合——alpha=0 的层仍在命中测试里，
-            // 留在组合里会接住上层页面漏下来的点击）
+            // 课表页：**常驻组合**（D6 保活修复）——alpha 只控可见性，切页不再离开组合，
+            // 返回课表不重建（旧实现 alpha 归零即退场，返回时重建当前周+下周两页）。
+            // 常驻的代价：alpha=0 的层仍在命中测试里。非当前页时本层在 Initial 阶段吞掉
+            // 指针事件（与 SchedulePageImpl 外层横滑同法：先于子层拿事件、消费即取消子层
+            // 的 tap/长按认领）——隐藏页既不接上层漏下的点击，页内课块也不被误触发；
+            // 当前页不吞任何事件，页内手势与 fade 过渡期的点击不受影响。
             Box(
                 Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = scheduleAlpha },
+                    .graphicsLayer { alpha = scheduleAlpha }
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                if (state.page !is Page.Schedule) {
+                                    event.changes.forEach { it.consume() }
+                                }
+                            }
+                        }
+                    },
             ) {
-                if (scheduleAlpha > 0f) {
-                    SchedulePageImpl(
-                        state = state,
-                        preassemble = preassemble,
-                        courses = courses,
-                        lastUpdatedLabel = lastUpdatedLabel(courses, clock),
-                        teachingWeek = teachingWeek,
-                        today = today,
-                        clock = clock,
-                        termStartMonday = termStartMonday,
-                    )
-                }
+                SchedulePageImpl(
+                    state = state,
+                    preassemble = preassemble,
+                    courses = courses,
+                    lastUpdatedLabel = lastUpdatedLabel(courses, clock),
+                    teachingWeek = teachingWeek,
+                    today = today,
+                    clock = clock,
+                    termStartMonday = termStartMonday,
+                )
             }
             // 空闲页
             Box(
