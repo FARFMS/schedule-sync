@@ -54,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -141,21 +142,37 @@ fun MainScreen(
                 }
             }
         }
-        // 内容区：页切换 = iOS 式淡入 + 8pt 微移（Tab 切换不用横推——横推保留给导航栈）
+        // 内容区（专项分析 10-03「C. 三页签」）：页签切换改由三个 alpha 层承担——不再走 AnimatedContent
+        // 的页切换路径（原 iOS 式 8pt 微移一并移除：三页在 z 轴叠加，位移动画会叠出双层错位；
+        // 横推本来就只留给导航栈）。可见性过渡 = 透明度，终态取 Motion.ScreenFade。
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            AnimatedContent(
-                targetState = state.page,
-                transitionSpec = {
-                    // P5 收敛：乘法算子不存在，fadeIn/slideIn 走 plus 链
-                    (fadeIn(Motion.ScreenFade) +
-                        slideInVertically(Motion.TabsSlide) { it / 24 }) togetherWith
-                        (fadeOut(Motion.ScreenFade) +
-                            slideOutVertically(Motion.TabsSlide) { -it / 24 })
-                },
-                label = "tab",
-            ) { p ->
-                when (p) {
-                    is Page.Schedule -> SchedulePageImpl(
+            // M7/M10 表内唯一 alpha 常量 Motion.ScreenFade（spring(400,1.0)）；原 tween(180) 已按
+            // A-13/P28 收表，Duration* 字面仅作规格参照，故不另造 tween 时长。
+            val scheduleAlpha by animateFloatAsState(
+                targetValue = if (state.page is Page.Schedule) 1f else 0f,
+                animationSpec = Motion.ScreenFade,
+                label = "scheduleAlpha",
+            )
+            val freeAlpha by animateFloatAsState(
+                targetValue = if (state.page is Page.Free) 1f else 0f,
+                animationSpec = Motion.ScreenFade,
+                label = "freeAlpha",
+            )
+            val settingsAlpha by animateFloatAsState(
+                targetValue = if (state.page is Page.Settings) 1f else 0f,
+                animationSpec = Motion.ScreenFade,
+                label = "settingsAlpha",
+            )
+
+            // 课表页：alpha 控制可见性（归零即离开组合——alpha=0 的层仍在命中测试里，
+            // 留在组合里会接住上层页面漏下来的点击）
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = scheduleAlpha },
+            ) {
+                if (scheduleAlpha > 0f) {
+                    SchedulePageImpl(
                         state = state,
                         preassemble = preassemble,
                         courses = courses,
@@ -165,12 +182,30 @@ fun MainScreen(
                         clock = clock,
                         termStartMonday = termStartMonday,
                     )
-                    is Page.Free -> FreePageImpl(
+                }
+            }
+            // 空闲页
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = freeAlpha },
+            ) {
+                if (freeAlpha > 0f) {
+                    FreePageImpl(
                         courses = courses,                    // Task 10 C6：今日课下传
                         teachingWeek = teachingWeek,          // Task 10 C6：TeachingWeek.weekNumberOn(...)
                         dow = today.dayOfWeek.value,          // ISO 周一=1..周日=7
                     )
-                    is Page.Settings -> SettingsPageImpl(
+                }
+            }
+            // 设置页
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = settingsAlpha },
+            ) {
+                if (settingsAlpha > 0f) {
+                    SettingsPageImpl(
                         courses = courses,                    // 色重置用现课程
                         partnerNickname = partnerNickname,    // 昵称显示（/me）
                         paired = paired,                      // 终审 Important#2：pairId != null 判定
@@ -281,8 +316,8 @@ private data class TabSpec(
  * 2. 背景：`bgCard`（= `colorScheme.surface`）+ 顶部 `divider` 1dp 纯色分层（§2.6 不用毛玻璃）；
  * 3. 选中态：胶囊 `primary@0.14` + 图标/标签 `themeA`（§3.9.3 保持现状）；按下态见 [tabPressedOverlay]（M8）；
  * 4. 图标 24dp + 标签**双编码**（A-16，不靠单一颜色/形状传信息）；
- * 5. 震动：切页 LIGHT 由 `AppState.go` 打，重点页签重复点选天然零震动、`AnimatedContent`
- *    targetState 未变也不重播切页动画（P29 明文例外，不得补震动）；
+ * 5. 震动：切页 LIGHT 由 `AppState.go` 打，重点页签重复点选天然零震动、页切 alpha 的
+ *    targetValue 未变也不重播切页过渡（P29 明文例外，不得补震动）；
  * 6. overlay 期间页签可点（P30），Login 门豁免行原样保留（P40）。
  *
  * 底部 `navigationBarsPadding()` 是 T-02 落的，在其上做：保持唯一，不重复、不删除。
