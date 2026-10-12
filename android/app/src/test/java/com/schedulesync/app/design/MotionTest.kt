@@ -4,6 +4,7 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.ui.unit.IntOffset
 import com.schedulesync.app.ui.TabPressAlpha
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -62,14 +63,19 @@ class MotionTest {
         )
     }
 
-    /** M2 Tab 内容切换位移（原 tween(260)）：`spring(400, 1.0f)`，消费于 tab 分支。 */
+    /**
+     * M2 Tab 内容切换（原 tween(260)）：`spring(400, 1.0f)`。
+     * 消费形态=alpha 层：D6 保活修复后页签切换改为三页常驻 + 透明度切换，位移不再由
+     * tab 分支消费（原 slideInVertically(Motion.TabsSlide) 消费点随保活一并移除）——
+     * token 数值断言保留，tab 消费断言改为钉 animationSpec = Motion.ScreenFade。
+     */
     @Test fun `m2 tabs slide - spring 400 stiffness and 1 0 damping`() {
         val s = Motion.TabsSlide as SpringSpec<IntOffset>
         assertEquals("M2 stiffness=400", 400f, s.stiffness, 0f)
         assertEquals("M2 dampingRatio=1.0", 1.0f, s.dampingRatio, 0f)
         assertTrue(
-            "M2 消费：slideInVertically(Motion.TabsSlide)",
-            mainScreen().contains("slideInVertically(Motion.TabsSlide)"),
+            "M2 消费：页签 alpha 过渡 animationSpec = Motion.ScreenFade",
+            mainScreen().contains("animationSpec = Motion.ScreenFade"),
         )
     }
 
@@ -132,15 +138,20 @@ class MotionTest {
     }
 
     /**
-     * M10 减弱动画：位移型过渡一律伴随 alpha——tab 分支与 overlay 两分支
-     * （纵向 sheet / 横推）都须 fadeIn+fadeOut 与 slide 成对出现。
+     * M10 减弱动画：位移型过渡一律伴随 alpha——overlay 两分支（纵向 sheet / 横推）
+     * 都须 fadeIn+fadeOut 与 slide 成对出现。
+     * tab 过渡在 D6 保活修复后改 alpha-only（三页常驻、切页只切透明度），不再有位移分量；
+     * tab 段断言改写为：alpha 由 animateFloatAsState + Motion.ScreenFade 承担，且无位移消费。
      */
     @Test fun `m10 reduced motion - every displacement transition carries alpha`() {
         val src = mainScreen()
-        val tab = src.substringAfter("targetState = state.page,").substringBefore("label = \"tab\",")
-        assertTrue("M10 tab 分支：位移伴随 fadeIn", tab.contains("slideInVertically(Motion.TabsSlide)"))
-        assertTrue("M10 tab 分支：fadeIn 在场", tab.contains("fadeIn(Motion.ScreenFade)"))
-        assertTrue("M10 tab 分支：fadeOut 在场", tab.contains("fadeOut(Motion.ScreenFade)"))
+        val tab = src.substringAfter("val scheduleAlpha by animateFloatAsState").substringBefore("// —— T-08")
+        assertTrue("M10 tab 段锚点须命中（防锚点漂移后切片静默放大）", tab.length < src.length)
+        assertTrue("M10 tab 过渡：alpha 由 animateFloatAsState 驱动（保活后页签不做位移）",
+            tab.contains("animateFloatAsState"))
+        assertTrue("M10 tab 过渡：终态取 Motion.ScreenFade", tab.contains("animationSpec = Motion.ScreenFade"))
+        assertFalse("M10 tab 过渡不再消费位移（位移只剩 overlay 两分支）",
+            tab.contains("slideInVertically(Motion.TabsSlide)"))
 
         val overlay = src.substringAfter("targetState = state.overlay,").substringBefore("label = \"overlay\",")
         val vertical = overlay.substringAfter("if (verticalSheet) {").substringBefore("} else {")

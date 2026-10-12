@@ -228,7 +228,9 @@ class CourseDetailSheetTest {
     @Test
     fun `scrim sits between the schedule page and the sheet - source order`() {
         val src = mainScreenCode()
-        val pageLayer = src.indexOf("label = \"tab\"")
+        // 课表页层锚点：D6 保活修复后 tab 层不再有 label = "tab"；取首个 scheduleAlpha——
+        // 三个页面层里仅课表页持有该状态，可在剥注释后的源码里唯一定位课表页层。
+        val pageLayer = src.indexOf("scheduleAlpha")
         val scrimCall = src.indexOf("DetailScrim(")
         val overlayLayer = src.indexOf("label = \"overlay\"")
         assertTrue("课表页层在 scrim 之前", pageLayer in 0 until scrimCall)
@@ -397,6 +399,58 @@ class CourseDetailSheetTest {
         rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)[idx].performClick()
         rule.waitForIdle()
         assertTrue("空格 tap 仍开建课页（点击未被挡住）", state.overlay is Overlay.EditCourse)
+    }
+
+    // ---------- D6 页签保活：课表页常驻 + 隐藏期指针拦截 ----------
+
+    /**
+     * 保活（D6 修复）：切到设置页等淡出落定后，课表页仍在组合里——语义树里仍有课表格子。
+     * 旧实现（alpha 归零即 if(scheduleAlpha > 0f) 退场）此时节点集合为空 → 本断言红。
+     */
+    @Test
+    fun `schedule page stays composed while the settings tab is selected`() {
+        val state = AppState()
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) { MainScreen(state, courses = listOf(sampleCourse())) }
+        }
+        rule.waitForIdle()
+        state.go(Page.Settings)
+        rule.waitForIdle()   // 淡出落定（alpha 归零）
+
+        val cells = rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        assertTrue("隐藏的课表页仍在组合里（保活：切页不拆页，实际节点数 ${cells.size}）", cells.isNotEmpty())
+    }
+
+    /**
+     * 拦截（D6 修复）：在课表为当前页时按下，抬手前切到设置页——这一下的 up 属于已隐藏的
+     * 课表页，必须在 Initial 阶段被吞掉，不得触发布局在课表页里的格子 tap（空格 tap 会开建课页）。
+     * 无拦截时这一下会开出建课页（overlay 非 null）→ 红。
+     */
+    @Test
+    fun `a tap completed after switching away from the schedule tab does not reach its cell`() {
+        val state = AppState()
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) { MainScreen(state, courses = listOf(sampleCourse())) }
+        }
+        rule.waitForIdle()
+
+        val rootWidth = rule.onRoot().fetchSemanticsNode().size.width
+        val cells = rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        val idx = cells.indexOfFirst {
+            it.positionInRoot.x >= -1f && it.positionInRoot.x + it.size.width <= rootWidth + 1f
+        }
+        assertTrue("视口内应有一个 1周1节 格子（共 ${cells.size} 个）", idx >= 0)
+        rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)[idx].performTouchInput {
+            down(center)
+            advanceEventTime(60)
+            state.go(Page.Settings)   // 抬手前切走 → 课表页成为隐藏页
+            up()
+        }
+        rule.waitForIdle()
+        assertEquals("切页后完成的这一下不得落进课表页（隐藏页在 Initial 消费 up）",
+            null, state.overlay)
     }
 
     // ---------- 约束 5：单 sheet（配对浮层期间不叠详情卡/scrim） ----------
