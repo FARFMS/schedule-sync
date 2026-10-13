@@ -23,7 +23,8 @@
 3. 修复R1**已全完成**：I-2/I-1/N-1..N-5（58ad81b+8205c91）+ M-1授权单点（9676c11，SchedulePageImpl:609-622 +14行）。探针红→绿，全量48/403全绿，冻结5文件blob base==head。
 4. **review-2回卷**（deleg_c471c78e）：Spec ⚠️ / Task Needs fixes，除F1外全部独立复算通过。F1（Important）＝M-1只关"继续move"半边，**抬手/锁定转移路径无isConsumed防线**，S1序列（已锁定+过阈+切页+无move直接抬手）仍走release()→位移判据→提交+LIGHT震动。控制器实读:495-625核实release():514-516确有提交+震动、:582-588与:598-604无检查、M-1单点在else块(:608+)S1走不到 → **授权R2扩展三处**（m1-extension-authorization-r2-20261013.md），随轮修F2/F3/F4。已派R2实现（合同fix-R2-brief）。
 5. R2代码阶段通过：07e4690（5e5b7fa+07e4690），review-3 ADDRESSED / Spec✅ / Task Approved已读实际报告与bytecode附录。11保护源SHA/size/mtime、79证据全符；F1–F5闭合，C1/C2正当等价，C3接受已披露动态边界。16:15—16:16终树assemble验证成功（3 FROM-CACHE/36 UP-TO-DATE，非新测试），原生apksigner/aapt核候选6ff502d4…与原7bc同包/同证书/同版本；封存25文件manifest全核，目录20261013T161540239649+0800-review3-approved-build-seal/。**真实阻塞**：目标get-state not found，两次devices -l空；未安装/未采新帧，等待USB恢复，主观/全帧门仍开。
-6. 真机全帧/体感与风险闭环后才裁定是否接受，不默认合并/发布。
+6. 真机同路径已完成（R3）：唯一目标保数据覆盖候选6ff502d4…，结束PID23069前台；原7bc/候选18输入三页固定协议真实端点/输入标签全同。原 native P95125/观察>100=22/窗口实例12，候选 P9526/>100=8/窗口0（启动实例2活性）；候选另双页6实例0。候选PSS165260→181551KiB，高于原基线观测，未证内存不增长；候选多一次零动作COLD1678、测量COLD1115 vs 原835，固定顺序/PC恢复不称因果。77原件manifest SHA3d6a4912…全核。**待用户有限三页体感**，回卷前D6不通过；慢速翻周/全面内存等仍开放。
+7. 真机全帧/体感与风险闭环后才裁定是否接受，不默认合并/发布。
 
 ### review-3终核裁定与续作
 
