@@ -128,6 +128,51 @@ class CourseDetailSheetTest {
         throw AssertionError("找不到 MainScreen.kt（工作目录 ${java.io.File(".").absolutePath}）")
     }
 
+    /** 出现次数（R8 守卫用：真实调用锚唯一性，剥注释后的源码上计数）。 */
+    private fun countOccurrences(src: String, needle: String): Int {
+        var count = 0
+        var idx = src.indexOf(needle)
+        while (idx >= 0) {
+            count++
+            idx = src.indexOf(needle, idx + needle.length)
+        }
+        return count
+    }
+
+    /** 提取全部 `zIndex(...)` 调用的实参文本（括号配对扫描；页层 z 上限钉用）。 */
+    private fun zIndexArguments(src: String): List<String> {
+        val args = mutableListOf<String>()
+        var idx = src.indexOf("zIndex(")
+        while (idx >= 0) {
+            var depth = 0
+            var end = -1
+            var i = idx + "zIndex".length
+            while (i < src.length) {
+                when (src[i]) {
+                    '(' -> depth++
+                    ')' -> {
+                        depth--
+                        if (depth == 0) {
+                            end = i
+                        }
+                    }
+                }
+                if (end >= 0) break
+                i++
+            }
+            if (end > 0) args.add(src.substring(idx + "zIndex(".length, end))
+            if (end < 0) break
+            idx = src.indexOf("zIndex(", end + 1)
+        }
+        return args
+    }
+
+    /** 实参里的正浮点字面量（`0f`/`-1f` 合法；任何 > 0 的字面量判红）。 */
+    private fun positiveFloatLiterals(arg: String): List<String> =
+        Regex("-?\\d+(?:\\.\\d+)?f").findAll(arg).map { it.value }
+            .filter { !it.startsWith("-") && it.removeSuffix("f").toFloat() > 0f }
+            .toList()
+
     // ---------- 约束 2：scrim 值（Black@32%）+ 拖动联动 ----------
 
     @Test
@@ -223,18 +268,50 @@ class CourseDetailSheetTest {
         assertTrue("抓手条落在卡片上半部（顶部提示可下滑）", grabberCenter < cardCenter)
     }
 
-    // ---------- 约束 2：层序（课表 < scrim < 详情卡）+ 字面值 ----------
+    // ---------- 约束 2：层序（课表页层 < scrim < 详情卡）+ 字面值 ----------
 
+    /**
+     * 约束 2 层序（R8 N-3 重锚）：真实组合调用锚——三个页层 = `.keepalivePageLayer(active = …)`
+     * 挂点（zIndex 宿主规则所在层）、scrim = `DetailScrim(` 调用、overlay = `label = "overlay"`。
+     * 位置关系即真实层位：任何页层移到 scrim 之后判红。另把「页层 zIndex 不得为正」钉死
+     * （正 z 会越过 scrim/overlay）。旧锚 `scheduleAlpha` 定位的是状态**声明**不是层位
+     * （把课表 Box 移到 scrim 之后旧断言仍全绿），已废弃。
+     */
     @Test
-    fun `scrim sits between the schedule page and the sheet - source order`() {
+    fun `scrim sits between the schedule page and the sheet - real call order and layer z bound`() {
         val src = mainScreenCode()
-        // 课表页层锚点：D6 保活修复后 tab 层不再有 label = "tab"；取首个 scheduleAlpha——
-        // 三个页面层里仅课表页持有该状态，可在剥注释后的源码里唯一定位课表页层。
-        val pageLayer = src.indexOf("scheduleAlpha")
+        assertEquals(
+            "课表页层锚（SchedulePageImpl( 调用）须唯一",
+            1,
+            countOccurrences(src, "SchedulePageImpl("),
+        )
+        assertEquals(
+            "页层宿主规则（zIndex 实现）须唯一",
+            1,
+            countOccurrences(src, "fun Modifier.keepalivePageLayer("),
+        )
+        val scheduleLayer = src.indexOf("active = scheduleActive")
+        val freeLayer = src.indexOf("active = freeActive")
+        val settingsLayer = src.indexOf("active = settingsActive")
         val scrimCall = src.indexOf("DetailScrim(")
         val overlayLayer = src.indexOf("label = \"overlay\"")
-        assertTrue("课表页层在 scrim 之前", pageLayer in 0 until scrimCall)
+        assertEquals("课表页层挂点须唯一", 1, countOccurrences(src, "active = scheduleActive"))
+        assertEquals("空闲页层挂点须唯一", 1, countOccurrences(src, "active = freeActive"))
+        assertEquals("设置页层挂点须唯一", 1, countOccurrences(src, "active = settingsActive"))
+        assertTrue("课表页层在 scrim 之前（真实调用位置）", scheduleLayer in 0 until scrimCall)
+        assertTrue("空闲页层在 scrim 之前（真实调用位置）", freeLayer in 0 until scrimCall)
+        assertTrue("设置页层在 scrim 之前（真实调用位置）", settingsLayer in 0 until scrimCall)
         assertTrue("scrim 在 overlay 层（详情卡）之前 = 卡片压在 scrim 上", scrimCall in 0 until overlayLayer)
+
+        // 页层 zIndex 不变量：任何 zIndex 实参不得含正浮点字面量（正 z 越过 scrim/overlay 判红）
+        val zArgs = zIndexArguments(src)
+        assertTrue("页层 zIndex 排序须存在", zArgs.isNotEmpty())
+        for (arg in zArgs) {
+            assertTrue(
+                "页层 zIndex 不得使用正数（会越过 scrim/overlay）：$arg",
+                positiveFloatLiterals(arg).isEmpty(),
+            )
+        }
         assertTrue("scrim 底色 Black@32% 字面", src.contains("Color.Black.copy(alpha = alpha)"))
         assertTrue("基线 0.32f 唯一字面常量", src.contains("DetailScrimAlpha = 0.32f"))
     }
