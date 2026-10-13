@@ -20,7 +20,7 @@
 
 1. 现场身份/证据保存/错误口径纠正：完成。
 2. 独立review：deleg_5b20a3a9 / sa-0-ba6b7188已回卷，报告review-1-20261013.md、质量Needs fixes。控制器已全文读取、核保护文件SHA/size/mtime，并独立重放守卫反例/真实1.11字节码；追加裁定见review-1-controller-rulings-20261013.md（R5–R9），不是照单全收。
-3. 修复R1：deleg_ce062335已回BLOCKED_FOR_SCOPE（M-1唯一阻塞，其余全绿48/403）。控制器审查探针/排查/建议后授权解冻SchedulePageImpl锁定分支单点检查isConsumed；HEAD8205c91（58ad81b+8205c91），冻结7文件blob两侧全同。M-1授权后继续执行→新scoped复审，候选继续不安装。
+3. 修复R1**已全完成**：I-2/I-1/N-1..N-5（58ad81b+8205c91）+ M-1授权单点（9676c11，SchedulePageImpl:609-622 +14行）。探针红→绿，全量48/403全绿，冻结5文件blob base==head。现派review-2 scoped复审（合同review-2-brief-20261013.md，审阅包53553字节已生成），候选继续不安装。
 4. 通过后终树构建/安装/无trace有限三页前后对照与必要双页回归。当前未启动。
 5. 真机全帧/体感与风险闭环后才裁定是否接受，不默认合并/发布。
 

@@ -1,0 +1,9 @@
+9676c116d69ad0f26697ae041efc8647327a5a49|fix(ui): abort a locked page drag when the host consumes the stream mid-gesture (D6 R1 M-1)
+5235aed0b60cea1042ffc347a76725a2624569cc|docs(d6): authorize SchedulePageImpl locked-drag unfreeze for M-1
+8205c91130cd0a4b55a03f1ded5a3b80cf06bcd7|test(ui,design): re-anchor tab-layer guards to real consumers and layer positions (D6 R1 N-1/N-2/N-3/N-4)
+58ad81b4821534f6ac3340a5ca72fd5cb0662163|fix(ui): keep the active tab page hittable during crossfade and gate hidden-layer focus (D6 R1 I-2/I-1)
+97123ce8dbc5d062bb5170f8764a0162bd799e34|docs(d6): adjudicate review findings before keepalive repair
+089ca70ae07112c3f76165250cbec93b35b8e322|docs(d6): record keepalive consent and restore independent review gate
+b40195b1e744a7d8440a5c8e7cfd6b5420af2ed6|test(ui,design): re-pin tab-layer guards to the alpha-only keepalive form
+04faef825a6a9da162b455f06eea478662b7feef|fix(ui): keep schedule page composed across tab switches (true keepalive)
+3b43e9590cec1ff1950cec8c2b707f8349884689|fix(ui): keep schedule page alive across tab switches

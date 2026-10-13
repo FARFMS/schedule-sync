@@ -1,0 +1,1062 @@
+diff --git a/android/app/src/main/java/com/schedulesync/app/ui/MainScreen.kt b/android/app/src/main/java/com/schedulesync/app/ui/MainScreen.kt
+index 2e76544..a954a0c 100644
+--- a/android/app/src/main/java/com/schedulesync/app/ui/MainScreen.kt
++++ b/android/app/src/main/java/com/schedulesync/app/ui/MainScreen.kt
+@@ -53,14 +53,18 @@ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clip
++import androidx.compose.ui.focus.focusProperties
+ import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.graphics.vector.ImageVector
++import androidx.compose.ui.input.pointer.PointerEventPass
+ import androidx.compose.ui.input.pointer.pointerInput
+ import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.platform.LocalView
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.unit.IntOffset
+ import androidx.compose.ui.unit.dp
++import androidx.compose.ui.zIndex
+ import com.schedulesync.app.data.CourseEntity
+ import com.schedulesync.app.data.TeachingWeek
+ import com.schedulesync.app.design.AppCard
+@@ -141,36 +145,77 @@ fun MainScreen(
+                 }
+             }
+         }
+-        // 内容区：页切换 = iOS 式淡入 + 8pt 微移（Tab 切换不用横推——横推保留给导航栈）
++        // 内容区（专项分析 10-03「C. 三页签」）：页签切换改由三个 alpha 层承担——不再走 AnimatedContent
++        // 的页切换路径（原 iOS 式 8pt 微移一并移除：三页在 z 轴叠加，位移动画会叠出双层错位；
++        // 横推本来就只留给导航栈）。可见性过渡 = 透明度，终态取 Motion.ScreenFade。
+         Box(Modifier.weight(1f).fillMaxWidth()) {
+-            AnimatedContent(
+-                targetState = state.page,
+-                transitionSpec = {
+-                    // P5 收敛：乘法算子不存在，fadeIn/slideIn 走 plus 链
+-                    (fadeIn(Motion.ScreenFade) +
+-                        slideInVertically(Motion.TabsSlide) { it / 24 }) togetherWith
+-                        (fadeOut(Motion.ScreenFade) +
+-                            slideOutVertically(Motion.TabsSlide) { -it / 24 })
+-                },
+-                label = "tab",
+-            ) { p ->
+-                when (p) {
+-                    is Page.Schedule -> SchedulePageImpl(
+-                        state = state,
+-                        preassemble = preassemble,
+-                        courses = courses,
+-                        lastUpdatedLabel = lastUpdatedLabel(courses, clock),
+-                        teachingWeek = teachingWeek,
+-                        today = today,
+-                        clock = clock,
+-                        termStartMonday = termStartMonday,
+-                    )
+-                    is Page.Free -> FreePageImpl(
++            // M7/M10 表内唯一 alpha 常量 Motion.ScreenFade（spring(400,1.0)）；原 tween(180) 已按
++            // A-13/P28 收表，Duration* 字面仅作规格参照，故不另造 tween 时长。
++            val scheduleAlpha by animateFloatAsState(
++                targetValue = if (state.page is Page.Schedule) 1f else 0f,
++                animationSpec = Motion.ScreenFade,
++                label = "scheduleAlpha",
++            )
++            val freeAlpha by animateFloatAsState(
++                targetValue = if (state.page is Page.Free) 1f else 0f,
++                animationSpec = Motion.ScreenFade,
++                label = "freeAlpha",
++            )
++            val settingsAlpha by animateFloatAsState(
++                targetValue = if (state.page is Page.Settings) 1f else 0f,
++                animationSpec = Motion.ScreenFade,
++                label = "settingsAlpha",
++            )
++
++            // 页层宿主规则（D6 R1，见 [keepalivePageLayer]）：当前页 zIndex 置顶、非当前页在下，
++            // 且全部页层 z ≤ 0——只在三页层内部排序，整体仍在 DetailScrim 与 overlay 之下。
++            // 课表页：**常驻组合**（D6 保活）——alpha 只控可见性，切页不再离开组合，返回课表
++            // 不重建（旧实现 alpha 归零即退场，返回时重建当前周+下周两页）。常驻代价：alpha=0
++            // 的层仍在命中测试里——非当前页吞捕获流（切走前已起手的 tap/长按/拖动在抬手时被
++            // 撤销），新触摸由层序归属当前页；当前页不吞任何事件，页内手势全程可用。
++            val pageNow = state.page
++            val scheduleActive = pageNow is Page.Schedule
++            val freeActive = pageNow is Page.Free
++            val settingsActive = pageNow is Page.Settings
++            Box(
++                Modifier
++                    .keepalivePageLayer(active = scheduleActive) { state.page is Page.Schedule }
++                    .graphicsLayer { alpha = scheduleAlpha },
++            ) {
++                SchedulePageImpl(
++                    state = state,
++                    preassemble = preassemble,
++                    courses = courses,
++                    lastUpdatedLabel = lastUpdatedLabel(courses, clock),
++                    teachingWeek = teachingWeek,
++                    today = today,
++                    clock = clock,
++                    termStartMonday = termStartMonday,
++                )
++            }
++            // 空闲页：alpha 门控离场（非当前页淡出落定后退出组合）；当前页首帧即组合——
++            // alpha=0 首帧也要有可命中的内容，不能因延后组合留一帧输入空窗。
++            Box(
++                Modifier
++                    .keepalivePageLayer(active = freeActive) { state.page is Page.Free }
++                    .graphicsLayer { alpha = freeAlpha },
++            ) {
++                if (freeAlpha > 0f || freeActive) {
++                    FreePageImpl(
+                         courses = courses,                    // Task 10 C6：今日课下传
+                         teachingWeek = teachingWeek,          // Task 10 C6：TeachingWeek.weekNumberOn(...)
+                         dow = today.dayOfWeek.value,          // ISO 周一=1..周日=7
+                     )
+-                    is Page.Settings -> SettingsPageImpl(
++                }
++            }
++            // 设置页：同空闲页（alpha 门控 + 当前页首帧即组合）。
++            Box(
++                Modifier
++                    .keepalivePageLayer(active = settingsActive) { state.page is Page.Settings }
++                    .graphicsLayer { alpha = settingsAlpha },
++            ) {
++                if (settingsAlpha > 0f || settingsActive) {
++                    SettingsPageImpl(
+                         courses = courses,                    // 色重置用现课程
+                         partnerNickname = partnerNickname,    // 昵称显示（/me）
+                         paired = paired,                      // 终审 Important#2：pairId != null 判定
+@@ -266,6 +311,37 @@ fun MainScreen(
+     }
+ }
+ 
++/**
++ * 页层宿主规则（D6 R1；三个页层共用——组合调用/槽位/remember 身份不变，不换 key）：
++ *
++ * 1. **层序**：当前页 `zIndex 0`、非当前页 `-1`。只在三页层内部排序；全部页层 z ≤ 0，
++ *    相对更晚放置的 DetailScrim / overlay 仍是下层（正 z 会越过浮层，禁止）。新触摸
++ *    因此先命中当前页，淡出中的旧层不再截断当前页输入；
++ * 2. **键盘**：非当前页 `canFocus = false`——不可获得焦点、也不保留可操作焦点
++ *    （属性由后代焦点目标继承；切页时焦点失效并释放）。当前页与 overlay 不受限；
++ * 3. **指针捕获流**：非当前页在 Initial 阶段消费全部 change（活动性**实时**读
++ *    [AppState.page]，不依赖重启）——切走前已起手的 tap/长按/拖动在抬手时被撤销；
++ *    当前页不消费任何事件。手算位移的横滑循环不看 isConsumed（M-1：超出本宿主层
++ *    范围的独立缺口，按控制器裁定另行处置）。
++ */
++private fun Modifier.keepalivePageLayer(
++    active: Boolean,
++    isActive: () -> Boolean,
++): Modifier = this
++    .fillMaxSize()
++    .zIndex(if (active) 0f else -1f)
++    .focusProperties { canFocus = active }
++    .pointerInput(Unit) {
++        awaitPointerEventScope {
++            while (true) {
++                val event = awaitPointerEvent(PointerEventPass.Initial)
++                if (!isActive()) {
++                    event.changes.forEach { it.consume() }
++                }
++            }
++        }
++    }
++
+ /** 页签条目（§3.9）：页面 + 单词标签 + Material Symbols 图标 + 图标 tag（测试定位）。 */
+ private data class TabSpec(
+     val page: Page,
+@@ -281,8 +357,8 @@ private data class TabSpec(
+  * 2. 背景：`bgCard`（= `colorScheme.surface`）+ 顶部 `divider` 1dp 纯色分层（§2.6 不用毛玻璃）；
+  * 3. 选中态：胶囊 `primary@0.14` + 图标/标签 `themeA`（§3.9.3 保持现状）；按下态见 [tabPressedOverlay]（M8）；
+  * 4. 图标 24dp + 标签**双编码**（A-16，不靠单一颜色/形状传信息）；
+- * 5. 震动：切页 LIGHT 由 `AppState.go` 打，重点页签重复点选天然零震动、`AnimatedContent`
+- *    targetState 未变也不重播切页动画（P29 明文例外，不得补震动）；
++ * 5. 震动：切页 LIGHT 由 `AppState.go` 打，重点页签重复点选天然零震动、页切 alpha 的
++ *    targetValue 未变也不重播切页过渡（P29 明文例外，不得补震动）；
+  * 6. overlay 期间页签可点（P30），Login 门豁免行原样保留（P40）。
+  *
+  * 底部 `navigationBarsPadding()` 是 T-02 落的，在其上做：保持唯一，不重复、不删除。
+diff --git a/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt b/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
+index 1fd8e8b..f474838 100644
+--- a/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
++++ b/android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt
+@@ -606,6 +606,20 @@ fun SchedulePageImpl(
+                                         SwipeAxis.UNDECIDED -> Unit      // 迟滞中：不动声色继续等
+                                     }
+                                 } else {
++                                    // M-1：宿主收回该流——非当前页在 Initial 被宿主层全量消费（Initial 为根→叶序，
++                                    // 祖先先于本层写入标记，标记可靠）。不按手算位移续动：取消归位动画、按 M6 同参
++                                    // 回弹把 rawPx 归 0、退出循环；不走 release()（已过 25% 时会提交），不 COMMIT、
++                                    // 不震动。当前页与未被消费的正常流程不受影响。
++                                    if (change.isConsumed) {
++                                        settleJob?.cancel()
++                                        val from = rawPx
++                                        settleJob = scope.launch {
++                                            animate(
++                                                from, 0f, velocity.velocityX(), Motion.PageSettle,
++                                            ) { v, _ -> rawPx = v }
++                                        }
++                                        break
++                                    }
+                                     velocity.add(change.uptimeMillis, change.position.x)
+                                     rawPx = rawPx + dx
+                                     change.consume()
+diff --git a/android/app/src/test/java/com/schedulesync/app/design/MotionTest.kt b/android/app/src/test/java/com/schedulesync/app/design/MotionTest.kt
+index 22cc3ba..1dba073 100644
+--- a/android/app/src/test/java/com/schedulesync/app/design/MotionTest.kt
++++ b/android/app/src/test/java/com/schedulesync/app/design/MotionTest.kt
+@@ -4,6 +4,9 @@ import androidx.compose.animation.core.SpringSpec
+ import androidx.compose.ui.unit.IntOffset
+ import com.schedulesync.app.ui.TabPressAlpha
+ import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNotNull
++import org.junit.Assert.assertNull
+ import org.junit.Assert.assertTrue
+ import org.junit.Test
+ 
+@@ -62,15 +65,27 @@ class MotionTest {
+         )
+     }
+ 
+-    /** M2 Tab 内容切换位移（原 tween(260)）：`spring(400, 1.0f)`，消费于 tab 分支。 */
++    /**
++     * M2 Tab 内容切换（原 tween(260)）：`spring(400, 1.0f)`。
++     * 消费形态=alpha 层：D6 保活修复后页签切换改为课表页常驻（free/settings 仍按 alpha
++     * 门控）+ 透明度切换，位移不再由 tab 分支消费（原 slideInVertically(Motion.TabsSlide)
++     * 消费点随保活一并移除）——token 数值断言保留，tab 消费断言改为**三页各自**的
++     * animateFloatAsState 调用段钉 `animationSpec = Motion.ScreenFade`。
++     * R8 N-2：全文件 contains 会被其它页/注释残留掩护——删/换任一页消费必须判红，
++     * 识别器与夹具见 `guard fixtures` 测试。
++     */
+     @Test fun `m2 tabs slide - spring 400 stiffness and 1 0 damping`() {
+         val s = Motion.TabsSlide as SpringSpec<IntOffset>
+         assertEquals("M2 stiffness=400", 400f, s.stiffness, 0f)
+         assertEquals("M2 dampingRatio=1.0", 1.0f, s.dampingRatio, 0f)
+-        assertTrue(
+-            "M2 消费：slideInVertically(Motion.TabsSlide)",
+-            mainScreen().contains("slideInVertically(Motion.TabsSlide)"),
+-        )
++        val src = mainScreen()
++        for (label in listOf("scheduleAlpha", "freeAlpha", "settingsAlpha")) {
++            assertTrue(
++                "M2 消费：$label 的 animateFloatAsState 调用段须消费 animationSpec = Motion.ScreenFade" +
++                    "（按页分别钉，删/换任一页消费即红）",
++                consumesScreenFade(src, label),
++            )
++        }
+     }
+ 
+     /** M3 登录/注册胶囊滑块（原 tween(260)）：`spring(400, 1.0f)`，消费于 LoginOverlay。 */
+@@ -132,15 +147,29 @@ class MotionTest {
+     }
+ 
+     /**
+-     * M10 减弱动画：位移型过渡一律伴随 alpha——tab 分支与 overlay 两分支
+-     * （纵向 sheet / 横推）都须 fadeIn+fadeOut 与 slide 成对出现。
++     * M10 减弱动画：位移型过渡一律伴随 alpha——overlay 两分支（纵向 sheet / 横推）
++     * 都须 fadeIn+fadeOut 与 slide 成对出现。
++     * tab 过渡在 D6 保活修复后改 alpha-only（课表页常驻，free/settings 仍按 alpha 门控），
++     * 不再有位移分量；tab 段断言改写为：alpha 由 animateFloatAsState + Motion.ScreenFade
++     * 承担，且无位移消费。
++     * R8 N-1：两锚各自唯一、存在、顺序正确——单独删除前/后锚必须判红（旧 `tab.length <
++     * src.length` 只覆盖双锚齐失），夹具见 `guard fixtures` 测试。
+      */
+     @Test fun `m10 reduced motion - every displacement transition carries alpha`() {
+         val src = mainScreen()
+-        val tab = src.substringAfter("targetState = state.page,").substringBefore("label = \"tab\",")
+-        assertTrue("M10 tab 分支：位移伴随 fadeIn", tab.contains("slideInVertically(Motion.TabsSlide)"))
+-        assertTrue("M10 tab 分支：fadeIn 在场", tab.contains("fadeIn(Motion.ScreenFade)"))
+-        assertTrue("M10 tab 分支：fadeOut 在场", tab.contains("fadeOut(Motion.ScreenFade)"))
++        val tab = sliceBetween(src, "val scheduleAlpha by animateFloatAsState", "// —— T-08")
++        assertNotNull(
++            "M10 tab 段两锚须各自唯一、存在、顺序正确（单独删除任一锚即红，防切片静默放大）",
++            tab,
++        )
++        val slice = tab ?: return   // 判红分支已在上一行；此行仅为类型收窄
++        assertTrue("M10 tab 过渡：alpha 由 animateFloatAsState 驱动（保活后页签不做位移）",
++            slice.contains("animateFloatAsState"))
++        assertTrue("M10 tab 过渡：终态取 Motion.ScreenFade", slice.contains("animationSpec = Motion.ScreenFade"))
++        assertFalse("M10 tab 过渡不再消费位移（位移只剩 overlay 两分支）",
++            slice.contains("slideInVertically(Motion.TabsSlide)"))
++        assertFalse("M10 tab 过渡不再消费位移（出场侧同样钉住 TabsSlide）",
++            slice.contains("slideOutVertically(Motion.TabsSlide)"))
+ 
+         val overlay = src.substringAfter("targetState = state.overlay,").substringBefore("label = \"overlay\",")
+         val vertical = overlay.substringAfter("if (verticalSheet) {").substringBefore("} else {")
+@@ -151,6 +180,117 @@ class MotionTest {
+         assertTrue("M10 横推：位移伴随 fadeOut", horizontal.contains("fadeOut(Motion.ScreenFade)"))
+     }
+ 
++    /**
++     * R8 N-1/N-2 词法级夹具：锚点切片器与按页消费识别器的判定——含合法多行正例、单独
++     * 删起点锚、单独删终点锚、锚重复、锚逆序、删消费、注释诱饵、以及「其它页保留」的
++     * 掩护反例。期望值独立写死（非由实现推导）；支持形态 = 当前源码的字面调用形，
++     * 不冒充完整 Kotlin 解析器。
++     */
++    @Test fun `guard fixtures - anchor slicing and per page fade consumption recognizer`() {
++        val legal = buildString {
++            append("val scheduleAlpha by animateFloatAsState(\n")
++            append("    targetValue = if (state.page is Page.Schedule) 1f else 0f,\n")
++            append("    animationSpec = Motion.ScreenFade,\n")
++            append("    label = \"scheduleAlpha\",\n")
++            append(")\n")
++            append("// —— T-08 §3.7.4 / §3.8 详情卡 scrim 层 ——\n")
++        }
++        assertNotNull(
++            "合法多行正例应可切段",
++            sliceBetween(legal, "val scheduleAlpha by animateFloatAsState", "// —— T-08"),
++        )
++        assertTrue("合法多行正例应判消费成立", consumesScreenFade(legal, "scheduleAlpha"))
++
++        val noStart = legal.replace(
++            "val scheduleAlpha by animateFloatAsState",
++            "val renamedAlpha by animateFloatAsState",
++        )
++        assertNull(
++            "单独删除起点锚须判红（返回 null）",
++            sliceBetween(noStart, "val scheduleAlpha by animateFloatAsState", "// —— T-08"),
++        )
++
++        val noEnd = legal.replace("// —— T-08", "// —— other marker")
++        assertNull(
++            "单独删除终点锚须判红",
++            sliceBetween(noEnd, "val scheduleAlpha by animateFloatAsState", "// —— T-08"),
++        )
++
++        val dupStart = legal + "val scheduleAlpha by animateFloatAsState(\n)\n"
++        assertNull(
++            "起点锚重复须判红",
++            sliceBetween(dupStart, "val scheduleAlpha by animateFloatAsState", "// —— T-08"),
++        )
++
++        val reversed = "// —— T-08\nval scheduleAlpha by animateFloatAsState(\n)\n"
++        assertNull(
++            "锚逆序须判红",
++            sliceBetween(reversed, "val scheduleAlpha by animateFloatAsState", "// —— T-08"),
++        )
++
++        val removed = legal.replace("    animationSpec = Motion.ScreenFade,\n", "")
++        assertFalse("删除消费须判红", consumesScreenFade(removed, "scheduleAlpha"))
++
++        val decoy = buildString {
++            append("val scheduleAlpha by animateFloatAsState(\n")
++            append("    targetValue = if (state.page is Page.Schedule) 1f else 0f,\n")
++            append("    // animationSpec = Motion.ScreenFade,\n")
++            append("    animationSpec = snap(),\n")
++            append("    label = \"scheduleAlpha\",\n")
++            append(")\n")
++        }
++        assertFalse("注释里的残留 token 不得误绿（先剥注释再判）", consumesScreenFade(decoy, "scheduleAlpha"))
++
++        val two = buildString {
++            append("val scheduleAlpha by animateFloatAsState(\n")
++            append("    animationSpec = Motion.ScreenFade,\n")
++            append("    label = \"scheduleAlpha\",\n")
++            append(")\n")
++            append("val freeAlpha by animateFloatAsState(\n")
++            append("    targetValue = if (state.page is Page.Free) 1f else 0f,\n")
++            append("    label = \"freeAlpha\",\n")
++            append(")\n")
++        }
++        assertTrue("未动的页仍成立", consumesScreenFade(two, "scheduleAlpha"))
++        assertFalse("被删消费的页判红（不被其它页代偿）", consumesScreenFade(two, "freeAlpha"))
++    }
++
++    /**
++     * R8 N-2 识别器：在 [label] 对应的 `animateFloatAsState` 调用段（起点锚 = 声明、终点锚 =
++     * 该页 label 参数；两锚须各自唯一、顺序正确）内，**先剥注释**再判是否含
++     * `animationSpec = Motion.ScreenFade`。删/换该页消费、或把消费挪进注释，均判 false；
++     * 其它页的消费不能代偿。支持形态 = 现有源码的字面调用形（非全 Kotlin 解析器）。
++     */
++    private fun consumesScreenFade(src: String, label: String): Boolean {
++        val slice = sliceBetween(
++            src,
++            "val $label by animateFloatAsState",
++            "label = \"$label\"",
++        ) ?: return false
++        val code = slice.replace(Regex("/\\*[\\s\\S]*?\\*/"), "").replace(Regex("//.*"), "")
++        return code.contains("animationSpec = Motion.ScreenFade")
++    }
++
++    /** 锚点切片：两锚各自唯一、存在、顺序正确才返回两锚之间的文本；否则 null（调用方判红）。 */
++    private fun sliceBetween(src: String, startAnchor: String, endAnchor: String): String? {
++        if (countOccurrences(src, startAnchor) != 1) return null
++        if (countOccurrences(src, endAnchor) != 1) return null
++        val start = src.indexOf(startAnchor)
++        val end = src.indexOf(endAnchor)
++        if (start < 0 || end < 0 || start >= end) return null
++        return src.substring(start + startAnchor.length, end)
++    }
++
++    private fun countOccurrences(src: String, needle: String): Int {
++        var count = 0
++        var idx = src.indexOf(needle)
++        while (idx >= 0) {
++            count++
++            idx = src.indexOf(needle, idx + needle.length)
++        }
++        return count
++    }
++
+     /** 从测试工作目录向上找主源码（与 TabBarTest 同法）。 */
+     private fun sourceOf(relPath: String): String {
+         var dir: java.io.File? = java.io.File(".").absoluteFile
+diff --git a/android/app/src/test/java/com/schedulesync/app/ui/CourseDetailSheetTest.kt b/android/app/src/test/java/com/schedulesync/app/ui/CourseDetailSheetTest.kt
+index 3e2e83f..6626e4f 100644
+--- a/android/app/src/test/java/com/schedulesync/app/ui/CourseDetailSheetTest.kt
++++ b/android/app/src/test/java/com/schedulesync/app/ui/CourseDetailSheetTest.kt
+@@ -128,6 +128,51 @@ class CourseDetailSheetTest {
+         throw AssertionError("找不到 MainScreen.kt（工作目录 ${java.io.File(".").absolutePath}）")
+     }
+ 
++    /** 出现次数（R8 守卫用：真实调用锚唯一性，剥注释后的源码上计数）。 */
++    private fun countOccurrences(src: String, needle: String): Int {
++        var count = 0
++        var idx = src.indexOf(needle)
++        while (idx >= 0) {
++            count++
++            idx = src.indexOf(needle, idx + needle.length)
++        }
++        return count
++    }
++
++    /** 提取全部 `zIndex(...)` 调用的实参文本（括号配对扫描；页层 z 上限钉用）。 */
++    private fun zIndexArguments(src: String): List<String> {
++        val args = mutableListOf<String>()
++        var idx = src.indexOf("zIndex(")
++        while (idx >= 0) {
++            var depth = 0
++            var end = -1
++            var i = idx + "zIndex".length
++            while (i < src.length) {
++                when (src[i]) {
++                    '(' -> depth++
++                    ')' -> {
++                        depth--
++                        if (depth == 0) {
++                            end = i
++                        }
++                    }
++                }
++                if (end >= 0) break
++                i++
++            }
++            if (end > 0) args.add(src.substring(idx + "zIndex(".length, end))
++            if (end < 0) break
++            idx = src.indexOf("zIndex(", end + 1)
++        }
++        return args
++    }
++
++    /** 实参里的正浮点字面量（`0f`/`-1f` 合法；任何 > 0 的字面量判红）。 */
++    private fun positiveFloatLiterals(arg: String): List<String> =
++        Regex("-?\\d+(?:\\.\\d+)?f").findAll(arg).map { it.value }
++            .filter { !it.startsWith("-") && it.removeSuffix("f").toFloat() > 0f }
++            .toList()
++
+     // ---------- 约束 2：scrim 值（Black@32%）+ 拖动联动 ----------
+ 
+     @Test
+@@ -223,16 +268,50 @@ class CourseDetailSheetTest {
+         assertTrue("抓手条落在卡片上半部（顶部提示可下滑）", grabberCenter < cardCenter)
+     }
+ 
+-    // ---------- 约束 2：层序（课表 < scrim < 详情卡）+ 字面值 ----------
++    // ---------- 约束 2：层序（课表页层 < scrim < 详情卡）+ 字面值 ----------
+ 
++    /**
++     * 约束 2 层序（R8 N-3 重锚）：真实组合调用锚——三个页层 = `.keepalivePageLayer(active = …)`
++     * 挂点（zIndex 宿主规则所在层）、scrim = `DetailScrim(` 调用、overlay = `label = "overlay"`。
++     * 位置关系即真实层位：任何页层移到 scrim 之后判红。另把「页层 zIndex 不得为正」钉死
++     * （正 z 会越过 scrim/overlay）。旧锚 `scheduleAlpha` 定位的是状态**声明**不是层位
++     * （把课表 Box 移到 scrim 之后旧断言仍全绿），已废弃。
++     */
+     @Test
+-    fun `scrim sits between the schedule page and the sheet - source order`() {
++    fun `scrim sits between the schedule page and the sheet - real call order and layer z bound`() {
+         val src = mainScreenCode()
+-        val pageLayer = src.indexOf("label = \"tab\"")
++        assertEquals(
++            "课表页层锚（SchedulePageImpl( 调用）须唯一",
++            1,
++            countOccurrences(src, "SchedulePageImpl("),
++        )
++        assertEquals(
++            "页层宿主规则（zIndex 实现）须唯一",
++            1,
++            countOccurrences(src, "fun Modifier.keepalivePageLayer("),
++        )
++        val scheduleLayer = src.indexOf("active = scheduleActive")
++        val freeLayer = src.indexOf("active = freeActive")
++        val settingsLayer = src.indexOf("active = settingsActive")
+         val scrimCall = src.indexOf("DetailScrim(")
+         val overlayLayer = src.indexOf("label = \"overlay\"")
+-        assertTrue("课表页层在 scrim 之前", pageLayer in 0 until scrimCall)
++        assertEquals("课表页层挂点须唯一", 1, countOccurrences(src, "active = scheduleActive"))
++        assertEquals("空闲页层挂点须唯一", 1, countOccurrences(src, "active = freeActive"))
++        assertEquals("设置页层挂点须唯一", 1, countOccurrences(src, "active = settingsActive"))
++        assertTrue("课表页层在 scrim 之前（真实调用位置）", scheduleLayer in 0 until scrimCall)
++        assertTrue("空闲页层在 scrim 之前（真实调用位置）", freeLayer in 0 until scrimCall)
++        assertTrue("设置页层在 scrim 之前（真实调用位置）", settingsLayer in 0 until scrimCall)
+         assertTrue("scrim 在 overlay 层（详情卡）之前 = 卡片压在 scrim 上", scrimCall in 0 until overlayLayer)
++
++        // 页层 zIndex 不变量：任何 zIndex 实参不得含正浮点字面量（正 z 越过 scrim/overlay 判红）
++        val zArgs = zIndexArguments(src)
++        assertTrue("页层 zIndex 排序须存在", zArgs.isNotEmpty())
++        for (arg in zArgs) {
++            assertTrue(
++                "页层 zIndex 不得使用正数（会越过 scrim/overlay）：$arg",
++                positiveFloatLiterals(arg).isEmpty(),
++            )
++        }
+         assertTrue("scrim 底色 Black@32% 字面", src.contains("Color.Black.copy(alpha = alpha)"))
+         assertTrue("基线 0.32f 唯一字面常量", src.contains("DetailScrimAlpha = 0.32f"))
+     }
+@@ -399,6 +478,58 @@ class CourseDetailSheetTest {
+         assertTrue("空格 tap 仍开建课页（点击未被挡住）", state.overlay is Overlay.EditCourse)
+     }
+ 
++    // ---------- D6 页签保活：课表页常驻 + 隐藏期指针拦截 ----------
++
++    /**
++     * 保活（D6 修复）：切到设置页等淡出落定后，课表页仍在组合里——语义树里仍有课表格子。
++     * 旧实现（alpha 归零即 if(scheduleAlpha > 0f) 退场）此时节点集合为空 → 本断言红。
++     */
++    @Test
++    fun `schedule page stays composed while the settings tab is selected`() {
++        val state = AppState()
++        rule.setContent {
++            ScheduleSyncTheme(darkTheme = false) { MainScreen(state, courses = listOf(sampleCourse())) }
++        }
++        rule.waitForIdle()
++        state.go(Page.Settings)
++        rule.waitForIdle()   // 淡出落定（alpha 归零）
++
++        val cells = rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)
++            .fetchSemanticsNodes()
++        assertTrue("隐藏的课表页仍在组合里（保活：切页不拆页，实际节点数 ${cells.size}）", cells.isNotEmpty())
++    }
++
++    /**
++     * 拦截（D6 修复）：在课表为当前页时按下，抬手前切到设置页——这一下的 up 属于已隐藏的
++     * 课表页，必须在 Initial 阶段被吞掉，不得触发布局在课表页里的格子 tap（空格 tap 会开建课页）。
++     * 无拦截时这一下会开出建课页（overlay 非 null）→ 红。
++     */
++    @Test
++    fun `a tap completed after switching away from the schedule tab does not reach its cell`() {
++        val state = AppState()
++        rule.setContent {
++            ScheduleSyncTheme(darkTheme = false) { MainScreen(state, courses = listOf(sampleCourse())) }
++        }
++        rule.waitForIdle()
++
++        val rootWidth = rule.onRoot().fetchSemanticsNode().size.width
++        val cells = rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)
++            .fetchSemanticsNodes()
++        val idx = cells.indexOfFirst {
++            it.positionInRoot.x >= -1f && it.positionInRoot.x + it.size.width <= rootWidth + 1f
++        }
++        assertTrue("视口内应有一个 1周1节 格子（共 ${cells.size} 个）", idx >= 0)
++        rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)[idx].performTouchInput {
++            down(center)
++            advanceEventTime(60)
++            state.go(Page.Settings)   // 抬手前切走 → 课表页成为隐藏页
++            up()
++        }
++        rule.waitForIdle()
++        assertEquals("切页后完成的这一下不得落进课表页（隐藏页在 Initial 消费 up）",
++            null, state.overlay)
++    }
++
+     // ---------- 约束 5：单 sheet（配对浮层期间不叠详情卡/scrim） ----------
+ 
+     @Test
+diff --git a/android/app/src/test/java/com/schedulesync/app/ui/MainScreenKeepaliveTest.kt b/android/app/src/test/java/com/schedulesync/app/ui/MainScreenKeepaliveTest.kt
+new file mode 100644
+index 0000000..cb51011
+--- /dev/null
++++ b/android/app/src/test/java/com/schedulesync/app/ui/MainScreenKeepaliveTest.kt
+@@ -0,0 +1,485 @@
++package com.schedulesync.app.ui
++
++import androidx.compose.runtime.snapshots.Snapshot
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.input.key.Key
++import androidx.compose.ui.semantics.SemanticsNode
++import androidx.compose.ui.test.assertIsFocused
++import androidx.compose.ui.test.assertIsNotFocused
++import androidx.compose.ui.test.junit4.v2.createComposeRule
++import androidx.compose.ui.test.onAllNodesWithTag
++import androidx.compose.ui.test.onNodeWithTag
++import androidx.compose.ui.test.onNodeWithText
++import androidx.compose.ui.test.onRoot
++import androidx.compose.ui.test.performKeyInput
++import androidx.compose.ui.test.performTouchInput
++import androidx.compose.ui.test.pressKey
++import androidx.compose.ui.test.requestFocus
++import com.schedulesync.app.data.CourseEntity
++import com.schedulesync.app.design.ScheduleSyncTheme
++import com.schedulesync.app.ui.schedule.FlipTrace
++import com.schedulesync.app.ui.schedule.GridCellTag
++import com.schedulesync.app.ui.settings.SettingsKeys
++import org.junit.After
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNotNull
++import org.junit.Assert.assertNull
++import org.junit.Assert.assertTrue
++import org.junit.Before
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import java.time.LocalDate
++
++/**
++ * D6 页签保活 R1：过渡期当前页命中 / 隐藏页输入通道 / 保活身份的宿主级行为钉。
++ *
++ * 覆盖（对应 fix-R1 合同 §2 的 I-2 / I-1 / N-5）：
++ * - **I-2 过渡期命中归属**：设置/空闲淡出未落定（非零 alpha、旧层仍组合）时，新触摸必须归
++ *   当前页；旧页控件不得被新触摸或「按下后切走再抬手」的捕获流触发；手动时钟停在过渡中段，
++ *   以「旧层仍组合」为前置证明点按确发生在 fade 窗口内；
++ * - **I-1 键盘/无障碍通道**：已聚焦控件在切走后不得再被 Enter 触发（含非零 alpha 淡出中）、
++ *   隐藏页控件不得取得焦点；稳态（alpha=0）隐藏层对无障碍的判定以框架真实谓词
++ *   （SemanticsOwnerKt.isHidden / isImportantForAccessibility，和控制器对 1.11.0 字节码的
++ *   审计同一入口）钉住——不是节点存在性，也不是对隐藏节点调用点击动作；
++ * - **N-5 保活身份**：用既有 FlipTrace 记录在有限页签往返中验证周页节点零新增
++ *   （隐藏节点存在只证明「仍在组合」，本钉证明「跨往返不重建」）；
++ * - **层序不变量**：overlay/scrim 在所有页层之上（空闲页为当前页时仍由 scrim 拦截并关闭）。
++ *
++ * 注：I-2 的修法（当前页状态驱动 zIndex，全部页层 z ≤ 0，仍在 scrim/overlay 之下）由
++ * MainScreen.kt 承载；本文件只描述用户可见行为与框架判定，不把未经验证的实现假设写进断言。
++ */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [35])
++class MainScreenKeepaliveTest {
++    @get:Rule
++    val rule = createComposeRule()
++
++    /** 2026-09-28 是周一；与既有手势/预组装测试同基准（今天 = 第 2 周，三层页在场）。 */
++    private val monday = LocalDate.of(2026, 9, 28)
++    private val termStart = monday.minusWeeks(1)
++
++    @Before
++    fun resetTrace() {
++        FlipTrace.reset()
++    }
++
++    @After
++    fun restoreTraceAndClock() {
++        FlipTrace.reset()
++        FlipTrace.enabled = true
++        rule.mainClock.autoAdvance = true
++    }
++
++    /** 课程夹具（与 CourseDetailSheetTest 同构：周三、2-3 节，every 周可见）。 */
++    private fun course(id: Long = 1L) = CourseEntity(
++        id = id,
++        name = "数据结构",
++        teacher = "张老师",
++        location = "教三201",
++        note = null,
++        dayOfWeek = 3,
++        periodStart = 2,
++        periodEnd = 3,
++        weekKind = "every",
++        weekStart = null,
++        weekEnd = null,
++        colorIndex = 0,
++        colorLocked = false,
++        term = "2026秋",
++        source = "local",
++        lastModified = "2026-09-28T00:00:00Z",
++    )
++
++    private fun setMain(
++        state: AppState,
++        courses: List<CourseEntity> = listOf(course()),
++        onPrefChange: (String, String) -> Unit = { _, _ -> },
++    ) {
++        rule.setContent {
++            ScheduleSyncTheme(darkTheme = false) {
++                MainScreen(
++                    state = state,
++                    courses = courses,
++                    teachingWeek = 1,
++                    termStartMonday = termStart,
++                    today = monday,
++                    onPrefChange = onPrefChange,
++                )
++            }
++        }
++        rule.waitForIdle()
++    }
++
++    // ---------- 取样与点按工具 ----------
++
++    /** 视口内（x∈[0, root宽]）的首个格子中心——邻页在视口外，靠位置排除。 */
++    private fun viewportCellCenter(tag: String): Offset {
++        val rootWidth = rule.onRoot().fetchSemanticsNode().size.width
++        val cells = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
++        val cell = cells.firstOrNull {
++            it.positionInRoot.x >= -1f && it.positionInRoot.x + it.size.width <= rootWidth + 1f
++        }
++        assertNotNull("视口内应有 $tag 格子（共 ${cells.size} 个）", cell)
++        return Offset(cell!!.positionInRoot.x + cell.size.width / 2f, cell.positionInRoot.y + cell.size.height / 2f)
++    }
++
++    private fun centerOf(text: String): Offset {
++        val n = rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
++        return Offset(n.positionInRoot.x + n.size.width / 2f, n.positionInRoot.y + n.size.height / 2f)
++    }
++
++    /** 在 root 坐标 [at] 处完成一次点按（down→60ms→up）。 */
++    private fun tapAt(at: Offset) {
++        rule.onRoot().performTouchInput {
++            down(at)
++            advanceEventTime(60)
++            up()
++        }
++        rule.waitForIdle()
++    }
++
++    /** 手动时钟切到 [target] 并停在过渡中段（frame + 60ms；前置断言证明旧层仍组合）。 */
++    private fun switchAndHoldMidFade(state: AppState, target: Page, fadeMs: Long = 60) {
++        rule.mainClock.autoAdvance = false
++        state.go(target)
++        Snapshot.sendApplyNotifications()   // 测试线程写：主推全局快照应用（否则重组不发生）
++        rule.mainClock.advanceTimeByFrame()
++        rule.mainClock.advanceTimeBy(fadeMs)
++    }
++
++    private fun settleFade() {
++        rule.mainClock.autoAdvance = true
++        rule.waitForIdle()
++    }
++
++    /** 过渡未落定的前置证明：设置页内容仍在组合 = settingsAlpha>0 的 fade 窗口内。 */
++    private fun assertSettingsStillComposed() {
++        rule.onNodeWithText("深色模式", useUnmergedTree = true).assertExists()
++    }
++
++    /** 过渡未落定的前置证明：空闲页内容仍在组合 = freeAlpha>0 的 fade 窗口内。 */
++    private fun assertFreeStillComposed() {
++        rule.onNodeWithText("今天空闲", substring = true, useUnmergedTree = true).assertExists()
++    }
++
++    // ---------- I-2：设置 → 课表（顶层 → 底层）过渡期 ----------
++
++    /**
++     * 设置页落定后切回课表，在淡出未落定（设置页仍在组合、非零 alpha）时，于课表空格坐标完成
++     * 一次新点按：必须触发当前页（课表）动作（开建课页），而不是被旧层截断成无响应。
++     * 修复前：设置层仍在上、其整页滚动根截断命中 → overlay 保持 null（红）。
++     */
++    @Test
++    fun `i2 settings to schedule mid fade - a new tap reaches the schedule page`() {
++        val state = AppState()
++        setMain(state)
++        val cell = viewportCellCenter("${GridCellTag}_1_1")
++
++        state.go(Page.Settings)
++        rule.waitForIdle()                       // 落定：settingsAlpha=1、课表 alpha=0（保活仍组合）
++
++        switchAndHoldMidFade(state, Page.Schedule)
++        assertSettingsStillComposed()            // 前置：确在 fade 窗口内（旧层未退场）
++
++        tapAt(cell)
++        assertTrue(
++            "过渡期中点在课表空格上的新点按应触发当前页动作（开建课页），实际 overlay=${state.overlay}",
++            state.overlay is Overlay.EditCourse,
++        )
++    }
++
++    /**
++     * 同一过渡窗口内，在旧设置页控件（深色模式「浅色」chip）坐标点按：旧页动作不得被触发。
++     * 修复前：设置层在上直接命中 chip → onPrefChange 被调（红）。
++     */
++    @Test
++    fun `i2 settings to schedule mid fade - the fading settings control never fires`() {
++        val state = AppState()
++        val prefs = mutableListOf<Pair<String, String>>()
++        setMain(state, onPrefChange = { k, v -> prefs.add(k to v) })
++        state.go(Page.Settings)
++        rule.waitForIdle()
++        val chip = centerOf("浅色")
++
++        switchAndHoldMidFade(state, Page.Schedule)
++        assertSettingsStillComposed()
++
++        tapAt(chip)
++        assertTrue("过渡期中旧设置页 chip 不得被新点按触发，实际=$prefs", prefs.isEmpty())
++    }
++
++    /** 活性对照：同一 chip 坐标在设置页为当前页时点按，动作必须触发（探针活着）。 */
++    @Test
++    fun `control - the same settings tap fires while settings is current`() {
++        val state = AppState()
++        val prefs = mutableListOf<Pair<String, String>>()
++        setMain(state, onPrefChange = { k, v -> prefs.add(k to v) })
++        state.go(Page.Settings)
++        rule.waitForIdle()
++
++        tapAt(centerOf("浅色"))
++        assertEquals("设置页为当前页时 chip 点按应写 prefs（控制组）", 1, prefs.size)
++        assertEquals(SettingsKeys.DARK_MODE, prefs.single().first)
++        assertEquals(SettingsKeys.DARK_LIGHT, prefs.single().second)
++    }
++
++    // ---------- I-2：设置 → 空闲（上层 → 中层）过渡期 ----------
++
++    /**
++     * 设置页切到空闲页，在淡出未落定时点按旧设置页 chip 坐标：旧页动作不得触发。
++     * 修复前：设置层在上直接命中 chip → onPrefChange 被调（红）。
++     */
++    @Test
++    fun `i2 settings to free mid fade - the fading settings control never fires`() {
++        val state = AppState()
++        val prefs = mutableListOf<Pair<String, String>>()
++        setMain(state, onPrefChange = { k, v -> prefs.add(k to v) })
++        state.go(Page.Settings)
++        rule.waitForIdle()
++        val chip = centerOf("浅色")
++
++        switchAndHoldMidFade(state, Page.Free)
++        assertSettingsStillComposed()
++
++        tapAt(chip)
++        assertTrue("过渡期中旧设置页 chip 不得被新点按触发，实际=$prefs", prefs.isEmpty())
++    }
++
++    // ---------- I-2：空闲 → 课表（中层 → 底层）过渡期 ----------
++
++    /**
++     * 空闲页切回课表，在淡出未落定时于课表空格坐标点按：必须开建课页。
++     * 修复前：空闲层仍在上、其整页滚动根截断命中 → overlay 保持 null（红）。
++     */
++    @Test
++    fun `i2 free to schedule mid fade - a new tap reaches the schedule page`() {
++        val state = AppState()
++        setMain(state)
++        val cell = viewportCellCenter("${GridCellTag}_1_1")
++
++        state.go(Page.Free)
++        rule.waitForIdle()
++
++        switchAndHoldMidFade(state, Page.Schedule)
++        assertFreeStillComposed()
++
++        tapAt(cell)
++        assertTrue(
++            "过渡期中课表空格新点按应开建课页，实际 overlay=${state.overlay}",
++            state.overlay is Overlay.EditCourse,
++        )
++    }
++
++    // ---------- I-2：按下未抬手切走（捕获流）的旧页动作 ----------
++
++    /**
++     * 在设置页 chip 上按下（设置页为当前页）→ 未抬手切到课表 → 在课表页上抬手：
++     * 这一下属于已失活设置页的捕获流，不得触发 chip（onPrefChange）。
++     * 修复前：设置层无失活消费块 → 抬手完成点击 → prefs 被写（红）。
++     */
++    @Test
++    fun `i2 a press started on settings and finished after switching away never fires`() {
++        val state = AppState()
++        val prefs = mutableListOf<Pair<String, String>>()
++        setMain(state, onPrefChange = { k, v -> prefs.add(k to v) })
++        state.go(Page.Settings)
++        rule.waitForIdle()
++        val chip = centerOf("浅色")
++
++        rule.onRoot().performTouchInput {
++            down(chip)
++            advanceEventTime(30)
++            state.go(Page.Schedule)   // 抬手前切走 → 设置页成为失活旧页
++            advanceEventTime(60)
++            up()
++        }
++        rule.waitForIdle()
++        assertTrue("切页后完成的这一下不得落进设置页 chip，实际=$prefs", prefs.isEmpty())
++    }
++
++    // ---------- I-1：键盘通道 ----------
++
++    /**
++     * 已聚焦后切走：课表页「新建课程」按钮先取得焦点，切到设置页（含非零 alpha 淡出窗口）后
++     * 按 Enter——不得再激活隐藏页动作；过渡落定后焦点也不得保留在该按钮上。
++     * 修复前：焦点不随页失活释放，Enter 直接开建课页（红）。
++     */
++    @Test
++    fun `i1 keyboard - a focused schedule control cannot activate after switching away`() {
++        val state = AppState()
++        setMain(state, courses = emptyList())
++        val button = rule.onNodeWithText("新建课程")
++        button.requestFocus()
++        button.assertIsFocused()                 // 前置：确实拿到了焦点
++
++        // 切走并停在淡出中段：非零 alpha 窗口内按 Enter
++        rule.mainClock.autoAdvance = false
++        state.go(Page.Settings)
++        Snapshot.sendApplyNotifications()
++        rule.mainClock.advanceTimeByFrame()
++        rule.mainClock.advanceTimeBy(60)
++        rule.onRoot().performKeyInput { pressKey(Key.Enter) }
++        assertNull(
++            "淡出窗口内 Enter 不得激活已失活课表页的按钮，实际 overlay=${state.overlay}",
++            state.overlay,
++        )
++
++        // 过渡落定：焦点不得保留在隐藏页按钮上
++        settleFade()
++        assertNull("过渡落定后 overlay 仍应为 null", state.overlay)
++        rule.onNodeWithText("新建课程").assertIsNotFocused()
++    }
++
++    /** 活性对照：课表页为当前页、按钮持焦时按 Enter，动作必须触发（探针活着）。 */
++    @Test
++    fun `control - keyboard activation works while schedule is current`() {
++        val state = AppState()
++        setMain(state, courses = emptyList())
++        val button = rule.onNodeWithText("新建课程")
++        button.requestFocus()
++        button.assertIsFocused()
++
++        rule.onRoot().performKeyInput { pressKey(Key.Enter) }
++        rule.waitForIdle()
++        assertTrue(
++            "当前页持焦按钮按 Enter 应开建课页（控制组），实际 overlay=${state.overlay}",
++            state.overlay is Overlay.EditCourse,
++        )
++    }
++
++    /**
++     * 失活页不能取得焦点：设置页为当前页时，隐藏课表页的「新建课程」按钮请求焦点必须落空。
++     * 修复前：按钮仍可被聚焦（红）。
++     */
++    @Test
++    fun `i1 keyboard - a hidden page control cannot take focus`() {
++        val state = AppState()
++        setMain(state, courses = emptyList())
++        state.go(Page.Settings)
++        rule.waitForIdle()
++
++        rule.onNodeWithText("新建课程").requestFocus()
++        rule.onNodeWithText("新建课程").assertIsNotFocused()
++    }
++
++    // ---------- I-1：无障碍通道（框架真实谓词） ----------
++
++    /**
++     * 稳态（alpha=0）隐藏层的无障碍判定：框架透明度递归（NodeCoordinator.isTransparent →
++     * SemanticsNode.isTransparent → isHidden）将隐藏课表页的格子节点判为 hidden / 非
++     * a11y-important；回到当前页后同一判定翻正。谓词入口与 a11y delegate 消费的是同一套
++     * 1.11.0 字节码方法（控制器审计 result.json），不是「unmerged 节点存在」或测试侧点击。
++     */
++    @Test
++    fun `i1 a11y - the hidden schedule layer is not important for accessibility while fully transparent`() {
++        val state = AppState()
++        setMain(state)
++        val tag = "${GridCellTag}_1_1"
++
++        fun cellNode(): SemanticsNode = rule.onAllNodesWithTag(tag, useUnmergedTree = true)
++            .fetchSemanticsNodes().first()
++
++        // 控制组：当前页（alpha=1）格子对无障碍是可见/重要的
++        val shown = cellNode()
++        assertFalse("当前页格子不得被框架判为隐藏", frameworkHidden(shown))
++        assertTrue("当前页格子对无障碍应重要", frameworkImportant(shown))
++
++        // 隐藏页（alpha=0 落定）：框架按透明度判定隐藏
++        state.go(Page.Settings)
++        rule.waitForIdle()
++        val hidden = cellNode()
++        assertTrue(
++            "alpha=0 的隐藏课表页格子应被框架判为 hidden（isTransparent 递归）",
++            frameworkHidden(hidden),
++        )
++        assertFalse(
++            "隐藏课表页格子对无障碍不得重要（isImportantForAccessibility=false）",
++            frameworkImportant(hidden),
++        )
++    }
++
++    /** 框架 1.11.0 的真实判定入口（与 a11y delegate 同一方法；反射仅为跨模块访问 internal）。 */
++    private fun frameworkHidden(node: SemanticsNode): Boolean =
++        SemanticsOwnerKtMethods.isHidden(node)
++
++    private fun frameworkImportant(node: SemanticsNode): Boolean =
++        SemanticsOwnerKtMethods.isImportantForAccessibility(node)
++
++    private object SemanticsOwnerKtMethods {
++        private val cls = Class.forName("androidx.compose.ui.semantics.SemanticsOwnerKt")
++        private val hiddenMethod = cls.getMethod("isHidden", SemanticsNode::class.java)
++        private val importantMethod =
++            cls.getMethod("isImportantForAccessibility", SemanticsNode::class.java)
++
++        fun isHidden(node: SemanticsNode): Boolean = hiddenMethod.invoke(null, node) as Boolean
++        fun isImportantForAccessibility(node: SemanticsNode): Boolean =
++            importantMethod.invoke(null, node) as Boolean
++    }
++
++    // ---------- N-5：保活身份（FlipTrace 往返零新增） ----------
++
++    /**
++     * 保活身份：普通有限往返（课表→设置→课表→空闲→课表→设置→课表）中，周页节点
++     * （PAGE_INSTANCE）不得新增——先证初始实例记录非零且窗口未环形覆盖，再 reset 计窗；
++     * 每步增量断言，避免依赖末尾快照。旧 if 退场或 key(state.page) 重建会在此判红。
++     */
++    @Test
++    fun `n5 keepalive identity - tab round trips build no new week page instances`() {
++        val state = AppState()
++        setMain(state)
++
++        val initial = FlipTrace.snapshot().filter { it.kind == FlipTrace.Kind.PAGE_INSTANCE }
++        assertTrue("初始组合须已记录周页实例（探针有效）", initial.isNotEmpty())
++        assertTrue(
++            "初始记录窗口未环形覆盖（${FlipTrace.snapshot().size} < ${FlipTrace.MaxRecords}）",
++            FlipTrace.snapshot().size < FlipTrace.MaxRecords,
++        )
++
++        FlipTrace.reset()
++        val steps = listOf(
++            Page.Settings, Page.Schedule, Page.Free, Page.Schedule, Page.Settings, Page.Schedule,
++        )
++        for (target in steps) {
++            state.go(target)
++            rule.waitForIdle()
++            val records = FlipTrace.snapshot()
++            val instances = records.filter { it.kind == FlipTrace.Kind.PAGE_INSTANCE }
++            assertTrue(
++                "往返到 $target 不得新建周页实例（累计记录=${records.size}，实例=$instances）",
++                instances.isEmpty(),
++            )
++            assertTrue(
++                "计窗内记录不得环形覆盖（${records.size} < ${FlipTrace.MaxRecords}）",
++                records.size < FlipTrace.MaxRecords,
++            )
++        }
++    }
++
++    // ---------- 层序不变量：scrim/overlay 在全部页层之上 ----------
++
++    /**
++     * 空闲页为当前页时打开详情卡：scrim 必须仍在页层之上——点卡片下方空白关闭的是 scrim，
++     * 而不是被空闲页层截走（页层若越过 scrim，本钉判红）。
++     */
++    @Test
++    fun `scrim stays above every page layer - tap closes the sheet instead of reaching the free page`() {
++        val state = AppState(initialOverlay = Overlay.CourseDetail(1L))
++        setMain(state)
++        state.go(Page.Free)
++        rule.waitForIdle()
++
++        val scrim = rule.onNodeWithTag(DetailScrimTag, useUnmergedTree = true)
++        scrim.assertExists()
++        val scrimNode = scrim.fetchSemanticsNode()
++        val card = rule.onNodeWithTag(DetailCardTag, useUnmergedTree = true).fetchSemanticsNode()
++        val localY = (card.positionInRoot.y + card.size.height + 12f) - scrimNode.positionInRoot.y
++        assertTrue("取样点须落在 scrim 内", localY in 0f..scrimNode.size.height.toFloat())
++        tapAt(Offset(scrimNode.positionInRoot.x + scrimNode.size.width / 2f, scrimNode.positionInRoot.y + localY))
++
++        assertNull("空闲页为当前页时 scrim 空白点按应关闭详情（证明 scrim 在页层之上）", state.overlay)
++    }
++}
