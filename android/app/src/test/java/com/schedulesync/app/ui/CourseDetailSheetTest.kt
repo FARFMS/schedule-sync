@@ -128,6 +128,51 @@ class CourseDetailSheetTest {
         throw AssertionError("找不到 MainScreen.kt（工作目录 ${java.io.File(".").absolutePath}）")
     }
 
+    /** 出现次数（R8 守卫用：真实调用锚唯一性，剥注释后的源码上计数）。 */
+    private fun countOccurrences(src: String, needle: String): Int {
+        var count = 0
+        var idx = src.indexOf(needle)
+        while (idx >= 0) {
+            count++
+            idx = src.indexOf(needle, idx + needle.length)
+        }
+        return count
+    }
+
+    /** 提取全部 `zIndex(...)` 调用的实参文本（括号配对扫描；页层 z 上限钉用）。 */
+    private fun zIndexArguments(src: String): List<String> {
+        val args = mutableListOf<String>()
+        var idx = src.indexOf("zIndex(")
+        while (idx >= 0) {
+            var depth = 0
+            var end = -1
+            var i = idx + "zIndex".length
+            while (i < src.length) {
+                when (src[i]) {
+                    '(' -> depth++
+                    ')' -> {
+                        depth--
+                        if (depth == 0) {
+                            end = i
+                        }
+                    }
+                }
+                if (end >= 0) break
+                i++
+            }
+            if (end > 0) args.add(src.substring(idx + "zIndex(".length, end))
+            if (end < 0) break
+            idx = src.indexOf("zIndex(", end + 1)
+        }
+        return args
+    }
+
+    /** 实参里的正浮点字面量（`0f`/`-1f` 合法；任何 > 0 的字面量判红）。 */
+    private fun positiveFloatLiterals(arg: String): List<String> =
+        Regex("-?\\d+(?:\\.\\d+)?f").findAll(arg).map { it.value }
+            .filter { !it.startsWith("-") && it.removeSuffix("f").toFloat() > 0f }
+            .toList()
+
     // ---------- 约束 2：scrim 值（Black@32%）+ 拖动联动 ----------
 
     @Test
@@ -223,16 +268,62 @@ class CourseDetailSheetTest {
         assertTrue("抓手条落在卡片上半部（顶部提示可下滑）", grabberCenter < cardCenter)
     }
 
-    // ---------- 约束 2：层序（课表 < scrim < 详情卡）+ 字面值 ----------
+    // ---------- 约束 2：层序（课表页层 < scrim < 详情卡）+ 字面值 ----------
 
+    /**
+     * 约束 2 层序（R8 N-3 重锚）：真实组合调用锚——三个页层 = `.keepalivePageLayer(active = …)`
+     * 挂点（zIndex 宿主规则所在层）、scrim = `DetailScrim(` 调用、overlay = `label = "overlay"`。
+     * 位置关系即真实层位：任何页层移到 scrim 之后判红。另把「页层 zIndex 不得为正」钉死
+     * （正 z 会越过 scrim/overlay）。旧锚 `scheduleAlpha` 定位的是状态**声明**不是层位
+     * （把课表 Box 移到 scrim 之后旧断言仍全绿），已废弃。
+     */
     @Test
-    fun `scrim sits between the schedule page and the sheet - source order`() {
+    fun `scrim sits between the schedule page and the sheet - real call order and layer z bound`() {
         val src = mainScreenCode()
-        val pageLayer = src.indexOf("label = \"tab\"")
+        assertEquals(
+            "课表页层锚（SchedulePageImpl( 调用）须唯一",
+            1,
+            countOccurrences(src, "SchedulePageImpl("),
+        )
+        assertEquals(
+            "页层宿主规则（zIndex 实现）须唯一",
+            1,
+            countOccurrences(src, "fun Modifier.keepalivePageLayer("),
+        )
+        val scheduleLayer = src.indexOf("active = scheduleActive")
+        val freeLayer = src.indexOf("active = freeActive")
+        val settingsLayer = src.indexOf("active = settingsActive")
+        // R2/F5 加固：`DetailScrim(` 亦命中定义 `private fun DetailScrim(`——断言锚取到的是
+        // 调用位（先于定义出现），且调用形态（换行后接 visible = detailVisible）唯一。
         val scrimCall = src.indexOf("DetailScrim(")
+        val scrimDef = src.indexOf("private fun DetailScrim(")
+        assertTrue(
+            "scrim 锚须取到调用位（先于 `private fun DetailScrim(` 定义出现）",
+            scrimCall in 0 until scrimDef,
+        )
+        assertEquals(
+            "scrim 调用形态须唯一（DetailScrim( 后换行接 visible = detailVisible）",
+            1,
+            Regex("DetailScrim\\(\\s*\\n\\s*visible = detailVisible").findAll(src).count(),
+        )
         val overlayLayer = src.indexOf("label = \"overlay\"")
-        assertTrue("课表页层在 scrim 之前", pageLayer in 0 until scrimCall)
+        assertEquals("课表页层挂点须唯一", 1, countOccurrences(src, "active = scheduleActive"))
+        assertEquals("空闲页层挂点须唯一", 1, countOccurrences(src, "active = freeActive"))
+        assertEquals("设置页层挂点须唯一", 1, countOccurrences(src, "active = settingsActive"))
+        assertTrue("课表页层在 scrim 之前（真实调用位置）", scheduleLayer in 0 until scrimCall)
+        assertTrue("空闲页层在 scrim 之前（真实调用位置）", freeLayer in 0 until scrimCall)
+        assertTrue("设置页层在 scrim 之前（真实调用位置）", settingsLayer in 0 until scrimCall)
         assertTrue("scrim 在 overlay 层（详情卡）之前 = 卡片压在 scrim 上", scrimCall in 0 until overlayLayer)
+
+        // 页层 zIndex 不变量：任何 zIndex 实参不得含正浮点字面量（正 z 越过 scrim/overlay 判红）
+        val zArgs = zIndexArguments(src)
+        assertTrue("页层 zIndex 排序须存在", zArgs.isNotEmpty())
+        for (arg in zArgs) {
+            assertTrue(
+                "页层 zIndex 不得使用正数（会越过 scrim/overlay）：$arg",
+                positiveFloatLiterals(arg).isEmpty(),
+            )
+        }
         assertTrue("scrim 底色 Black@32% 字面", src.contains("Color.Black.copy(alpha = alpha)"))
         assertTrue("基线 0.32f 唯一字面常量", src.contains("DetailScrimAlpha = 0.32f"))
     }
@@ -397,6 +488,58 @@ class CourseDetailSheetTest {
         rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)[idx].performClick()
         rule.waitForIdle()
         assertTrue("空格 tap 仍开建课页（点击未被挡住）", state.overlay is Overlay.EditCourse)
+    }
+
+    // ---------- D6 页签保活：课表页常驻 + 隐藏期指针拦截 ----------
+
+    /**
+     * 保活（D6 修复）：切到设置页等淡出落定后，课表页仍在组合里——语义树里仍有课表格子。
+     * 旧实现（alpha 归零即 if(scheduleAlpha > 0f) 退场）此时节点集合为空 → 本断言红。
+     */
+    @Test
+    fun `schedule page stays composed while the settings tab is selected`() {
+        val state = AppState()
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) { MainScreen(state, courses = listOf(sampleCourse())) }
+        }
+        rule.waitForIdle()
+        state.go(Page.Settings)
+        rule.waitForIdle()   // 淡出落定（alpha 归零）
+
+        val cells = rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        assertTrue("隐藏的课表页仍在组合里（保活：切页不拆页，实际节点数 ${cells.size}）", cells.isNotEmpty())
+    }
+
+    /**
+     * 拦截（D6 修复）：在课表为当前页时按下，抬手前切到设置页——这一下的 up 属于已隐藏的
+     * 课表页，必须在 Initial 阶段被吞掉，不得触发布局在课表页里的格子 tap（空格 tap 会开建课页）。
+     * 无拦截时这一下会开出建课页（overlay 非 null）→ 红。
+     */
+    @Test
+    fun `a tap completed after switching away from the schedule tab does not reach its cell`() {
+        val state = AppState()
+        rule.setContent {
+            ScheduleSyncTheme(darkTheme = false) { MainScreen(state, courses = listOf(sampleCourse())) }
+        }
+        rule.waitForIdle()
+
+        val rootWidth = rule.onRoot().fetchSemanticsNode().size.width
+        val cells = rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        val idx = cells.indexOfFirst {
+            it.positionInRoot.x >= -1f && it.positionInRoot.x + it.size.width <= rootWidth + 1f
+        }
+        assertTrue("视口内应有一个 1周1节 格子（共 ${cells.size} 个）", idx >= 0)
+        rule.onAllNodesWithTag("${GridCellTag}_1_1", useUnmergedTree = true)[idx].performTouchInput {
+            down(center)
+            advanceEventTime(60)
+            state.go(Page.Settings)   // 抬手前切走 → 课表页成为隐藏页
+            up()
+        }
+        rule.waitForIdle()
+        assertEquals("切页后完成的这一下不得落进课表页（隐藏页在 Initial 消费 up）",
+            null, state.overlay)
     }
 
     // ---------- 约束 5：单 sheet（配对浮层期间不叠详情卡/scrim） ----------

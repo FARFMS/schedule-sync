@@ -1,0 +1,51 @@
+COMMIT 9676c116d69ad0f26697ae041efc8647327a5a49 fix(ui): abort a locked page drag when the host consumes the stream mid-gesture (D6 R1 M-1)
+
+ .../com/schedulesync/app/ui/schedule/SchedulePageImpl.kt   | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+COMMIT 5235aed0b60cea1042ffc347a76725a2624569cc docs(d6): authorize SchedulePageImpl locked-drag unfreeze for M-1
+
+ .../20261013-controller-progress.md                | 44 +++++++++++++++++
+ .../m1-unfreeze-authorization-20261013.md          | 56 ++++++++++++++++++++++
+ docs/测试/D6-页签保活接续核验-2026-10-13.md        |  3 +-
+ 3 files changed, 102 insertions(+), 1 deletion(-)
+COMMIT 8205c91130cd0a4b55a03f1ded5a3b80cf06bcd7 test(ui,design): re-anchor tab-layer guards to real consumers and layer positions (D6 R1 N-1/N-2/N-3/N-4)
+
+ .../java/com/schedulesync/app/design/MotionTest.kt | 157 +++++++++++++++++++--
+ .../schedulesync/app/ui/CourseDetailSheetTest.kt   |  89 +++++++++++-
+ 2 files changed, 226 insertions(+), 20 deletions(-)
+COMMIT 58ad81b4821534f6ac3340a5ca72fd5cb0662163 fix(ui): keep the active tab page hittable during crossfade and gate hidden-layer focus (D6 R1 I-2/I-1)
+
+ .../java/com/schedulesync/app/ui/MainScreen.kt     |  76 +++-
+ .../schedulesync/app/ui/MainScreenKeepaliveTest.kt | 485 +++++++++++++++++++++
+ 2 files changed, 537 insertions(+), 24 deletions(-)
+COMMIT 97123ce8dbc5d062bb5170f8764a0162bd799e34 docs(d6): adjudicate review findings before keepalive repair
+
+ docs/控制器工作手记.md                      | 1 +
+ docs/测试/D6-页签保活接续核验-2026-10-13.md | 9 ++++++++-
+ docs/测试/真实测试文档.md                   | 1 +
+ 3 files changed, 10 insertions(+), 1 deletion(-)
+COMMIT 089ca70ae07112c3f76165250cbec93b35b8e322 docs(d6): record keepalive consent and restore independent review gate
+
+ docs/REQUIREMENTS.md                               |  4 +-
+ docs/控制器工作手记.md                             |  9 ++++
+ .../D6-E1-G2快速页签与短Perfetto诊断-2026-10-12.md |  2 +-
+ docs/测试/D6-E1-体感回卷与后续取证-2026-10-11.md   |  2 +-
+ .../D6-E1既有两包有限三页反事实对照-2026-10-12.md  |  8 ++--
+ .../测试/D6-E1阶段裁定与最小反证建议-2026-10-12.md |  6 +--
+ docs/测试/D6-周数假设核验与基线矩阵-2026-10-09.md  |  2 +-
+ docs/测试/D6-页签保活接续核验-2026-10-13.md        | 55 ++++++++++++++++++++++
+ docs/测试/真实测试文档.md                          | 10 ++++
+ 9 files changed, 88 insertions(+), 10 deletions(-)
+COMMIT b40195b1e744a7d8440a5c8e7cfd6b5420af2ed6 test(ui,design): re-pin tab-layer guards to the alpha-only keepalive form
+
+ .../java/com/schedulesync/app/design/MotionTest.kt | 29 +++++++----
+ .../schedulesync/app/ui/CourseDetailSheetTest.kt   | 56 +++++++++++++++++++++-
+ 2 files changed, 75 insertions(+), 10 deletions(-)
+COMMIT 04faef825a6a9da162b455f06eea478662b7feef fix(ui): keep schedule page composed across tab switches (true keepalive)
+
+ .../java/com/schedulesync/app/ui/MainScreen.kt     | 43 ++++++++++++++--------
+ 1 file changed, 28 insertions(+), 15 deletions(-)
+COMMIT 3b43e9590cec1ff1950cec8c2b707f8349884689 fix(ui): keep schedule page alive across tab switches
+
+ .../java/com/schedulesync/app/ui/MainScreen.kt     | 71 ++++++++++++++++------
+ 1 file changed, 53 insertions(+), 18 deletions(-)

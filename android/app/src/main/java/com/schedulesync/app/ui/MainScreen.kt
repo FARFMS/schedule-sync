@@ -53,15 +53,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.schedulesync.app.data.CourseEntity
 import com.schedulesync.app.data.TeachingWeek
 import com.schedulesync.app.design.AppCard
@@ -164,33 +167,40 @@ fun MainScreen(
                 label = "settingsAlpha",
             )
 
-            // 课表页：alpha 控制可见性（归零即离开组合——alpha=0 的层仍在命中测试里，
-            // 留在组合里会接住上层页面漏下来的点击）
+            // 页层宿主规则（D6 R1，见 [keepalivePageLayer]）：当前页 zIndex 置顶、非当前页在下，
+            // 且全部页层 z ≤ 0——只在三页层内部排序，整体仍在 DetailScrim 与 overlay 之下。
+            // 课表页：**常驻组合**（D6 保活）——alpha 只控可见性，切页不再离开组合，返回课表
+            // 不重建（旧实现 alpha 归零即退场，返回时重建当前周+下周两页）。常驻代价：alpha=0
+            // 的层仍在命中测试里——非当前页吞捕获流（切走前已起手的 tap/长按/拖动在抬手时被
+            // 撤销），新触摸由层序归属当前页；当前页不吞任何事件，页内手势全程可用。
+            val pageNow = state.page
+            val scheduleActive = pageNow is Page.Schedule
+            val freeActive = pageNow is Page.Free
+            val settingsActive = pageNow is Page.Settings
             Box(
                 Modifier
-                    .fillMaxSize()
+                    .keepalivePageLayer(active = scheduleActive) { state.page is Page.Schedule }
                     .graphicsLayer { alpha = scheduleAlpha },
             ) {
-                if (scheduleAlpha > 0f) {
-                    SchedulePageImpl(
-                        state = state,
-                        preassemble = preassemble,
-                        courses = courses,
-                        lastUpdatedLabel = lastUpdatedLabel(courses, clock),
-                        teachingWeek = teachingWeek,
-                        today = today,
-                        clock = clock,
-                        termStartMonday = termStartMonday,
-                    )
-                }
+                SchedulePageImpl(
+                    state = state,
+                    preassemble = preassemble,
+                    courses = courses,
+                    lastUpdatedLabel = lastUpdatedLabel(courses, clock),
+                    teachingWeek = teachingWeek,
+                    today = today,
+                    clock = clock,
+                    termStartMonday = termStartMonday,
+                )
             }
-            // 空闲页
+            // 空闲页：alpha 门控离场（非当前页淡出落定后退出组合）；当前页首帧即组合——
+            // alpha=0 首帧也要有可命中的内容，不能因延后组合留一帧输入空窗。
             Box(
                 Modifier
-                    .fillMaxSize()
+                    .keepalivePageLayer(active = freeActive) { state.page is Page.Free }
                     .graphicsLayer { alpha = freeAlpha },
             ) {
-                if (freeAlpha > 0f) {
+                if (freeAlpha > 0f || freeActive) {
                     FreePageImpl(
                         courses = courses,                    // Task 10 C6：今日课下传
                         teachingWeek = teachingWeek,          // Task 10 C6：TeachingWeek.weekNumberOn(...)
@@ -198,13 +208,13 @@ fun MainScreen(
                     )
                 }
             }
-            // 设置页
+            // 设置页：同空闲页（alpha 门控 + 当前页首帧即组合）。
             Box(
                 Modifier
-                    .fillMaxSize()
+                    .keepalivePageLayer(active = settingsActive) { state.page is Page.Settings }
                     .graphicsLayer { alpha = settingsAlpha },
             ) {
-                if (settingsAlpha > 0f) {
+                if (settingsAlpha > 0f || settingsActive) {
                     SettingsPageImpl(
                         courses = courses,                    // 色重置用现课程
                         partnerNickname = partnerNickname,    // 昵称显示（/me）
@@ -300,6 +310,37 @@ fun MainScreen(
         TabBar(state)
     }
 }
+
+/**
+ * 页层宿主规则（D6 R1；三个页层共用——组合调用/槽位/remember 身份不变，不换 key）：
+ *
+ * 1. **层序**：当前页 `zIndex 0`、非当前页 `-1`。只在三页层内部排序；全部页层 z ≤ 0，
+ *    相对更晚放置的 DetailScrim / overlay 仍是下层（正 z 会越过浮层，禁止）。新触摸
+ *    因此先命中当前页，淡出中的旧层不再截断当前页输入；
+ * 2. **键盘**：非当前页 `canFocus = false`——不可获得焦点、也不保留可操作焦点
+ *    （属性由后代焦点目标继承；切页时焦点失效并释放）。当前页与 overlay 不受限；
+ * 3. **指针捕获流**：非当前页在 Initial 阶段消费全部 change（活动性**实时**读
+ *    [AppState.page]，不依赖重启）——切走前已起手的 tap/长按/拖动在抬手时被撤销；
+ *    当前页不消费任何事件。课表页横滑循环对宿主消费设三处检测（M-1 已锁定续动 +
+ *    R2 抬手/锁定转移）：被收回的流不锁定/不提交/不震动，按 M6 同参回弹归位。
+ */
+private fun Modifier.keepalivePageLayer(
+    active: Boolean,
+    isActive: () -> Boolean,
+): Modifier = this
+    .fillMaxSize()
+    .zIndex(if (active) 0f else -1f)
+    .focusProperties { canFocus = active }
+    .pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (!isActive()) {
+                    event.changes.forEach { it.consume() }
+                }
+            }
+        }
+    }
 
 /** 页签条目（§3.9）：页面 + 单词标签 + Material Symbols 图标 + 图标 tag（测试定位）。 */
 private data class TabSpec(

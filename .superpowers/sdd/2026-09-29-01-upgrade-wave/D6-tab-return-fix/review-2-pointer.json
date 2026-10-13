@@ -1,0 +1,55 @@
+{
+  "base": "f5a41ac35a4726ce7389d7a9e98015363d623a4c",
+  "head": "9676c116d69ad0f26697ae041efc8647327a5a49",
+  "package_sha256": "c937e5211155507dc96b5282b30b249a742f4cc3538ff14617b37e32d9b4b29c",
+  "package_bytes": 53553,
+  "blobs": {
+    "android/app/src/main/java/com/schedulesync/app/ui/MainScreen.kt": {
+      "base": "2e76544fb0b1babad9f00cd105a6d2652ab47f56",
+      "head": "a954a0c31233c5327186f660e01de42142eedd00"
+    },
+    "android/app/src/main/java/com/schedulesync/app/ui/schedule/SchedulePageImpl.kt": {
+      "base": "1fd8e8b2cad6b044c38495b8fa7a77591e1e3740",
+      "head": "f4748382ea384b2dbf82942d92ba7de91af49cad"
+    },
+    "android/app/src/test/java/com/schedulesync/app/design/MotionTest.kt": {
+      "base": "22cc3baf76bcbb5e908bf57beec2349d833cc02e",
+      "head": "1dba0738c4337516a296c078e8423f9aabb3154d"
+    },
+    "android/app/src/test/java/com/schedulesync/app/ui/CourseDetailSheetTest.kt": {
+      "base": "3e2e83f5da6c26c7757132411509c5c86866f96b",
+      "head": "6626e4ff38233c305b45a2a7cb3a50ba5d7698e4"
+    },
+    "android/app/src/test/java/com/schedulesync/app/ui/MainScreenKeepaliveTest.kt": {
+      "base": null,
+      "head": "cb5101177ba46ec5fad93300bfdf92f7ab9e4c49"
+    }
+  },
+  "frozen": {
+    "android/app/src/main/java/com/schedulesync/app/ui/schedule/WeekGrid.kt": {
+      "base": "cae031623fe0b95045389f5314de2e453a08ec47",
+      "head": "cae031623fe0b95045389f5314de2e453a08ec47",
+      "same": true
+    },
+    "android/app/src/main/java/com/schedulesync/app/ui/schedule/PreassembleDock.kt": {
+      "base": "2416a9c96df41ad8064f596a8787c59306800148",
+      "head": "2416a9c96df41ad8064f596a8787c59306800148",
+      "same": true
+    },
+    "android/app/src/main/java/com/schedulesync/app/ui/schedule/WeekCourseCache.kt": {
+      "base": "9f70cf032cfbcb0b63655d430b35771bbbe0b87d",
+      "head": "9f70cf032cfbcb0b63655d430b35771bbbe0b87d",
+      "same": true
+    },
+    "android/app/src/main/java/com/schedulesync/app/ui/schedule/FlipTrace.kt": {
+      "base": "7ea7ba80f23fb32e6117d1cb2d7771bcdaad92b8",
+      "head": "7ea7ba80f23fb32e6117d1cb2d7771bcdaad92b8",
+      "same": true
+    },
+    "android/app/src/main/java/com/schedulesync/app/design/Motion.kt": {
+      "base": "eff48139e57aaa273e6be6a229d9591879be07d9",
+      "head": "eff48139e57aaa273e6be6a229d9591879be07d9",
+      "same": true
+    }
+  }
+}
