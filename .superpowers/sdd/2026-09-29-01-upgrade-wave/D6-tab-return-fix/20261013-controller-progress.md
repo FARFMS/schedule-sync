@@ -20,9 +20,10 @@
 
 1. 现场身份/证据保存/错误口径纠正：完成。
 2. 独立review：deleg_5b20a3a9 / sa-0-ba6b7188已回卷，报告review-1-20261013.md、质量Needs fixes。控制器已全文读取、核保护文件SHA/size/mtime，并独立重放守卫反例/真实1.11字节码；追加裁定见review-1-controller-rulings-20261013.md（R5–R9），不是照单全收。
-3. 修复R1**已全完成**：I-2/I-1/N-1..N-5（58ad81b+8205c91）+ M-1授权单点（9676c11，SchedulePageImpl:609-622 +14行）。探针红→绿，全量48/403全绿，冻结5文件blob base==head。现派review-2 scoped复审（合同review-2-brief-20261013.md，审阅包53553字节已生成），候选继续不安装。
-4. 通过后终树构建/安装/无trace有限三页前后对照与必要双页回归。当前未启动。
-5. 真机全帧/体感与风险闭环后才裁定是否接受，不默认合并/发布。
+3. 修复R1**已全完成**：I-2/I-1/N-1..N-5（58ad81b+8205c91）+ M-1授权单点（9676c11，SchedulePageImpl:609-622 +14行）。探针红→绿，全量48/403全绿，冻结5文件blob base==head。
+4. **review-2回卷**（deleg_c471c78e）：Spec ⚠️ / Task Needs fixes，除F1外全部独立复算通过。F1（Important）＝M-1只关"继续move"半边，**抬手/锁定转移路径无isConsumed防线**，S1序列（已锁定+过阈+切页+无move直接抬手）仍走release()→位移判据→提交+LIGHT震动。控制器实读:495-625核实release():514-516确有提交+震动、:582-588与:598-604无检查、M-1单点在else块(:608+)S1走不到 → **授权R2扩展三处**（m1-extension-authorization-r2-20261013.md），随轮修F2/F3/F4。已派R2实现（合同fix-R2-brief）。
+5. R2完成→review-3 scoped复审 → 通过后终树构建/安装/无trace有限三页前后对照与必要双页回归。候选继续不安装。
+6. 真机全帧/体感与风险闭环后才裁定是否接受，不默认合并/发布。
 
 ## 入口
 
