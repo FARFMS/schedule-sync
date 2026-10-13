@@ -581,6 +581,20 @@ fun SchedulePageImpl(
                                 }
                                 if (!change.pressed) {
                                     if (locked) {
+                                        // R2/F1①：抬手事件已被宿主收回（非当前页在 Initial 全量消费；
+                                        // Initial 为根→叶序、祖先先写入，标记可靠）→ 不走 release()
+                                        // （位移已越 25% 时仍会提交）：取消归位动画、按 M6 同参回弹把
+                                        // rawPx 归 0、退出循环；不 COMMIT、不震动。
+                                        if (change.isConsumed) {
+                                            settleJob?.cancel()
+                                            val from = rawPx
+                                            settleJob = scope.launch {
+                                                animate(
+                                                    from, 0f, velocity.velocityX(), Motion.PageSettle,
+                                                ) { v, _ -> rawPx = v }
+                                            }
+                                            break
+                                        }
                                         velocity.add(change.uptimeMillis, change.position.x)
                                         release(velocity.velocityX())
                                     }
@@ -596,6 +610,20 @@ fun SchedulePageImpl(
                                     totalDy += dy
                                     when (axisDecision(totalDx, totalDy, thresholdPx)) {
                                         SwipeAxis.HORIZONTAL -> {
+                                            // R2/F1②：先检测宿主消费，再决定是否锁定——被收回的流不锁定、
+                                            // 不推进 rawPx（当前页检测点恒 false，正常横滑不受影响），走与
+                                            // M-1 同款无提交归位：取消归位动画、按 M6 同参回弹归 0、退出
+                                            // 循环；不 COMMIT、不震动。
+                                            if (change.isConsumed) {
+                                                settleJob?.cancel()
+                                                val from = rawPx
+                                                settleJob = scope.launch {
+                                                    animate(
+                                                        from, 0f, velocity.velocityX(), Motion.PageSettle,
+                                                    ) { v, _ -> rawPx = v }
+                                                }
+                                                break
+                                            }
                                             locked = true
                                             settleJob?.cancel()          // 接手进行中的归位动画
                                             rawPx = rawPx + totalDx      // 1:1 对齐手指（从当前值续起）

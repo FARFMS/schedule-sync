@@ -1,8 +1,12 @@
 package com.schedulesync.app.ui
 
+import android.view.HapticFeedbackConstants
+import android.widget.FrameLayout
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
@@ -16,6 +20,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.schedulesync.app.data.CourseEntity
+import com.schedulesync.app.design.HapticLevel
 import com.schedulesync.app.design.ScheduleSyncTheme
 import com.schedulesync.app.ui.schedule.FlipTrace
 import com.schedulesync.app.ui.schedule.GridCellTag
@@ -31,6 +36,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 
@@ -481,5 +487,174 @@ class MainScreenKeepaliveTest {
         tapAt(Offset(scrimNode.positionInRoot.x + scrimNode.size.width / 2f, scrimNode.positionInRoot.y + localY))
 
         assertNull("空闲页为当前页时 scrim 空白点按应关闭详情（证明 scrim 在页层之上）", state.overlay)
+    }
+
+    // ---------- R2（F1）：M-1 触手扩展——抬手 / 锁定转移的 isConsumed 护栏 ----------
+
+    /**
+     * R2 S1（F1①，验收核心）：课表当前时下指 → 单次 move 越过 2dp 锁定且越过 25% 位移
+     * （锁定 + rawPx≈30% 屏宽）→ **未抬手**切页（模拟第二指页签）→ **无任何后续 move**
+     * 直接抬手。抬手事件已被宿主对失活页的全量 Initial 消费收回 → release() 不得再按
+     * 手算位移提交。断言 0 COMMIT，且除切页自身一发 LIGHT 外无任何震动。
+     * 修复前：:582-588 抬手分支不看 isConsumed → release() 按 30% 位移判据提交 + LIGHT（红）。
+     */
+    @Test
+    fun `r2 s1 - switch away then lift with no further move must not commit or buzz`() {
+        val state = AppState()
+        val recorder = setMainRecording(state)
+        val w = rule.onRoot().fetchSemanticsNode().size.width
+        val h = rule.onRoot().fetchSemanticsNode().size.height
+
+        rule.onRoot().performTouchInput {
+            down(Offset(w * 0.9f, h * 0.55f))
+            moveTo(Offset(w * 0.9f - w * 0.3f, h * 0.55f))   // 越 2dp 锁定 + 越 25% 位移
+        }
+        state.go(Page.Free)                                   // 第二指页签：未抬手、此后无本指针 move
+        rule.waitForIdle()
+        val afterSwitch = recordedHaptics(recorder)           // = [LIGHT]（切页自带一发）
+
+        rule.onRoot().performTouchInput {
+            advanceEventTime(600)                             // 速度窗清空 → 判据只剩位移
+            up()                                              // 隐藏期直接抬手
+        }
+        rule.waitForIdle()
+
+        assertEquals(
+            "S1：无 move 直接抬手不得提交翻周（release 按位移判据已越阈；F1① 应归位不提交），" +
+                "实际=${commits()}",
+            0, commits().size,
+        )
+        assertEquals(
+            "S1：抬手不得新增震动（除切页自身一发 LIGHT），实际=${recordedHaptics(recorder)}",
+            afterSwitch, recordedHaptics(recorder),
+        )
+        assertEquals(
+            "S1：切页自带一发 LIGHT（震动记录链活着），实际=$afterSwitch",
+            listOf(HapticLevel.LIGHT), afterSwitch,
+        )
+    }
+
+    /**
+     * R2 活性对照（当前页）：同一手势形态在课表当前页完成（down → move 越 25% → 等 600ms
+     * 清速度窗 → 抬手）必须恰好提交 1 条 COMMIT，并恰一发 LIGHT 震动——后者同时证明记录
+     * 视图链对 release() 的震动可观测、非空洞（链若接错，本用例的震动断言即判红）。
+     */
+    @Test
+    fun `r2 control - a locked drag on the current page commits with one light buzz`() {
+        val state = AppState()
+        val recorder = setMainRecording(state)
+        val w = rule.onRoot().fetchSemanticsNode().size.width
+        val h = rule.onRoot().fetchSemanticsNode().size.height
+
+        rule.onRoot().performTouchInput {
+            down(Offset(w * 0.9f, h * 0.55f))
+            moveTo(Offset(w * 0.9f - w * 0.3f, h * 0.55f))
+            advanceEventTime(600)
+            up()
+        }
+        rule.waitForIdle()
+
+        assertEquals(
+            "控制组：当前页越阈横滑应恰提交一条 COMMIT，实际=${commits()}",
+            1, commits().size,
+        )
+        assertEquals(
+            "控制组：release() 提交恰一发 LIGHT（震动记录链活着），实际=${recordedHaptics(recorder)}",
+            listOf(HapticLevel.LIGHT), recordedHaptics(recorder),
+        )
+    }
+
+    /**
+     * R2 活性对照（M-1 原实验组，仍须绿）：锁定并越阈后未抬手切走 → 隐藏期继续 move：
+     * :613 M-1 防线先命中（取消归位动画 + M6 同参归零 + break），不 release/不提交/不震动。
+     */
+    @Test
+    fun `r2 m1 - a locked drag continued with a further move after switching away must not commit`() {
+        val state = AppState()
+        val recorder = setMainRecording(state)
+        val w = rule.onRoot().fetchSemanticsNode().size.width
+        val h = rule.onRoot().fetchSemanticsNode().size.height
+
+        rule.onRoot().performTouchInput {
+            down(Offset(w * 0.9f, h * 0.55f))
+            moveTo(Offset(w * 0.9f - w * 0.3f, h * 0.55f))
+        }
+        state.go(Page.Free)
+        rule.waitForIdle()
+
+        rule.onRoot().performTouchInput {
+            moveTo(Offset(w * 0.9f - w * 0.42f, h * 0.55f))   // 隐藏期继续 move → M-1 防线命中
+        }
+        rule.onRoot().performTouchInput {
+            advanceEventTime(600)
+            up()
+        }
+        rule.waitForIdle()
+
+        assertEquals(
+            "M-1 组：失活后继续 move/up 不得提交翻周，实际=${commits()}",
+            0, commits().size,
+        )
+        assertEquals(
+            "M-1 组：除切页自身一发 LIGHT 外无震动，实际=${recordedHaptics(recorder)}",
+            listOf(HapticLevel.LIGHT), recordedHaptics(recorder),
+        )
+    }
+
+    // ---------- R2 工具 ----------
+
+    /**
+     * R2 用例专用组合：注入记录视图（[RecordingView]）。MainScreen 的默认 sink 接线与
+     * 课表页手势自带的 `Haptics(LocalView.current)` 都落在同一张记录表上——LIGHT 震动
+     * 断言的真实判据（课表手势不经 `state.hapticSink`，无法用 sink 桩观测）。
+     */
+    private fun setMainRecording(state: AppState): RecordingView {
+        val recorder = RecordingView(RuntimeEnvironment.getApplication())
+        rule.setContent {
+            CompositionLocalProvider(LocalView provides recorder) {
+                ScheduleSyncTheme(darkTheme = false) {
+                    MainScreen(
+                        state = state,
+                        courses = listOf(course()),
+                        teachingWeek = 1,
+                        termStartMonday = termStart,
+                        today = monday,
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        return recorder
+    }
+
+    /** 记录表 → 语义等级（与 HapticAuditTest 同一映射；未登记常量即判红）。 */
+    private fun recordedHaptics(recorder: RecordingView): List<HapticLevel> =
+        recorder.feedback.map { constant ->
+            when (constant) {
+                HapticFeedbackConstants.CLOCK_TICK -> HapticLevel.LIGHT
+                HapticFeedbackConstants.KEYBOARD_TAP -> HapticLevel.MEDIUM
+                HapticFeedbackConstants.CONFIRM -> HapticLevel.SUCCESS
+                HapticFeedbackConstants.REJECT -> HapticLevel.WARNING
+                else -> throw AssertionError("未登记的反馈常量 $constant")
+            }
+        }
+
+    /** FlipTrace 的提交记录（判 COMMIT 的唯一依据，与 M-1 探针同口径）。 */
+    private fun commits(): List<FlipTrace.Record> =
+        FlipTrace.snapshot().filter { it.kind == FlipTrace.Kind.COMMIT }
+
+    /**
+     * 记录视图（与 HapticAuditTest 同法）：只记账，返回 true 使 `Haptics.fire` 不再落
+     * vibrator 回退分支。基类取 FrameLayout：Material ripple 从 `LocalView` 向上找
+     * ViewGroup（父链上须有容器），独立注入的视图自身就必须是容器，否则点按即抛
+     * IllegalArgumentException。
+     */
+    private class RecordingView(context: android.content.Context) : FrameLayout(context) {
+        val feedback = mutableListOf<Int>()
+
+        override fun performHapticFeedback(feedbackConstant: Int): Boolean {
+            feedback += feedbackConstant
+            return true
+        }
     }
 }
