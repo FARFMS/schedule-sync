@@ -293,7 +293,19 @@ class CourseDetailSheetTest {
         val scheduleLayer = src.indexOf("active = scheduleActive")
         val freeLayer = src.indexOf("active = freeActive")
         val settingsLayer = src.indexOf("active = settingsActive")
+        // R2/F5 加固：`DetailScrim(` 亦命中定义 `private fun DetailScrim(`——断言锚取到的是
+        // 调用位（先于定义出现），且调用形态（换行后接 visible = detailVisible）唯一。
         val scrimCall = src.indexOf("DetailScrim(")
+        val scrimDef = src.indexOf("private fun DetailScrim(")
+        assertTrue(
+            "scrim 锚须取到调用位（先于 `private fun DetailScrim(` 定义出现）",
+            scrimCall in 0 until scrimDef,
+        )
+        assertEquals(
+            "scrim 调用形态须唯一（DetailScrim( 后换行接 visible = detailVisible）",
+            1,
+            Regex("DetailScrim\\(\\s*\\n\\s*visible = detailVisible").findAll(src).count(),
+        )
         val overlayLayer = src.indexOf("label = \"overlay\"")
         assertEquals("课表页层挂点须唯一", 1, countOccurrences(src, "active = scheduleActive"))
         assertEquals("空闲页层挂点须唯一", 1, countOccurrences(src, "active = freeActive"))
