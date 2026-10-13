@@ -606,6 +606,20 @@ fun SchedulePageImpl(
                                         SwipeAxis.UNDECIDED -> Unit      // 迟滞中：不动声色继续等
                                     }
                                 } else {
+                                    // M-1：宿主收回该流——非当前页在 Initial 被宿主层全量消费（Initial 为根→叶序，
+                                    // 祖先先于本层写入标记，标记可靠）。不按手算位移续动：取消归位动画、按 M6 同参
+                                    // 回弹把 rawPx 归 0、退出循环；不走 release()（已过 25% 时会提交），不 COMMIT、
+                                    // 不震动。当前页与未被消费的正常流程不受影响。
+                                    if (change.isConsumed) {
+                                        settleJob?.cancel()
+                                        val from = rawPx
+                                        settleJob = scope.launch {
+                                            animate(
+                                                from, 0f, velocity.velocityX(), Motion.PageSettle,
+                                            ) { v, _ -> rawPx = v }
+                                        }
+                                        break
+                                    }
                                     velocity.add(change.uptimeMillis, change.position.x)
                                     rawPx = rawPx + dx
                                     change.consume()
