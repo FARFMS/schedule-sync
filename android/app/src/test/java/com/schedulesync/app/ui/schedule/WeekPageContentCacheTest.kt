@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -301,6 +302,60 @@ class WeekPageContentCacheTest {
         assertFalse(
             "不得每次调用重建工厂（旧 getOrPut 通路）",
             src.contains("weekPages.getOrPut("),
+        )
+    }
+
+    // ---------- 10（R1 修复 I-2）：静态诊断不得跨页面生命周期强持有最近 cache ----------
+
+    /**
+     * 反射只核「诊断可达性形状」：最近 cache 的静态载体不得是 `WeekPageContentCache` 类型的强引用字段，
+     * 须由 [java.lang.ref.WeakReference] 承载。本断言验证的是持有形状，**不是**设备堆测量，
+     * 也不证明已发生回收（弱引用允许回收）。
+     */
+    @Test
+    fun `diagnostic - the static storage does not strongly hold the last cache`() {
+        val cache = WeekPageContentCache()   // init 触发 lastCreated 记录
+        assertSame("组合期 getter 须仍可读到最近 cache", cache, WeekPageContentCache.lastCreated)
+
+        val carrierFields = diagnosticCarrierFields()
+        val strongHolders = carrierFields.filter { it.type == WeekPageContentCache::class.java }
+        assertTrue(
+            "诊断不得由静态强引用字段直接持有最近 cache（应经 WeakReference）：" +
+                strongHolders.joinToString { it.name },
+            strongHolders.isEmpty(),
+        )
+        val weakHolders = carrierFields
+            .filter { it.type == java.lang.ref.WeakReference::class.java }
+            .onEach { it.isAccessible = true }
+        assertTrue("诊断静态存储须由 WeakReference 载体承载", weakHolders.isNotEmpty())
+        val referenced = weakHolders.mapNotNull { field ->
+            val target =
+                if (java.lang.reflect.Modifier.isStatic(field.modifiers)) null
+                else WeekPageContentCache.Companion
+            (field.get(target) as? java.lang.ref.WeakReference<*>)?.get()
+        }
+        assertTrue("弱引用当前须仍指向最近 cache（尚未回收）", referenced.any { it === cache })
+    }
+
+    @Test
+    fun `diagnostic - reset to null clears the holder while the object stays locally reachable`() {
+        val cache = WeekPageContentCache()
+        assertSame(cache, WeekPageContentCache.lastCreated)
+        WeekPageContentCache.lastCreated = null
+        assertNull("setter 置 null 后诊断须为空", WeekPageContentCache.lastCreated)
+        assertNotNull("对象仍由局部变量强可达（弱引用允许回收，但不证明已回收）", cache)
+        assertEquals(0, cache.size())
+    }
+
+    /**
+     * 诊断静态载体的候选字段：Companion 类实例字段（Kotlin companion 属性的落点）+ 外层类静态字段。
+     */
+    private fun diagnosticCarrierFields(): List<java.lang.reflect.Field> = buildList {
+        addAll(WeekPageContentCache.Companion::class.java.declaredFields)
+        addAll(
+            WeekPageContentCache::class.java.declaredFields.filter {
+                java.lang.reflect.Modifier.isStatic(it.modifiers)
+            },
         )
     }
 

@@ -2,6 +2,7 @@ package com.schedulesync.app.ui.schedule
 
 import androidx.compose.runtime.Composable
 import com.schedulesync.app.ui.splash.TermWeeksBudget
+import java.lang.ref.WeakReference
 import java.time.LocalDate
 
 /**
@@ -15,9 +16,10 @@ import java.time.LocalDate
  *   调用期间的 Compose 节点 / `remember` 状态仍存活——节点是否保活由运行时决定，本表只保证
  *   「不再新建工厂」这一层；节点保活与真机起手尖峰均未实测，报告按此口径披露。
  * - **淘汰顺序 = access-order**（命中/插入即刷新新近度），不使用墙钟时间戳、不做时间窗判断。
- * - **容量与必保留的冲突裁定**：非预组装/必保留 ≤ 容量时总条目 ≤ [TargetCapacity]；
- *   当必保留集合（三槽 ∪ 活跃预组合目标 ∪ 已组装周）本身大于容量时，**有效上限 = 必保留数**
- *   ——只留下必保留项，绝不为了凑 10 而删掉已组装周。生产接线下必保留数 ≤
+ * - **容量与必保留的冲突裁定（严格口径）**：非预组装/必保留 ≤ 容量时总条目 ≤ [TargetCapacity]；
+ *   当必保留集合（三槽 ∪ 活跃预组合目标 ∪ 已组装周）本身大于容量时进入**独占窗口**：公开操作
+ *   （[protect]/[getOrCreate]）返回时**只留下必保留项**——既不为尚未创建工厂的必保留日期预建条目，
+ *   也不残留任何非必保留的近期周。绝不为了凑 10 而删掉已组装周。生产接线下必保留数 ≤
  *   [MaxProtectedBound]（[TermWeeksBudget] + 4 = 24），故条目数恒 ≤ 24，且 10 **不**与 24
  *   叠加成新池。
  * - **必保留日期可先预留后创建**：预留只是一份日期集合，不建条目、不用 `get` 检索，因此不会
@@ -40,11 +42,21 @@ internal class WeekPageContentCache(
         const val MaxProtectedBound: Int = TermWeeksBudget + 4
 
         /**
-         * 接线核验（诊断，不参与生产逻辑）：最近一次组合实例化的缓存对象——与
-         * [DockTrace]/[FlipTrace] 同为测试可读的 O(1) 记录点。
+         * 最近一次组合实例化的缓存对象——仅诊断/接线核验用，生产逻辑不读取。
+         *
+         * **生命周期**：以 [WeakReference] 承载，静态存储**不**强持有 cache 及其工厂对象/所捕获状态，
+         * 页面离开组合后本项即可被回收（弱引用允许回收，不证明已发生回收）。这与 [DockTrace]/
+         * [FlipTrace] 只记录整数/小数据的记录点不同：本项记录的是**对象引用**，故取弱引用而非强引用。
          */
         @Volatile
-        var lastCreated: WeekPageContentCache? = null
+        private var lastCreatedRef: WeakReference<WeekPageContentCache>? = null
+
+        /** 组合期可读、测试 reset 可赋 null 的诊断 view；底层静态存储只持弱引用。 */
+        var lastCreated: WeekPageContentCache?
+            get() = lastCreatedRef?.get()
+            set(value) {
+                lastCreatedRef = value?.let { WeakReference(it) }
+            }
     }
 
     /** access-order：命中（get）即移到队尾 → 队首恒为最近最少使用者。 */
@@ -61,7 +73,7 @@ internal class WeekPageContentCache(
         lastCreated = this
     }
 
-    /** 有效上限：容量与必保留数的较大者（必保留不得被淘汰 → 至少等于必保留数）。 */
+    /** 有效上限：容量与必保留数的较大者；仅用于必保留 ≤ 容量的常规 LRU 窗口（此时等于容量）。 */
     private val effectiveCapacity: Int
         get() = maxOf(capacity, protectedWeeks.size)
 
