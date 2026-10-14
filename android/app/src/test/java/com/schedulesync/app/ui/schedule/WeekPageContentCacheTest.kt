@@ -189,6 +189,59 @@ class WeekPageContentCacheTest {
         made.forEach { (w, f) -> assertSame("满预算下必保留周不得淘汰：$w", f, cache.peek(w)) }
     }
 
+    // ---------- 5b（R1 修复 I-1）：必保留 > 容量但工厂尚未全部创建时同样「只留必保留项」 ----------
+
+    @Test
+    fun `protected above capacity - only protected entries remain even before all protected factories exist`() {
+        val cache = WeekPageContentCache()   // 容量目标 10
+
+        // 制造「已有非保护近期条目」：protect 之前先插入若干近期周
+        for (n in 100L..104L) cache.getOrCreate(week(n)) { factory(n) }
+        assertEquals("预置 5 个非保护近期条目", 5, cache.size())
+
+        // protect 大集合（24 > 容量 10），但尚未为它们创建工厂
+        val bigProtected = (0L until 24L).map { week(it) }.toSet()
+        cache.protect(bigProtected)
+        assertEquals("protect 返回即清理全部非保护项（且不预建缺失工厂）", 0, cache.size())
+
+        // 只为其中 2 个必保留周创建工厂
+        val p0 = cache.getOrCreate(week(0)) { factory(0) }
+        val p1 = cache.getOrCreate(week(1)) { factory(1) }
+        assertEquals("只创建了 2 个必保留项", 2, cache.size())
+
+        // 再插入 20 个非保护周
+        for (n in 200L..219L) cache.getOrCreate(week(n)) { factory(n) }
+
+        assertEquals(
+            "必保留 > 容量且未全建表：条目只留必保留项（实际 ${cache.size()}）",
+            2,
+            cache.size(),
+        )
+        assertEquals("非必保留项一个不留", 0, cache.cachedWeeks().count { it !in bigProtected })
+        assertSame("必保留对象身份不变（week0）", p0, cache.peek(week(0)))
+        assertSame("必保留对象身份不变（week1）", p1, cache.peek(week(1)))
+    }
+
+    @Test
+    fun `capacity - after the protected set shrinks back under capacity the access order lru resumes`() {
+        val cache = WeekPageContentCache()
+        val big = (0L until 24L).map { week(it) }.toSet()
+        cache.protect(big)
+        for (w in big) cache.getOrCreate(w) { factory(w.toEpochDay()) }
+        assertEquals("独占窗口：条目只留必保留项（24）", 24, cache.size())
+
+        val keep = week(23)
+        val kept = cache.peek(keep)
+        cache.protect(listOf(keep))          // 缩回 ≤ 容量
+        assertEquals("缩回 ≤ 容量后按 access-order LRU 裁到 10", 10, cache.size())
+        assertSame("仍必保留的周不得被裁", kept, cache.peek(keep))
+
+        // LRU 恢复：继续插入新周仍维持容量 10（独占窗口行为不得残留）
+        for (n in 30L..45L) cache.getOrCreate(week(n)) { factory(n) }
+        assertEquals("缩回后条目数仍受容量 10 约束", 10, cache.size())
+        assertSame("缩回后必保留项仍在", kept, cache.peek(keep))
+    }
+
     // ---------- 8：预留与裁剪时机 ----------
 
     @Test

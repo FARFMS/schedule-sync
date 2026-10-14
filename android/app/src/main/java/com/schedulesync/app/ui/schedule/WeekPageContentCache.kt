@@ -111,8 +111,20 @@ internal class WeekPageContentCache(
         creations = 0
     }
 
-    /** 裁剪：从最近最少使用者起、跳过必保留项，直到条目数 ≤ [effectiveCapacity]。 */
+    /**
+     * 裁剪。两种窗口：
+     * 1. **必保留集合 > 容量**：独占窗口——删除**全部非必保留项**（只留必保留项）。不为尚未创建工厂的
+     *    必保留日期预建条目；[protect]/[getOrCreate] 返回时该契约即已成立。
+     * 2. **必保留集合 ≤ 容量**：从最近最少使用者起、跳过必保留项，直到条目数 ≤ [effectiveCapacity]。
+     */
     private fun trim() {
+        if (protectedWeeks.size > capacity) {
+            val it = entries.keys.iterator()
+            while (it.hasNext()) {
+                if (it.next() !in protectedWeeks) it.remove()
+            }
+            return
+        }
         val cap = effectiveCapacity
         if (entries.size <= cap) return
         val it = entries.keys.iterator()
