@@ -1,0 +1,260 @@
+{
+  "version": "R2",
+  "status": "DESIGN_PROPOSAL_NOT_IMPLEMENTED",
+  "title": "两套风格，分别设计",
+  "subtitle": "亮色由亮色五色衍生；暗色由暗色五色衍生，不互相变换或对应。",
+  "modes": [
+    {
+      "id": "light",
+      "label": "亮色 · Groovy funk",
+      "original_five": [
+        "#9AC1F0",
+        "#72FA93",
+        "#A0E548",
+        "#E45F2B",
+        "#F6C445"
+      ],
+      "original_palette_title": "原五色 · 保留各自独立的色彩语言",
+      "derived_three": [
+        "#87F4E9",
+        "#E1EE46",
+        "#EE9237"
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "name": "晴蓝",
+          "anchor": "#9AC1F0",
+          "background": "#9AC1F0",
+          "title": "#132847",
+          "meta": "#132847",
+          "text_contrast": 7.9175,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 1,
+          "name": "薄荷",
+          "anchor": "#72FA93",
+          "background": "#F1FFF4",
+          "title": "#0D8329",
+          "meta": "#0D8329",
+          "text_contrast": 4.7375,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 2,
+          "name": "青柠",
+          "anchor": "#A0E548",
+          "background": "#F5FCED",
+          "title": "#4D7C12",
+          "meta": "#4D7C12",
+          "text_contrast": 4.7606,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 3,
+          "name": "暖橙",
+          "anchor": "#E45F2B",
+          "background": "#C15024",
+          "title": "#FFFFFF",
+          "meta": "#FFFFFF",
+          "text_contrast": 4.7293,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 4,
+          "name": "金黄",
+          "anchor": "#F6C445",
+          "background": "#FEF9EC",
+          "title": "#8F6A0E",
+          "meta": "#8F6A0E",
+          "text_contrast": 4.7158,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 5,
+          "name": "晴青",
+          "anchor": "#87F4E9",
+          "background": "#EFFEFC",
+          "title": "#0D7F73",
+          "meta": "#0D7F73",
+          "text_contrast": 4.7094,
+          "derivation": "蓝＋薄荷的HSL中间色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 6,
+          "name": "柠黄",
+          "anchor": "#E1EE46",
+          "background": "#FBFDE9",
+          "title": "#6E770C",
+          "meta": "#6E770C",
+          "text_contrast": 4.7199,
+          "derivation": "青柠＋金黄的HSL中间色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 7,
+          "name": "杏橙",
+          "anchor": "#EE9237",
+          "background": "#FDF2E7",
+          "title": "#A45910",
+          "meta": "#A45910",
+          "text_contrast": 4.7401,
+          "derivation": "暖橙＋金黄的HSL中间色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        }
+      ]
+    },
+    {
+      "id": "dark",
+      "label": "暗色 · Peaky Blinders",
+      "original_five": [
+        "#0C213C",
+        "#2A4057",
+        "#5C7D8E",
+        "#86AABA",
+        "#F8EBE3"
+      ],
+      "original_palette_title": "原五色 · 保留各自独立的色彩语言",
+      "derived_three": [
+        "#435E72",
+        "#BFCACE",
+        "#D9D1CE"
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "name": "藏蓝",
+          "anchor": "#0C213C",
+          "background": "#0C213C",
+          "title": "#F8EBE3",
+          "meta": "#F8EBE3",
+          "text_contrast": 13.8505,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 1,
+          "name": "石板蓝",
+          "anchor": "#2A4057",
+          "background": "#2A4057",
+          "title": "#F8EBE3",
+          "meta": "#F8EBE3",
+          "text_contrast": 9.1315,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 2,
+          "name": "钢蓝",
+          "anchor": "#5C7D8E",
+          "background": "#8096A2",
+          "title": "#0C213C",
+          "meta": "#0C213C",
+          "text_contrast": 5.2387,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 3,
+          "name": "雾蓝",
+          "anchor": "#86AABA",
+          "background": "#86AABA",
+          "title": "#0C213C",
+          "meta": "#0C213C",
+          "text_contrast": 6.5253,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 4,
+          "name": "暖米白",
+          "anchor": "#F8EBE3",
+          "background": "#F8EBE3",
+          "title": "#0C213C",
+          "meta": "#0C213C",
+          "text_contrast": 13.8505,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 5,
+          "name": "烟蓝",
+          "anchor": "#435E72",
+          "background": "#435E72",
+          "title": "#F8EBE3",
+          "meta": "#F8EBE3",
+          "text_contrast": 5.8338,
+          "derivation": "石板蓝与钢蓝各半混合",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 6,
+          "name": "雾银",
+          "anchor": "#BFCACE",
+          "background": "#BFCACE",
+          "title": "#0C213C",
+          "meta": "#0C213C",
+          "text_contrast": 9.6692,
+          "derivation": "雾蓝与暖米白各半混合",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 7,
+          "name": "暖石灰",
+          "anchor": "#D9D1CE",
+          "background": "#D9D1CE",
+          "title": "#0C213C",
+          "meta": "#0C213C",
+          "text_contrast": 10.7529,
+          "derivation": "暖米白中混入15%石板蓝",
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        }
+      ]
+    }
+  ],
+  "footer": [
+    "每块只保留一套协调的底色／字色，去掉上一版的无关粉紫与跨套对应。",
+    "配色样板，非App截图；前五色来自原卡，后三色分别在本套色板中衍生。"
+  ],
+  "validation": {
+    "theme_count": 2,
+    "slots_per_theme": 8,
+    "role_pair_count": 32,
+    "minimum_text_contrast": 4.7094,
+    "all_pairs_meet_4_5": true,
+    "independent_theme_palettes": true,
+    "same_hue_across_theme_required": false
+  },
+  "source_revision": "cdea93e7b642e94118f7e4f030137ebde0b2399c",
+  "notes": [
+    "R1 was rejected by user; its files remain historical, never overwritten.",
+    "Dark anchors and derivations do not reference LIGHT palette in calculation.",
+    "Original five anchors remain verbatim; derived fills/text are role values rather than replacements to anchor definitions.",
+    "Single foreground per block keeps title/meta color coherent and does not demand multi-colored spans or extra UI nodes.",
+    "Logical indices 0..7 are retained for data compatibility; no semantic/hue matching between theme indices is implied.",
+    "No global dark page background, App code, font size/family or layout decision is approved by this swatch."
+  ]
+}
