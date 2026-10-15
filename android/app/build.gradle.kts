@@ -26,6 +26,19 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug { applicationIdSuffix = ".debug" }
+        // D6 正式形态性能测试包：release 优化（不可调试/R8/资源压缩），沿用本机 debug 签名与 .debug 包后缀，
+        // 便于用户直接覆盖旧 debug 安装并保留数据；仅用于自测，不是正式发布产物。
+        // 说明：AGP 9 legacy DSL（android.newDsl=false）下新构建类型必须用 create("perf") 显式创建，
+        // 与既有 debug/release 块（插件预建同名 accessor）写法不同但语义一致。
+        create("perf") {
+            initWith(getByName("release"))
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-perf"
+        }
     }
     buildFeatures { compose = true; buildConfig = true }
     testOptions {
