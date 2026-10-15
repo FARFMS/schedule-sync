@@ -1,0 +1,246 @@
+{
+  "status": "DESIGN_PROPOSAL_NOT_APP_IMPLEMENTATION",
+  "title": "课程块 · 色块与文字搭配",
+  "subtitle": "按你指定的四块参考扩展为八色；具体颜色为待审草案",
+  "footer": [
+    "浅色块配同色系深字；实色块配浅字。不是统一黑字，也不强制统一浅底＋色条。",
+    "此图只确认课程块配色；不代表最终页面、实际字号、运行性能或全局深色背景。"
+  ],
+  "source_commit": "3e042c80ac27b771e84fae2fe4575e8d160d6648",
+  "modes": [
+    {
+      "id": "light",
+      "label": "亮色参考配色",
+      "cells": [
+        {
+          "index": 0,
+          "name": "蓝",
+          "source": "原五色色系",
+          "anchor": "#9AC1F0",
+          "background": "#EEF4FC",
+          "title": "#244D7A",
+          "meta": "#4E6884",
+          "title_contrast": 7.8513,
+          "meta_contrast": 5.2186,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 1,
+          "name": "薄荷",
+          "source": "原五色色系",
+          "anchor": "#72FA93",
+          "background": "#F1FFF4",
+          "title": "#21633F",
+          "meta": "#49775A",
+          "title_contrast": 6.9665,
+          "meta_contrast": 5.0005,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 2,
+          "name": "青柠",
+          "source": "原五色色系",
+          "anchor": "#A0E548",
+          "background": "#F5FCED",
+          "title": "#3D631F",
+          "meta": "#657647",
+          "title_contrast": 6.67,
+          "meta_contrast": 4.7287,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 3,
+          "name": "橙",
+          "source": "原五色色系",
+          "anchor": "#E45F2B",
+          "background": "#BD451C",
+          "title": "#FFFFFF",
+          "meta": "#FFF1EA",
+          "title_contrast": 5.2086,
+          "meta_contrast": 4.7181,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 4,
+          "name": "黄",
+          "source": "原五色色系",
+          "anchor": "#F6C445",
+          "background": "#FEF9EC",
+          "title": "#795817",
+          "meta": "#806B3C",
+          "title_contrast": 6.2012,
+          "meta_contrast": 4.8886,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 5,
+          "name": "青瓷绿",
+          "source": "新增三色提案",
+          "anchor": "#56B8B0",
+          "background": "#EEF8F7",
+          "title": "#246A65",
+          "meta": "#4E746E",
+          "title_contrast": 5.837,
+          "meta_contrast": 4.7947,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 6,
+          "name": "柔紫",
+          "source": "新增三色提案",
+          "anchor": "#B7A3E3",
+          "background": "#F5F2FC",
+          "title": "#5B477D",
+          "meta": "#716383",
+          "title_contrast": 7.1867,
+          "meta_contrast": 4.978,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 7,
+          "name": "玫瑰粉",
+          "source": "新增三色提案",
+          "anchor": "#ECA1AE",
+          "background": "#FDF1F4",
+          "title": "#843C53",
+          "meta": "#88616D",
+          "title_contrast": 6.9268,
+          "meta_contrast": 4.7931,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        }
+      ]
+    },
+    {
+      "id": "dark-reference",
+      "label": "暗色色系参考配色",
+      "cells": [
+        {
+          "index": 0,
+          "name": "藏蓝",
+          "source": "原五色色系",
+          "anchor": "#0C213C",
+          "background": "#DEE5ED",
+          "title": "#0C213C",
+          "meta": "#445B72",
+          "title_contrast": 12.7358,
+          "meta_contrast": 5.5395,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 1,
+          "name": "深灰蓝",
+          "source": "原五色色系",
+          "anchor": "#2A4057",
+          "background": "#EAECEE",
+          "title": "#2A4057",
+          "meta": "#506175",
+          "title_contrast": 9.0033,
+          "meta_contrast": 5.3604,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 2,
+          "name": "钢蓝",
+          "source": "原五色色系",
+          "anchor": "#5C7D8E",
+          "background": "#EFF2F4",
+          "title": "#3E5C6D",
+          "meta": "#5C707C",
+          "title_contrast": 6.3174,
+          "meta_contrast": 4.5961,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 3,
+          "name": "雾蓝",
+          "source": "原五色色系",
+          "anchor": "#86AABA",
+          "background": "#476B7C",
+          "title": "#FFFFFF",
+          "meta": "#E9F0F3",
+          "title_contrast": 5.7345,
+          "meta_contrast": 4.9762,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 4,
+          "name": "米白",
+          "source": "原五色色系",
+          "anchor": "#F8EBE3",
+          "background": "#FEFDFC",
+          "title": "#735B50",
+          "meta": "#826C60",
+          "title_contrast": 6.1863,
+          "meta_contrast": 4.8486,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 5,
+          "name": "灰青",
+          "source": "新增三色提案",
+          "anchor": "#6F9D95",
+          "background": "#E9F0EE",
+          "title": "#365F57",
+          "meta": "#526C65",
+          "title_contrast": 6.1962,
+          "meta_contrast": 4.92,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 6,
+          "name": "灰紫",
+          "source": "新增三色提案",
+          "anchor": "#8C839B",
+          "background": "#EFECF2",
+          "title": "#5C4B70",
+          "meta": "#71637C",
+          "title_contrast": 6.6595,
+          "meta_contrast": 4.7514,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        },
+        {
+          "index": 7,
+          "name": "灰玫瑰",
+          "source": "新增三色提案",
+          "anchor": "#B08D96",
+          "background": "#F4ECEE",
+          "title": "#734F5C",
+          "meta": "#7B5F6A",
+          "title_contrast": 6.0227,
+          "meta_contrast": 4.9033,
+          "sample_title": "课程名称",
+          "sample_meta": "教室／节次信息"
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "themes": 2,
+    "slots_per_theme": 8,
+    "title_and_meta_pairs": 32,
+    "minimum_text_contrast": 4.5961,
+    "all_text_pairs_meet_4_5": true,
+    "device_or_app_test": false
+  },
+  "notes": [
+    "Retain source five anchors per reference family; add three complementary color families with theme-specific variants.",
+    "Do not copy low-contrast source foreground values into small course text.",
+    "Background/title/meta are role-specific values; anchors need not be actual solid card fills.",
+    "Dark-reference labels correspond to supplied -dark material, not an assumed black page. Global page theme is a separate design section."
+  ]
+}
