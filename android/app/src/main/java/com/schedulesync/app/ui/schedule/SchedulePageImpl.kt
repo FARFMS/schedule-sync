@@ -366,7 +366,9 @@ fun SchedulePageImpl(
     // 翻周时三槽节点全量销毁重建 = 卡顿根因。改为「周 → 可移动内容」表：
     // - 翻周时两页承载周的内容（节点 + 页内滚动状态 + LazyColumn 位置）整棵搬到新槽位，
     //   周参数未变 → WeekPage/WeekGrid 主体全等跳过 → 画面只剩布局平移（不重建渲染树）；
-    // - 新邻页从零组合（每翻周恰一次），离场周条目立即丢弃 → 表恒 ≤3 条，无界增长不可能；
+    // - 新邻页从零组合（每翻周恰一次）；离场周不再立即丢弃，改由 WeekPageContentCache
+    //   （access-order LRU，容量 10）保留最近访问的工厂对象，必保留窗口（三槽/活跃预组合
+    //   目标/已组装周）永不被淘汰 → 表恒有界（≤ TermWeeksBudget + 4 = 24），无界增长不可能；
     // - 参数一律经 rememberUpdatedState 读最新值：courses 变更（新增/编辑/删除/同步覆盖）
     //   会触发内容重组重过滤，绝不返回陈旧课表（正确性红线，测试钉住）。
     val latestCourses by rememberUpdatedState(courses)
@@ -375,10 +377,11 @@ fun SchedulePageImpl(
     val latestTermStart by rememberUpdatedState(termStartMonday)
     val latestState by rememberUpdatedState(state)
     val latestHaptics by rememberUpdatedState(haptics)
-    val weekPages = remember { mutableMapOf<LocalDate, @Composable () -> Unit>() }
-    // 离场周即弃的 retainAll 已随预组合决策下移到翻页容器作用域（裁剪须与预组合目标同源同帧读取，
-    // 见 BoxWithConstraints 内 U4 段）——本表因此恒有界：静止 3 条、滑动中至多 +1 条预组合目标。
-    fun pageContent(week: LocalDate): @Composable () -> Unit = weekPages.getOrPut(week) {
+    // D6 候选（用户批准的 LRU 主变量）：周页工厂保留/淘汰表——access-order LRU，容量 10；
+    // 命中复用原工厂对象（不每次调用重建），必保留窗口由翻页容器作用域同源同帧 protect
+    // （见 BoxWithConstraints 内 U4 段）——本表因此恒有界，且 10 与预算上界 24 不叠加。
+    val weekCache = remember { WeekPageContentCache() }
+    fun pageContent(week: LocalDate): @Composable () -> Unit = weekCache.getOrCreate(week) {
         movableContentOf {
             WeekPage(
                 monday = week,
@@ -466,10 +469,11 @@ fun SchedulePageImpl(
                     )
                 }
             }
-            // 离场周即弃（其内容已不在任何槽被调用）→ 条目表恒有界：窗口 = 当前三周 +
-            // 活跃预组合目标（回弹/提交后目标归 null）+ 条 11 预组装的停靠周
-            // （≤ TermWeeksBudget，条 6 学期字典落地后改配置）→ 总界 = TermWeeksBudget + 4。
-            weekPages.keys.retainAll(
+            // 必保留窗口（D6 候选）：三槽 + 活跃预组合目标（回弹/提交后目标归 null）+ 条 11
+            // 预组装的停靠周（≤ TermWeeksBudget，条 6 学期字典落地后改配置）→ 上限 24。
+            // 不再整表裁剪：其余条目走容量 10 的 access-order LRU；必保留 >10 时有效上限 =
+            // 必保留数（只留必保留项）——不为了凑 10 删掉已组装周，10 也不叠加到 24 上。
+            weekCache.protect(
                 buildSet {
                     add(earlierMonday)
                     add(displayMonday)
