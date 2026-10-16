@@ -1,0 +1,821 @@
+{
+  "status": "USER_FEEDBACK_VISUAL_REVISION_NOT_APP_NOT_FULL_SPEC_APPROVED",
+  "title": "配色修订：浅暖橙、无描边红线",
+  "subtitle": "仅修本轮明确的视觉反馈；全部可见相邻异色另行补齐显示契约。",
+  "canvas": "#FFFFFF",
+  "ink": "#14142B",
+  "subInk": "#4A5568",
+  "labels": {
+    "schedule": "课表与课程",
+    "example": "示例内容",
+    "unpaired": "未配对",
+    "days": [
+      "周一",
+      "周二",
+      "周三",
+      "周四",
+      "周五",
+      "周六",
+      "周日"
+    ],
+    "tabs": [
+      "课表",
+      "空闲",
+      "设置"
+    ],
+    "controls": "公共控件与语义",
+    "field": "课程名称 · 聚焦态",
+    "fieldValue": "示例课程",
+    "placeholder": "请输入课程名称",
+    "validation": "错误提示：课程名称不能为空",
+    "activation": "同类控件，共用激活语义",
+    "modal": "弹窗与卡片",
+    "deleteTitle": "删除这门课程？",
+    "cancel": "取消",
+    "deleteAction": "删除课程",
+    "boundaries": "必要边界，不靠浅底猜状态",
+    "drag": "空格选区 · 保留原alpha",
+    "courseBoundary": "课程识别边界",
+    "sameSystem": "课程保底字；控件用同一语义，不随机套用八色。",
+    "reference": "弹窗不新增正文；选区轮廓只是静态示意。",
+    "dialogHint": "仅标题与操作，不新增正文"
+  },
+  "modes": [
+    {
+      "id": "light",
+      "label": "亮色 · Groovy funk",
+      "description": "明亮白底、蓝绿信息与少量橙黄强调",
+      "palette_note": "仅暖橙改淡底深字；母色与关键按钮保留。",
+      "tokens": {
+        "bgPage": "#FFFFFF",
+        "bgCard": "#FFFFFF",
+        "bgCell": "#F2F6FC",
+        "bgChip": "#E8EFF8",
+        "textPrimary": "#14142B",
+        "textSecondary": "#4A5568",
+        "textTertiary": "#5F6B7A",
+        "divider": "#E3E8F0",
+        "outline": "#6E7A88",
+        "outlineStrong": "#4F5A68",
+        "infoFill": "#9AC1F0",
+        "infoOn": "#132847",
+        "infoSoft": "#EAF3FD",
+        "infoSubtle": "#F4F9FE",
+        "infoText": "#164E8C",
+        "infoBorder": "#3F7CC0",
+        "activeFill": "#72FA93",
+        "activeOn": "#0B3D18",
+        "activeSoft": "#E9FBEF",
+        "activeSubtle": "#F3FEF7",
+        "activeText": "#1F7A33",
+        "activeBorder": "#2A9044",
+        "categoryFill": "#A0E548",
+        "categoryOn": "#24380A",
+        "categorySoft": "#F4FBE9",
+        "categorySubtle": "#FAFDF4",
+        "categoryText": "#3F6A0D",
+        "categoryBorder": "#4E8415",
+        "attentionFill": "#E45F2B",
+        "attentionFillStrong": "#C15024",
+        "attentionOn": "#FFFFFF",
+        "attentionInk": "#14142B",
+        "attentionSoft": "#FDF1EA",
+        "attentionSubtle": "#FEF8F4",
+        "attentionText": "#A8431A",
+        "attentionBorder": "#E45F2B",
+        "warningFill": "#F6C445",
+        "warningOn": "#4A3800",
+        "warningSoft": "#FEF8E7",
+        "warningSubtle": "#FFFCF3",
+        "warningText": "#7A5A0C",
+        "warningBorder": "#A87A0B",
+        "error": "#D70015",
+        "errorOn": "#FFFFFF",
+        "errorSoft": "#FDECEE",
+        "errorText": "#D70015",
+        "nowLine": "#E53935",
+        "focusRing": "#1B5FA8",
+        "disabled": "#C6C6C8",
+        "disabledText": "#98A2B3"
+      },
+      "original_five": [
+        "#9AC1F0",
+        "#72FA93",
+        "#A0E548",
+        "#E45F2B",
+        "#F6C445"
+      ],
+      "courses": [
+        {
+          "index": 0,
+          "name": "晴蓝",
+          "anchor": "#9AC1F0",
+          "background": "#9AC1F0",
+          "title": "#132847",
+          "meta": "#132847",
+          "text_contrast": 7.9175,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "A101",
+          "sample_name": "高数",
+          "needs_edge": true
+        },
+        {
+          "index": 1,
+          "name": "薄荷",
+          "anchor": "#72FA93",
+          "background": "#F1FFF4",
+          "title": "#0D8329",
+          "meta": "#0D8329",
+          "text_contrast": 4.7375,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "B203",
+          "sample_name": "英语",
+          "needs_edge": true
+        },
+        {
+          "index": 2,
+          "name": "青柠",
+          "anchor": "#A0E548",
+          "background": "#F5FCED",
+          "title": "#4D7C12",
+          "meta": "#4D7C12",
+          "text_contrast": 4.7606,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "C301",
+          "sample_name": "线代",
+          "needs_edge": true
+        },
+        {
+          "index": 3,
+          "name": "暖橙",
+          "anchor": "#E45F2B",
+          "background": "#FBE5DD",
+          "title": "#A8431A",
+          "meta": "#A8431A",
+          "text_contrast": 4.9828,
+          "derivation": "用户指定淡底深字；原母色在白底按16%视觉混色后固化为不透明实色",
+          "sample_title": "课程名称",
+          "sample_meta": "实验室",
+          "sample_name": "实验",
+          "needs_edge": true
+        },
+        {
+          "index": 4,
+          "name": "金黄",
+          "anchor": "#F6C445",
+          "background": "#FEF9EC",
+          "title": "#8F6A0E",
+          "meta": "#8F6A0E",
+          "text_contrast": 4.7158,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "A201",
+          "sample_name": "选修",
+          "needs_edge": true
+        },
+        {
+          "index": 5,
+          "name": "晴青",
+          "anchor": "#87F4E9",
+          "background": "#EFFEFC",
+          "title": "#0D7F73",
+          "meta": "#0D7F73",
+          "text_contrast": 4.7094,
+          "derivation": "蓝＋薄荷的HSL中间色",
+          "sample_title": "课程名称",
+          "sample_meta": "操场",
+          "sample_name": "体育",
+          "needs_edge": true
+        },
+        {
+          "index": 6,
+          "name": "柠黄",
+          "anchor": "#E1EE46",
+          "background": "#FBFDE9",
+          "title": "#6E770C",
+          "meta": "#6E770C",
+          "text_contrast": 4.7199,
+          "derivation": "青柠＋金黄的HSL中间色",
+          "sample_title": "课程名称",
+          "sample_meta": "图书馆",
+          "sample_name": "阅读",
+          "needs_edge": true
+        },
+        {
+          "index": 7,
+          "name": "杏橙",
+          "anchor": "#EE9237",
+          "background": "#FDF2E7",
+          "title": "#A45910",
+          "meta": "#A45910",
+          "text_contrast": 4.7401,
+          "derivation": "暖橙＋金黄的HSL中间色",
+          "sample_title": "课程名称",
+          "sample_meta": "B102",
+          "sample_name": "自习",
+          "needs_edge": true
+        }
+      ],
+      "buttons": [
+        {
+          "label": "普通操作",
+          "fill": "#164E8C",
+          "text": "#FFFFFF",
+          "edge": ""
+        },
+        {
+          "label": "关键操作",
+          "fill": "#C15024",
+          "text": "#FFFFFF",
+          "edge": ""
+        },
+        {
+          "label": "次要操作",
+          "fill": "#FFFFFF",
+          "text": "#14142B",
+          "edge": "#6E7A88"
+        }
+      ],
+      "badges": [
+        {
+          "label": "信息",
+          "fill": "#EAF3FD",
+          "text": "#164E8C"
+        },
+        {
+          "label": "激活",
+          "fill": "#E9FBEF",
+          "text": "#1F7A33"
+        },
+        {
+          "label": "分类",
+          "fill": "#F4FBE9",
+          "text": "#3F6A0D"
+        },
+        {
+          "label": "提醒",
+          "fill": "#FEF8E7",
+          "text": "#7A5A0C"
+        }
+      ],
+      "drag_fill": "#D5DFEA",
+      "tab_fill": "#DEE6EF",
+      "boundary_course": {
+        "index": 1,
+        "name": "薄荷",
+        "anchor": "#72FA93",
+        "background": "#F1FFF4",
+        "title": "#0D8329",
+        "meta": "#0D8329",
+        "text_contrast": 4.7375,
+        "derivation": "原五色",
+        "sample_title": "课程名称",
+        "sample_meta": "B203",
+        "sample_name": "英语",
+        "needs_edge": true
+      },
+      "range_inner": "#14142B",
+      "range_outer": "",
+      "field_border": "#3F7CC0",
+      "now_line_color_on_sample": "#E53935",
+      "now_line_contract": {
+        "casing": false,
+        "shadow": false,
+        "stroke_px_in_static_sample": 2,
+        "same_centerline_as_original": true,
+        "same_red_family_background_adaptation_is_proposal": true,
+        "first_qualifying_red_choices": [
+          "#E53935",
+          "#801316"
+        ],
+        "grounds": [
+          {
+            "theme": "light",
+            "ground": "course0",
+            "fg": "#801316",
+            "bg": "#9AC1F0",
+            "ratio": 5.567286396065614,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "course1",
+            "fg": "#E53935",
+            "bg": "#F1FFF4",
+            "ratio": 4.096097450487101,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "course2",
+            "fg": "#E53935",
+            "bg": "#F5FCED",
+            "ratio": 4.031498739292579,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "course3",
+            "fg": "#E53935",
+            "bg": "#FBE5DD",
+            "ratio": 3.4929040024732294,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "course4",
+            "fg": "#E53935",
+            "bg": "#FEF9EC",
+            "ratio": 4.020654452768823,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "course5",
+            "fg": "#E53935",
+            "bg": "#EFFEFC",
+            "ratio": 4.076380032198076,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "course6",
+            "fg": "#E53935",
+            "bg": "#FBFDE9",
+            "ratio": 4.091691700699606,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "course7",
+            "fg": "#E53935",
+            "bg": "#FDF2E7",
+            "ratio": 3.8305721611927157,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "bgPage",
+            "fg": "#E53935",
+            "bg": "#FFFFFF",
+            "ratio": 4.226830257495532,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "bgCard",
+            "fg": "#E53935",
+            "bg": "#FFFFFF",
+            "ratio": 4.226830257495532,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "bgCell",
+            "fg": "#E53935",
+            "bg": "#F2F6FC",
+            "ratio": 3.897421493860715,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "bgChip",
+            "fg": "#E53935",
+            "bg": "#E8EFF8",
+            "ratio": 3.6498123692364013,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "light",
+            "ground": "drag_empty",
+            "fg": "#E53935",
+            "bg": "#D5DFEA",
+            "ratio": 3.134375767430425,
+            "threshold": 3,
+            "pass": true
+          }
+        ],
+        "unknown_or_unlisted_composited_ground": "UNVERIFIED; do not infer all runtime states passed"
+      }
+    },
+    {
+      "id": "dark",
+      "label": "暗色 · Peaky Blinders",
+      "description": "藏蓝层次、冷雾蓝信息与暖米白强调",
+      "palette_note": "深色页面分层是本次提案，不冒称原图已给。",
+      "tokens": {
+        "bgPage": "#0C213C",
+        "bgCard": "#142A43",
+        "bgCell": "#1A3451",
+        "bgChip": "#223E5C",
+        "textPrimary": "#F8EBE3",
+        "textSecondary": "#BFCACE",
+        "textTertiary": "#9BB1C0",
+        "divider": "#2A4057",
+        "outline": "#6B8C9D",
+        "outlineStrong": "#86AABA",
+        "infoFill": "#86AABA",
+        "infoOn": "#0C213C",
+        "infoSoft": "#1E3A57",
+        "infoSubtle": "#17314C",
+        "infoText": "#A9C6D6",
+        "infoBorder": "#86AABA",
+        "activeFill": "#F8EBE3",
+        "activeOn": "#0C213C",
+        "activeSoft": "#2A4057",
+        "activeSubtle": "#1F3550",
+        "activeText": "#F8EBE3",
+        "activeBorder": "#F8EBE3",
+        "categoryFill": "#BFCACE",
+        "categoryOn": "#0C213C",
+        "categorySoft": "#223B52",
+        "categorySubtle": "#1A3049",
+        "categoryText": "#BFCACE",
+        "categoryBorder": "#BFCACE",
+        "attentionFill": "#F8EBE3",
+        "attentionFillStrong": "#D9D1CE",
+        "attentionOn": "#0C213C",
+        "attentionInk": "#0C213C",
+        "attentionSoft": "#2E2B28",
+        "attentionSubtle": "#232829",
+        "attentionText": "#F8EBE3",
+        "attentionBorder": "#D9D1CE",
+        "warningFill": "#D9D1CE",
+        "warningOn": "#0C213C",
+        "warningSoft": "#2E2B28",
+        "warningSubtle": "#232829",
+        "warningText": "#D9D1CE",
+        "warningBorder": "#D9D1CE",
+        "error": "#FF9188",
+        "errorOn": "#0C213C",
+        "errorSoft": "#3A2A2E",
+        "errorText": "#FF9188",
+        "nowLine": "#FF6961",
+        "focusRing": "#86AABA",
+        "disabled": "#3A4B5E",
+        "disabledText": "#7A8B9C"
+      },
+      "original_five": [
+        "#0C213C",
+        "#2A4057",
+        "#5C7D8E",
+        "#86AABA",
+        "#F8EBE3"
+      ],
+      "courses": [
+        {
+          "index": 0,
+          "name": "藏蓝",
+          "anchor": "#0C213C",
+          "background": "#0C213C",
+          "title": "#F8EBE3",
+          "meta": "#F8EBE3",
+          "text_contrast": 13.8505,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "A101",
+          "sample_name": "高数",
+          "needs_edge": true
+        },
+        {
+          "index": 1,
+          "name": "石板蓝",
+          "anchor": "#2A4057",
+          "background": "#2A4057",
+          "title": "#F8EBE3",
+          "meta": "#F8EBE3",
+          "text_contrast": 9.1315,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "B203",
+          "sample_name": "英语",
+          "needs_edge": true
+        },
+        {
+          "index": 2,
+          "name": "钢蓝",
+          "anchor": "#5C7D8E",
+          "background": "#8096A2",
+          "title": "#0C213C",
+          "meta": "#0C213C",
+          "text_contrast": 5.2387,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "C301",
+          "sample_name": "线代",
+          "needs_edge": false
+        },
+        {
+          "index": 3,
+          "name": "雾蓝",
+          "anchor": "#86AABA",
+          "background": "#86AABA",
+          "title": "#0C213C",
+          "meta": "#0C213C",
+          "text_contrast": 6.5253,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "实验室",
+          "sample_name": "实验",
+          "needs_edge": false
+        },
+        {
+          "index": 4,
+          "name": "暖米白",
+          "anchor": "#F8EBE3",
+          "background": "#F8EBE3",
+          "title": "#0C213C",
+          "meta": "#0C213C",
+          "text_contrast": 13.8505,
+          "derivation": "原五色",
+          "sample_title": "课程名称",
+          "sample_meta": "A201",
+          "sample_name": "选修",
+          "needs_edge": false
+        },
+        {
+          "index": 5,
+          "name": "烟蓝",
+          "anchor": "#435E72",
+          "background": "#435E72",
+          "title": "#F8EBE3",
+          "meta": "#F8EBE3",
+          "text_contrast": 5.8338,
+          "derivation": "石板蓝与钢蓝各半混合",
+          "sample_title": "课程名称",
+          "sample_meta": "操场",
+          "sample_name": "体育",
+          "needs_edge": true
+        },
+        {
+          "index": 6,
+          "name": "雾银",
+          "anchor": "#BFCACE",
+          "background": "#BFCACE",
+          "title": "#0C213C",
+          "meta": "#0C213C",
+          "text_contrast": 9.6692,
+          "derivation": "雾蓝与暖米白各半混合",
+          "sample_title": "课程名称",
+          "sample_meta": "图书馆",
+          "sample_name": "阅读",
+          "needs_edge": false
+        },
+        {
+          "index": 7,
+          "name": "暖石灰",
+          "anchor": "#D9D1CE",
+          "background": "#D9D1CE",
+          "title": "#0C213C",
+          "meta": "#0C213C",
+          "text_contrast": 10.7529,
+          "derivation": "暖米白中混入15%石板蓝",
+          "sample_title": "课程名称",
+          "sample_meta": "B102",
+          "sample_name": "自习",
+          "needs_edge": false
+        }
+      ],
+      "buttons": [
+        {
+          "label": "普通操作",
+          "fill": "#A9C6D6",
+          "text": "#0C213C",
+          "edge": ""
+        },
+        {
+          "label": "关键操作",
+          "fill": "#F8EBE3",
+          "text": "#0C213C",
+          "edge": ""
+        },
+        {
+          "label": "次要操作",
+          "fill": "#0C213C",
+          "text": "#F8EBE3",
+          "edge": "#6B8C9D"
+        }
+      ],
+      "badges": [
+        {
+          "label": "信息",
+          "fill": "#1E3A57",
+          "text": "#A9C6D6"
+        },
+        {
+          "label": "激活",
+          "fill": "#2A4057",
+          "text": "#F8EBE3"
+        },
+        {
+          "label": "分类",
+          "fill": "#223B52",
+          "text": "#BFCACE"
+        },
+        {
+          "label": "提醒",
+          "fill": "#2E2B28",
+          "text": "#D9D1CE"
+        }
+      ],
+      "drag_fill": "#283F58",
+      "tab_fill": "#294058",
+      "boundary_course": {
+        "index": 0,
+        "name": "藏蓝",
+        "anchor": "#0C213C",
+        "background": "#0C213C",
+        "title": "#F8EBE3",
+        "meta": "#F8EBE3",
+        "text_contrast": 13.8505,
+        "derivation": "原五色",
+        "sample_title": "课程名称",
+        "sample_meta": "A101",
+        "sample_name": "高数",
+        "needs_edge": true
+      },
+      "range_inner": "#86AABA",
+      "range_outer": "#000000",
+      "field_border": "#86AABA",
+      "now_line_color_on_sample": "#801316",
+      "now_line_contract": {
+        "casing": false,
+        "shadow": false,
+        "stroke_px_in_static_sample": 2,
+        "same_centerline_as_original": true,
+        "same_red_family_background_adaptation_is_proposal": true,
+        "first_qualifying_red_choices": [
+          "#FF6961",
+          "#801316",
+          "#FF9188"
+        ],
+        "grounds": [
+          {
+            "theme": "dark",
+            "ground": "course0",
+            "fg": "#FF6961",
+            "bg": "#0C213C",
+            "ratio": 5.734062008487676,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "course1",
+            "fg": "#FF6961",
+            "bg": "#2A4057",
+            "ratio": 3.7804044778391828,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "course2",
+            "fg": "#801316",
+            "bg": "#8096A2",
+            "ratio": 3.3630941490491413,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "course3",
+            "fg": "#801316",
+            "bg": "#86AABA",
+            "ratio": 4.1890154593616185,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "course4",
+            "fg": "#801316",
+            "bg": "#F8EBE3",
+            "ratio": 8.891561277403286,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "course5",
+            "fg": "#FF9188",
+            "bg": "#435E72",
+            "ratio": 3.1328410586733844,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "course6",
+            "fg": "#801316",
+            "bg": "#BFCACE",
+            "ratio": 6.207306036395202,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "course7",
+            "fg": "#801316",
+            "bg": "#D9D1CE",
+            "ratio": 6.902975927855961,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "bgPage",
+            "fg": "#FF6961",
+            "bg": "#0C213C",
+            "ratio": 5.734062008487676,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "bgCard",
+            "fg": "#FF6961",
+            "bg": "#142A43",
+            "ratio": 5.163209458969615,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "bgCell",
+            "fg": "#FF6961",
+            "bg": "#1A3451",
+            "ratio": 4.501532742634079,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "bgChip",
+            "fg": "#FF6961",
+            "bg": "#223E5C",
+            "ratio": 3.8947556430273473,
+            "threshold": 3,
+            "pass": true
+          },
+          {
+            "theme": "dark",
+            "ground": "drag_empty",
+            "fg": "#FF6961",
+            "bg": "#283F58",
+            "ratio": 3.833521593732142,
+            "threshold": 3,
+            "pass": true
+          }
+        ],
+        "unknown_or_unlisted_composited_ground": "UNVERIFIED; do not infer all runtime states passed"
+      }
+    }
+  ],
+  "footer": [
+    "用户反馈局部修订稿，非App截图；正式布局、字号和交互未更改。",
+    "无描边时间线按底色适配红的深浅；相邻显示契约尚待补齐和完整审阅。"
+  ],
+  "sources": [
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\board-data.json",
+      "size": 17177,
+      "sha256": "c0dfd12d14bec2382b7aefafd35a15c833e4d925863a01021f7a08120fbd3ed3"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\render-review-board.ps1",
+      "size": 9368,
+      "sha256": "ccfc026562a395014092e5a56bf9a7e7be1bfb2db66ab3c7be8a8e8f8bf931a2"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\课程R2色板.json",
+      "size": 8123,
+      "sha256": "6e2d7a15e1c39407b31f6c81f8b627c499c96e97927f9c168279d39829269bb4"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\MANIFEST.sha256",
+      "size": 2717,
+      "sha256": "d19994716f9af3a03faf536af7e53a375eab3192c56fb28670ee54b7e56c838c"
+    }
+  ],
+  "split_footer": [
+    "非App截图；浅暖橙、纯红线，无外框或阴影。",
+    "其余配色保留；相邻异色机制尚未实施。"
+  ],
+  "sample_scope": "Only static representative surfaces/colors; not complete Material or physical-edge verification."
+}

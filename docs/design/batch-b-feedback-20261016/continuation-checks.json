@@ -1,0 +1,1860 @@
+{
+  "generated_at": "2026-10-16T16:14:09",
+  "script": {
+    "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\feedback-visual-review-recovery-20261016\\continuation_verify.py",
+    "sha256": "aeedc7e6195173a197c2ab1bcbe2ed53f35b5109e4cfb7c999e36d3e72002c66",
+    "bytes": 44224
+  },
+  "scope_note": "recovery 续审补充：独立复核 2026-10-16 局部静态候选。A=原 15 项轻量复算；B=两个 AA 像素探针裁定 + 旧带描边两图负对照 + 线几何 + 单红线。不覆盖：动态任意底/合成/色觉/性能/App 实现/相邻算法。判据修正不改变用户要求，旧图负对照证明真描边仍被拒绝。",
+  "adjudication": {
+    "question": "两个 AA 像素探针失败：探针误判还是图片真描边？原“邻1行必须纯底”vs 修正“邻1行仅允许芯/底合法同权混合、邻2行回底、中心纯芯、无额外深色”。",
+    "verdict": "探针误判（假阴性）：新图邻1行为核心色与真实底的精确 50% 等权混合，中心纯芯、邻2行纯底、无任何第4色/深色；修正判据不削弱——旧带描边两图在完全相同判据下均被拒绝（邻1/邻2行系红×描边、描边×底混合）。",
+    "discriminating_rows": "旧图与候选的 AA 结构（0.5/1/0.5）完全相同，唯一差异=邻1/邻2行的下层颜色：旧=描边(#14142B/#000000)，新=纯底。"
+  },
+  "inputs": {
+    "new_light_png": {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\review-light.png",
+      "sha256": "65efb17b8e471267695000a74cdb48fd2e73df92b999aba4691b44cc4eb05238",
+      "bytes": 97732
+    },
+    "new_dark_png": {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\review-dark.png",
+      "sha256": "2fa128430ae5dc055ed08182a158f1625db536197fa949002d381e8b98eaf59a",
+      "bytes": 97405
+    },
+    "old_light_png": {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\review-light.png",
+      "sha256": "179f99460f99ce8ebf5baa50bf4022c4e761dda1d4308088a7a1a84b81c8d51f",
+      "bytes": 96059
+    },
+    "old_dark_png": {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\review-dark.png",
+      "sha256": "154d6caa466b872b1866fef43cc5bb91c180bb51fa5a6d37d101851f158751aa",
+      "bytes": 96358
+    },
+    "raw_checks": {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\recovery-01\\raw-checks.json",
+      "sha256": "75a99993f4fbc24919022249afc0c6f6a70b96f79c0374656641a8687e255c03"
+    },
+    "prior_script": {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\recovery-01\\verify_scoped_review.py",
+      "sha256": "cab9c94710543caf1241f3281a0ecf579cd33e65cc2ffd6215a6a7904e4f4b4b"
+    },
+    "fixed_inputs": {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\review-fixed-inputs.json",
+      "sha256": "1b39169f014ea9569c8e1c58a002caceaba2a84e4efe212bdabb1f526fa670a2"
+    },
+    "board_new": {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\board-data.json",
+      "sha256": "cef34a0fcc5e9b80c1b689bb3cd28d5c093d7d23dd0529af6a13b94536d1e16b"
+    },
+    "palette_new": {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\course-palette-r2.1.json",
+      "sha256": "c32a222764afc05dbbe15683e0f49a263bc12544545226b12d3f75121ad69a6b"
+    }
+  },
+  "entry_snapshot": [
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\board-data.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 17177,
+      "actual_sha256": "c0dfd12d14bec2382b7aefafd35a15c833e4d925863a01021f7a08120fbd3ed3"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\render-review-board.ps1",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 9368,
+      "actual_sha256": "ccfc026562a395014092e5a56bf9a7e7be1bfb2db66ab3c7be8a8e8f8bf931a2"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\课程R2色板.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 8123,
+      "actual_sha256": "6e2d7a15e1c39407b31f6c81f8b627c499c96e97927f9c168279d39829269bb4"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\prepare_feedback_board.py",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 8106,
+      "actual_sha256": "fe027228ffaf20dc9c7770972c0afdf54ad26f5edbcbb1648be563e4f64b38f6"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\board-data.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 24700,
+      "actual_sha256": "cef34a0fcc5e9b80c1b689bb3cd28d5c093d7d23dd0529af6a13b94536d1e16b"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\course-palette-r2.1.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 8677,
+      "actual_sha256": "c32a222764afc05dbbe15683e0f49a263bc12544545226b12d3f75121ad69a6b"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\static-color-checks.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 28243,
+      "actual_sha256": "34e0f45dff4c5f637af19db770c8334e76a058eab056082eace753ed4802a5ed"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\render-review-board.ps1",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 9330,
+      "actual_sha256": "5f4476ba813e3ea85a332d5e17a3c6b894240f470f45bbd38fc4eaf6320ca4cc"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\red-no-outline-feasibility.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 9164,
+      "actual_sha256": "c0794a3edf92265f5e977b17236423d2ec0946512c4b6a974526bc5beec96f57"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\render-result.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 702,
+      "actual_sha256": "6ce3c364251925a8c93aba57f133e1dc644493f7214a1632e5b09563f2b8765c"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\review-light.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 97732,
+      "actual_sha256": "65efb17b8e471267695000a74cdb48fd2e73df92b999aba4691b44cc4eb05238"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\review-dark.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 97405,
+      "actual_sha256": "2fa128430ae5dc055ed08182a158f1625db536197fa949002d381e8b98eaf59a"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\global-integration.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 213436,
+      "actual_sha256": "d9a4c98c61eaca841ea23a194a0ce79fd287a334f2ab9b743d486a67c78f5d83"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\global-integration.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 209581,
+      "actual_sha256": "dc9adf36b35c7030863d608c685ee269b83e049c84c83a903c7beb7fc99bc72d"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\review-dark.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 96358,
+      "actual_sha256": "154d6caa466b872b1866fef43cc5bb91c180bb51fa5a6d37d101851f158751aa"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\review-light.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 96059,
+      "actual_sha256": "179f99460f99ce8ebf5baa50bf4022c4e761dda1d4308088a7a1a84b81c8d51f"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\完整设计规格.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 13462,
+      "actual_sha256": "af88d6c686d8f6f52c1f8e95971779276b0e21ccba6954c1ca6aef7d98f071ce"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\CTA方向原始核验.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 13468,
+      "actual_sha256": "99a795443bedf5f75dffb8ef0e93379262835ee1fd3585d9821ac4fffbd6a471"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\CTA方向官方确认.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 9583,
+      "actual_sha256": "e2408bd8491c6de2c23e7461bffe2db55f6ed4514490fcc5b6903b26a093a92b"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\出版计数原始核验.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 11092,
+      "actual_sha256": "c4e3215e45c334c3e5e7036b75c605a48c7ee7df0716e35c26462eaa87775af0"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\出版计数独立确认.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 3087,
+      "actual_sha256": "99b5adb7e57034bb6722955a9282b6618b60da79b552d67106a0d135d4b58bb0"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\整体视觉独立复审.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 14377,
+      "actual_sha256": "85bf77307ecbd7ac45968a2aa54e6b3b4eda2342c62c15046239e3b0515fcc4b"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\来源与边界说明.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 3683,
+      "actual_sha256": "f37bf0766a3d8d4dd8b99f22fc856a79b2a2447aa3e699ee67937dde3eae8e1e"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\相邻异色独立复审.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 13391,
+      "actual_sha256": "d210529587b22efe1b4274fe08e106a52e7703c173d8672772fcfc8a7e604775"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\统计缓存原始核验.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 18804,
+      "actual_sha256": "5e7fae78b91c2e632a6fcb65de465ab8bd8bb7dabc45dcad96b522bc50f24193"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\统计缓存独立确认.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 3218,
+      "actual_sha256": "50df5e72a909837e7ae5c1fcdc1d19221e7e3f620b290f240b39196873d2d931"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\技术附件\\全前端视觉详细规格.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 44069,
+      "actual_sha256": "eeb6ab09cae433154d7134feefceea5f56185a33fd4f93e316132dcaa3a1490f"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\技术附件\\相邻异色详细规格.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 19006,
+      "actual_sha256": "9d42d37b8535938d71ff2f90d5cd9ee032c637717e0989d461cc1586de5a02fb"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\技术附件\\视觉问题处理映射.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 1173,
+      "actual_sha256": "cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\button-display-bindings.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 1800,
+      "actual_sha256": "0415fda5a82489913adc0773951d725197ae8defa846ac7e9d6902588cbce9e1"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\component-contracts.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 7294,
+      "actual_sha256": "9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\contrast-matrix.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 310088,
+      "actual_sha256": "e431d2306e7e4d6f490628f861ef51e503966a50a6ca897641163019cd3ef2d3"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\coverage-disposition.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 181775,
+      "actual_sha256": "8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\cue-schema.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 1220,
+      "actual_sha256": "0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\token-proposal.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 44826,
+      "actual_sha256": "9624e452dd9c912caf2b0908cc811d2d8b48307c0c1d2ac5be9facbe92cfd07e"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\相邻异色固定输入模型.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 23417,
+      "actual_sha256": "2277a3ccda7fc3b9e31396c800eac8879070b6d05caa4be3b4f52d788c9b5867"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\来源对照.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 7888,
+      "actual_sha256": "8235eca163bcc6b657a2ef710e1c658307a5b4419e9fb333ecab67e40aa49970"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\static-color-checks.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 13857,
+      "actual_sha256": "5fc8e20b0d29d3f5d257fd04dcd8e33d3591a3a803b59831e10e7770e29127ed"
+    }
+  ],
+  "exit_snapshot": [
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\board-data.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 17177,
+      "actual_sha256": "c0dfd12d14bec2382b7aefafd35a15c833e4d925863a01021f7a08120fbd3ed3"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\render-review-board.ps1",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 9368,
+      "actual_sha256": "ccfc026562a395014092e5a56bf9a7e7be1bfb2db66ab3c7be8a8e8f8bf931a2"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\课程R2色板.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 8123,
+      "actual_sha256": "6e2d7a15e1c39407b31f6c81f8b627c499c96e97927f9c168279d39829269bb4"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\prepare_feedback_board.py",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 8106,
+      "actual_sha256": "fe027228ffaf20dc9c7770972c0afdf54ad26f5edbcbb1648be563e4f64b38f6"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\board-data.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 24700,
+      "actual_sha256": "cef34a0fcc5e9b80c1b689bb3cd28d5c093d7d23dd0529af6a13b94536d1e16b"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\course-palette-r2.1.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 8677,
+      "actual_sha256": "c32a222764afc05dbbe15683e0f49a263bc12544545226b12d3f75121ad69a6b"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\static-color-checks.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 28243,
+      "actual_sha256": "34e0f45dff4c5f637af19db770c8334e76a058eab056082eace753ed4802a5ed"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\render-review-board.ps1",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 9330,
+      "actual_sha256": "5f4476ba813e3ea85a332d5e17a3c6b894240f470f45bbd38fc4eaf6320ca4cc"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\red-no-outline-feasibility.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 9164,
+      "actual_sha256": "c0794a3edf92265f5e977b17236423d2ec0946512c4b6a974526bc5beec96f57"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\render-result.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 702,
+      "actual_sha256": "6ce3c364251925a8c93aba57f133e1dc644493f7214a1632e5b09563f2b8765c"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\review-light.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 97732,
+      "actual_sha256": "65efb17b8e471267695000a74cdb48fd2e73df92b999aba4691b44cc4eb05238"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\review-dark.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 97405,
+      "actual_sha256": "2fa128430ae5dc055ed08182a158f1625db536197fa949002d381e8b98eaf59a"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\global-integration.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 213436,
+      "actual_sha256": "d9a4c98c61eaca841ea23a194a0ce79fd287a334f2ab9b743d486a67c78f5d83"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\global-integration.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 209581,
+      "actual_sha256": "dc9adf36b35c7030863d608c685ee269b83e049c84c83a903c7beb7fc99bc72d"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\review-dark.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 96358,
+      "actual_sha256": "154d6caa466b872b1866fef43cc5bb91c180bb51fa5a6d37d101851f158751aa"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\review-light.png",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 96059,
+      "actual_sha256": "179f99460f99ce8ebf5baa50bf4022c4e761dda1d4308088a7a1a84b81c8d51f"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\完整设计规格.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 13462,
+      "actual_sha256": "af88d6c686d8f6f52c1f8e95971779276b0e21ccba6954c1ca6aef7d98f071ce"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\CTA方向原始核验.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 13468,
+      "actual_sha256": "99a795443bedf5f75dffb8ef0e93379262835ee1fd3585d9821ac4fffbd6a471"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\CTA方向官方确认.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 9583,
+      "actual_sha256": "e2408bd8491c6de2c23e7461bffe2db55f6ed4514490fcc5b6903b26a093a92b"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\出版计数原始核验.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 11092,
+      "actual_sha256": "c4e3215e45c334c3e5e7036b75c605a48c7ee7df0716e35c26462eaa87775af0"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\出版计数独立确认.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 3087,
+      "actual_sha256": "99b5adb7e57034bb6722955a9282b6618b60da79b552d67106a0d135d4b58bb0"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\整体视觉独立复审.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 14377,
+      "actual_sha256": "85bf77307ecbd7ac45968a2aa54e6b3b4eda2342c62c15046239e3b0515fcc4b"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\来源与边界说明.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 3683,
+      "actual_sha256": "f37bf0766a3d8d4dd8b99f22fc856a79b2a2447aa3e699ee67937dde3eae8e1e"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\相邻异色独立复审.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 13391,
+      "actual_sha256": "d210529587b22efe1b4274fe08e106a52e7703c173d8672772fcfc8a7e604775"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\统计缓存原始核验.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 18804,
+      "actual_sha256": "5e7fae78b91c2e632a6fcb65de465ab8bd8bb7dabc45dcad96b522bc50f24193"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\审阅\\统计缓存独立确认.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 3218,
+      "actual_sha256": "50df5e72a909837e7ae5c1fcdc1d19221e7e3f620b290f240b39196873d2d931"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\技术附件\\全前端视觉详细规格.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 44069,
+      "actual_sha256": "eeb6ab09cae433154d7134feefceea5f56185a33fd4f93e316132dcaa3a1490f"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\技术附件\\相邻异色详细规格.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 19006,
+      "actual_sha256": "9d42d37b8535938d71ff2f90d5cd9ee032c637717e0989d461cc1586de5a02fb"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\技术附件\\视觉问题处理映射.md",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 1173,
+      "actual_sha256": "cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\button-display-bindings.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 1800,
+      "actual_sha256": "0415fda5a82489913adc0773951d725197ae8defa846ac7e9d6902588cbce9e1"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\component-contracts.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 7294,
+      "actual_sha256": "9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\contrast-matrix.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 310088,
+      "actual_sha256": "e431d2306e7e4d6f490628f861ef51e503966a50a6ca897641163019cd3ef2d3"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\coverage-disposition.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 181775,
+      "actual_sha256": "8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\cue-schema.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 1220,
+      "actual_sha256": "0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\token-proposal.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 44826,
+      "actual_sha256": "9624e452dd9c912caf2b0908cc811d2d8b48307c0c1d2ac5be9facbe92cfd07e"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\相邻异色固定输入模型.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 23417,
+      "actual_sha256": "2277a3ccda7fc3b9e31396c800eac8879070b6d05caa4be3b4f52d788c9b5867"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\来源对照.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 7888,
+      "actual_sha256": "8235eca163bcc6b657a2ef710e1c658307a5b4419e9fb333ecab67e40aa49970"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\static-color-checks.json",
+      "size_ok": true,
+      "sha_ok": true,
+      "mtime_ok": true,
+      "actual_size": 13857,
+      "actual_sha256": "5fc8e20b0d29d3f5d257fd04dcd8e33d3591a3a803b59831e10e7770e29127ed"
+    }
+  ],
+  "checks": [
+    {
+      "id": "entry_snapshot_38_recheck",
+      "desc": "38 件固定输入 size+sha256+mtime 按清单复核（本轮再快照）",
+      "pass": true,
+      "detail": {
+        "files": 38,
+        "size_sha_ok": 38,
+        "mtime_ok": 38,
+        "mismatch": []
+      }
+    },
+    {
+      "id": "prior_artifacts_integrity_recheck",
+      "desc": "最新 raw（17 项、15 过 2 失）与旧域 raw（4 失，由其记录的旧脚本 sha 生成）均按已知 sha 原样保留；最新脚本逐字复制链成立",
+      "pass": true,
+      "detail": {
+        "recovery_raw_sha": "75a99993f4fbc24919022249afc0c6f6a70b96f79c0374656641a8687e255c03",
+        "recovery_script_sha": "cab9c94710543caf1241f3281a0ecf579cd33e65cc2ffd6215a6a7904e4f4b4b",
+        "raw_recorded_script_sha": "cab9c94710543caf1241f3281a0ecf579cd33e65cc2ffd6215a6a7904e4f4b4b",
+        "prior_failed": [
+          "png_pixel_probe_light",
+          "png_pixel_probe_dark"
+        ],
+        "orig_raw_sha": "3d9df4317c38fe900eb76da69244a0981d63caedea96843df529ae8f1fe04a6b",
+        "orig_raw_failed_count": 4,
+        "orig_raw_recorded_script_sha": "8a1553f57b373956e9a325f21509d0957c7b62265f1840943790345c3bc5c424",
+        "orig_domain_script_on_disk_sha": "cab9c94710543caf1241f3281a0ecf579cd33e65cc2ffd6215a6a7904e4f4b4b",
+        "decode_png_verbatim_reuse": true
+      }
+    },
+    {
+      "id": "ps1_reversible_diff_recheck",
+      "desc": "PS1 = 原文件仅该一语句替换（双向字节相等）；删 casing4、保留 2px 红芯；无新增构造空间",
+      "pass": true,
+      "detail": {
+        "old_stmt_count": 1,
+        "new_stmt_count": 1,
+        "forward_reconstruction": true,
+        "reverse_recovery": true,
+        "m_casing_leftover": 0,
+        "Line_call_delta": 1
+      }
+    },
+    {
+      "id": "board_scope_equality_recheck",
+      "desc": "board：仅亮色 index3 底/字/派生/needs_edge + casing/now_line 字段变化；其它课程/tokens/按钮/五母色/CTA 全等；无 alpha 色值",
+      "pass": true,
+      "detail": {
+        "diff_count": 32,
+        "unexpected": [],
+        "flags": {
+          "light_courses_except3_identical": true,
+          "dark_all_courses_identical": true,
+          "all_tokens_identical_both_modes": true,
+          "all_buttons_identical_both_modes": true,
+          "all_badges_identical_both_modes": true,
+          "original_five_identical_both_modes": true,
+          "boundary_course_identical_both_modes": true,
+          "labels_canvas_ink_identical": true,
+          "cta_button_light_C15024_FFFFFF_unchanged": true,
+          "attentionFillStrong_token_unchanged": true
+        },
+        "hex_violations": []
+      }
+    },
+    {
+      "id": "palette_r21_scope_recheck",
+      "desc": "R2.1：仅亮 slot3 底/字/派生 + 版本/状态/范围说明（最小对比缓存重算）；暗色与其它槽、母色、派生三色全等",
+      "pass": true,
+      "detail": {
+        "diff_count": 8,
+        "unexpected": [],
+        "flags": {
+          "dark_cells_identical": true,
+          "light_cells_except3_identical": true,
+          "original_five_and_derived_three_identical": true,
+          "slot3_fields_equal_board_slot3": true,
+          "min_text_contrast_cache_ok": true,
+          "version_status_ok": true
+        },
+        "computed_min": 4.7094
+      }
+    },
+    {
+      "id": "warm_slot_math_recheck",
+      "desc": "#FBE5DD=#E45F2B@16%白底实色混合；#A8431A/#FBE5DD 对比缓存 4.9828 重算一致；needs_edge 门 <3 成立；槽级（非特例）字段保留",
+      "pass": true,
+      "detail": {
+        "tint_result": "#FBE5DD",
+        "computed_ratio_rounded4": 4.9828,
+        "cache": 4.9828,
+        "gate": 1.210119217276693
+      }
+    },
+    {
+      "id": "pairs94_recheck",
+      "desc": "独立重算 94 非红线代表色对（含 32 课程标题/信息）：0 失败，逐项与 saved 相等",
+      "pass": true,
+      "detail": {
+        "count": 94,
+        "title_meta": 32,
+        "my_failed": 0,
+        "mismatches": []
+      }
+    },
+    {
+      "id": "line_grounds26_and_orig7_recheck",
+      "desc": "独立重算 26 无描边红线代表底（首个合法红与原芯删边后 7 条不足 3 如实保留）：与 saved/board 合同/feasibility 全等",
+      "pass": true,
+      "detail": {
+        "line_count": 26,
+        "line_mism": [],
+        "contract_mism": 0,
+        "feas_mism": 0,
+        "orig_below3": [
+          "dark course2",
+          "dark course3",
+          "dark course4",
+          "dark course5",
+          "dark course6",
+          "dark course7",
+          "light course0"
+        ]
+      }
+    },
+    {
+      "id": "meta_sources_render_recheck",
+      "desc": "saved meta 计数 94/26/7 与变更集一致；4 个来源引用 sha/尺寸实核；render-result 计数与实际文件一致",
+      "pass": true,
+      "detail": {
+        "meta_ok": true,
+        "render_ok": true,
+        "sources": [
+          {
+            "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\board-data.json",
+            "exists": true,
+            "sha_ok": true,
+            "size_ok": true
+          },
+          {
+            "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\render-review-board.ps1",
+            "exists": true,
+            "sha_ok": true,
+            "size_ok": true
+          },
+          {
+            "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\课程R2色板.json",
+            "exists": true,
+            "sha_ok": true,
+            "size_ok": true
+          },
+          {
+            "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\MANIFEST.sha256",
+            "exists": true,
+            "sha_ok": true,
+            "size_ok": true
+          }
+        ],
+        "saved_sources_equal": true
+      }
+    },
+    {
+      "id": "png_headers_alpha_recheck",
+      "desc": "三 PNG 头 740x1840 / 1440x1940、8bit、非隔行、sha/尺寸与前置 run 一致（light 65efb17b…, dark 2fa12843…）",
+      "pass": true,
+      "detail": {
+        "light": {
+          "file": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\review-light.png",
+          "bytes": 97732,
+          "sha256": "65efb17b8e471267695000a74cdb48fd2e73df92b999aba4691b44cc4eb05238",
+          "width": 740,
+          "height": 1840,
+          "bit_depth": 8,
+          "color_type": 6,
+          "interlace": 0
+        },
+        "dark": {
+          "file": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\review-dark.png",
+          "bytes": 97405,
+          "sha256": "2fa128430ae5dc055ed08182a158f1625db536197fa949002d381e8b98eaf59a",
+          "width": 740,
+          "height": 1840,
+          "bit_depth": 8,
+          "color_type": 6,
+          "interlace": 0
+        },
+        "integration": {
+          "file": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-feedback-20261016\\global-integration.png",
+          "bytes": 213436,
+          "sha256": "d9a4c98c61eaca841ea23a194a0ce79fd287a334f2ab9b743d486a67c78f5d83",
+          "width": 1440,
+          "height": 1940,
+          "bit_depth": 8,
+          "color_type": 6,
+          "interlace": 0
+        },
+        "equal_to_prior_run": true
+      }
+    },
+    {
+      "id": "png_split_alpha_recheck",
+      "desc": "两候选+两旧图 alpha 全 255（无半透明合成）",
+      "pass": true,
+      "detail": {
+        "non255": {
+          "new_light": 0,
+          "new_dark": 0,
+          "old_light": 0,
+          "old_dark": 0
+        }
+      }
+    },
+    {
+      "id": "aa_probe_light_adjudicated_pass",
+      "desc": "亮候选 x334..406/y399..406：邻1行=精确 50% 芯/底混合 73/73、中心纯芯、邻2行纯底、无第4色无深色；端部软边为芯↔底凸混合(≤0.73残差)",
+      "pass": true,
+      "detail": {
+        "core_rows": [
+          402
+        ],
+        "row_401": {
+          "pure_bg": 0,
+          "pure_core": 0,
+          "mid": 73,
+          "n": 73
+        },
+        "row_402": {
+          "pure_bg": 0,
+          "pure_core": 73,
+          "mid": 0,
+          "n": 73
+        },
+        "row_403": {
+          "pure_bg": 0,
+          "pure_core": 0,
+          "mid": 73,
+          "n": 73
+        },
+        "row_400_404": [
+          {
+            "pure_bg": 73,
+            "pure_core": 0,
+            "mid": 0,
+            "n": 73
+          },
+          {
+            "pure_bg": 73,
+            "pure_core": 0,
+            "mid": 0,
+            "n": 73
+          }
+        ],
+        "body_viol": [],
+        "ext_viol": [],
+        "fringe": [
+          [
+            333,
+            401,
+            [
+              243,
+              164,
+              158
+            ],
+            0.33
+          ],
+          [
+            407,
+            401,
+            [
+              241,
+              153,
+              147
+            ],
+            0.28
+          ],
+          [
+            333,
+            402,
+            [
+              235,
+              100,
+              95
+            ],
+            0.46
+          ],
+          [
+            407,
+            402,
+            [
+              231,
+              79,
+              74
+            ],
+            0.73
+          ],
+          [
+            333,
+            403,
+            [
+              243,
+              164,
+              158
+            ],
+            0.33
+          ],
+          [
+            407,
+            403,
+            [
+              241,
+              153,
+              147
+            ],
+            0.28
+          ]
+        ],
+        "dark_px": 0,
+        "col_reproduced_parent": true
+      }
+    },
+    {
+      "id": "aa_probe_dark_adjudicated_pass",
+      "desc": "暗候选同窗口：邻1行=(131,95,104)=mean(801316,86AABA)±0.5 共 73/73、中心纯芯、邻2行纯底、无深色；端部软边为芯↔底凸混合",
+      "pass": true,
+      "detail": {
+        "core_rows": [
+          402
+        ],
+        "row_401": {
+          "pure_bg": 0,
+          "pure_core": 0,
+          "mid": 73,
+          "n": 73
+        },
+        "row_402": {
+          "pure_bg": 0,
+          "pure_core": 73,
+          "mid": 0,
+          "n": 73
+        },
+        "row_403": {
+          "pure_bg": 0,
+          "pure_core": 0,
+          "mid": 73,
+          "n": 73
+        },
+        "row_400_404": [
+          {
+            "pure_bg": 73,
+            "pure_core": 0,
+            "mid": 0,
+            "n": 73
+          },
+          {
+            "pure_bg": 73,
+            "pure_core": 0,
+            "mid": 0,
+            "n": 73
+          }
+        ],
+        "body_viol": [],
+        "ext_viol": [],
+        "fringe": [
+          [
+            333,
+            401,
+            [
+              132,
+              113,
+              124
+            ],
+            0.26
+          ],
+          [
+            407,
+            401,
+            [
+              131,
+              103,
+              114
+            ],
+            0.41
+          ],
+          [
+            333,
+            402,
+            [
+              130,
+              57,
+              64
+            ],
+            0.48
+          ],
+          [
+            407,
+            402,
+            [
+              129,
+              38,
+              42
+            ],
+            0.34
+          ],
+          [
+            333,
+            403,
+            [
+              132,
+              113,
+              124
+            ],
+            0.26
+          ],
+          [
+            407,
+            403,
+            [
+              131,
+              103,
+              114
+            ],
+            0.41
+          ]
+        ],
+        "dark_px": 0,
+        "col_reproduced_parent": true
+      }
+    },
+    {
+      "id": "negative_control_old_light_rejected",
+      "desc": "旧亮图（真描边 #14142B）：同修正判据必须拒绝——邻1行=红/描边混合、邻2行=底/描边混合，均不在 {底,芯,芯底等权混合} 内",
+      "pass": true,
+      "detail": {
+        "rejected_by_corrected_criteria": true,
+        "violation_px": 292,
+        "ring_non_bg_px": 146,
+        "adjacent_rows_identified_as_red_over_casing": 73,
+        "ring_rows_identified_as_casing_over_bg": 73,
+        "core_rows_found": [
+          402
+        ],
+        "dark_max_lt_100_px": 0,
+        "sample_violation": [
+          [
+            334,
+            400,
+            [
+              106,
+              50,
+              40
+            ]
+          ],
+          [
+            335,
+            400,
+            [
+              106,
+              50,
+              40
+            ]
+          ],
+          [
+            336,
+            400,
+            [
+              106,
+              50,
+              40
+            ]
+          ]
+        ],
+        "sample_ring": [
+          [
+            334,
+            400,
+            [
+              106,
+              50,
+              40
+            ]
+          ],
+          [
+            335,
+            400,
+            [
+              106,
+              50,
+              40
+            ]
+          ]
+        ],
+        "expected": {
+          "violation_px": 292,
+          "ring_non_bg_px": 146
+        }
+      }
+    },
+    {
+      "id": "negative_control_old_dark_rejected",
+      "desc": "旧暗图（真描边 #000000）：同修正判据必须拒绝——邻1/邻2行为红/黑、黑/底混合，且 146 个深色像素（max<100）",
+      "pass": true,
+      "detail": {
+        "rejected_by_corrected_criteria": true,
+        "violation_px": 292,
+        "ring_non_bg_px": 146,
+        "adjacent_rows_identified_as_red_over_casing": 73,
+        "ring_rows_identified_as_casing_over_bg": 73,
+        "core_rows_found": [
+          402
+        ],
+        "dark_max_lt_100_px": 146,
+        "sample_violation": [
+          [
+            334,
+            400,
+            [
+              67,
+              85,
+              93
+            ]
+          ],
+          [
+            335,
+            400,
+            [
+              67,
+              85,
+              93
+            ]
+          ],
+          [
+            336,
+            400,
+            [
+              67,
+              85,
+              93
+            ]
+          ]
+        ],
+        "sample_ring": [
+          [
+            334,
+            400,
+            [
+              67,
+              85,
+              93
+            ]
+          ],
+          [
+            335,
+            400,
+            [
+              67,
+              85,
+              93
+            ]
+          ]
+        ],
+        "expected": {
+          "violation_px": 292,
+          "ring_non_bg_px": 146
+        }
+      }
+    },
+    {
+      "id": "stroke_geometry_unchanged_old_vs_new",
+      "desc": "红线几何两代一致：核心行 402 精确端点 (334,406)x73 四图相同；行结构 401/402/403；端部列 333/407 有贡献、332/408 纯底",
+      "pass": true,
+      "detail": {
+        "geo": {
+          "new_light": {
+            "row402_exact_core_range": [
+              334,
+              406,
+              73
+            ],
+            "rows_with_exact_core_330_412": [
+              402
+            ]
+          },
+          "old_light": {
+            "row402_exact_core_range": [
+              334,
+              406,
+              73
+            ],
+            "rows_with_exact_core_330_412": [
+              402
+            ]
+          },
+          "new_dark": {
+            "row402_exact_core_range": [
+              334,
+              406,
+              73
+            ],
+            "rows_with_exact_core_330_412": [
+              402
+            ]
+          },
+          "old_dark": {
+            "row402_exact_core_range": [
+              334,
+              406,
+              73
+            ],
+            "rows_with_exact_core_330_412": [
+              402
+            ]
+          }
+        },
+        "edge_ok": true
+      }
+    },
+    {
+      "id": "single_line_no_extra_marks",
+      "desc": "候选两图整幅仅有唯一一条红线：精确芯色 73px 仅位于 y=402；等权混合 146px 仅位于 y=401/403；无 #801316/#FF6961 残留；计数与前置 run 全等",
+      "pass": true,
+      "detail": {
+        "counts": {
+          "new_light": {
+            "E53935": 73,
+            "M50": 146,
+            "FBE5DD": 6328,
+            "A8431A": 520,
+            "C15024": 9049,
+            "801316": 0,
+            "FF6961": 0
+          },
+          "new_dark": {
+            "801316": 73,
+            "M50": 146,
+            "86AABA": 10277,
+            "E53935": 0,
+            "FF6961": 0
+          }
+        },
+        "rows_nl_core": [
+          402
+        ],
+        "rows_nd_core": [
+          402
+        ],
+        "rows_nl_m50": [
+          401,
+          403
+        ],
+        "rows_nd_m50": [
+          401,
+          403
+        ],
+        "counts_equal_prior": true
+      }
+    },
+    {
+      "id": "exit_snapshot_no_input_drift",
+      "desc": "38 固定输入自本轮入口到退出（并对比前任 run 快照）哈希全等；本轮未写任何输入",
+      "pass": true,
+      "detail": {
+        "files": 38,
+        "changed_vs_entry": [],
+        "changed_vs_prior_run": []
+      }
+    }
+  ],
+  "failed_count": 0,
+  "failed_ids": [],
+  "evidence": {
+    "aa_light": {
+      "ok": true,
+      "body_violations": [],
+      "row_class": {
+        "399": {
+          "pure_bg": 73,
+          "pure_core": 0,
+          "mid": 0,
+          "n": 73
+        },
+        "400": {
+          "pure_bg": 73,
+          "pure_core": 0,
+          "mid": 0,
+          "n": 73
+        },
+        "401": {
+          "pure_bg": 0,
+          "pure_core": 0,
+          "mid": 73,
+          "n": 73
+        },
+        "402": {
+          "pure_bg": 0,
+          "pure_core": 73,
+          "mid": 0,
+          "n": 73
+        },
+        "403": {
+          "pure_bg": 0,
+          "pure_core": 0,
+          "mid": 73,
+          "n": 73
+        },
+        "404": {
+          "pure_bg": 73,
+          "pure_core": 0,
+          "mid": 0,
+          "n": 73
+        },
+        "405": {
+          "pure_bg": 73,
+          "pure_core": 0,
+          "mid": 0,
+          "n": 73
+        },
+        "406": {
+          "pure_bg": 73,
+          "pure_core": 0,
+          "mid": 0,
+          "n": 73
+        }
+      },
+      "core_rows": [
+        402
+      ],
+      "ext_band_violations": [],
+      "fringe_pixels": [
+        [
+          333,
+          401,
+          [
+            243,
+            164,
+            158
+          ],
+          0.33
+        ],
+        [
+          407,
+          401,
+          [
+            241,
+            153,
+            147
+          ],
+          0.28
+        ],
+        [
+          333,
+          402,
+          [
+            235,
+            100,
+            95
+          ],
+          0.46
+        ],
+        [
+          407,
+          402,
+          [
+            231,
+            79,
+            74
+          ],
+          0.73
+        ],
+        [
+          333,
+          403,
+          [
+            243,
+            164,
+            158
+          ],
+          0.33
+        ],
+        [
+          407,
+          403,
+          [
+            241,
+            153,
+            147
+          ],
+          0.28
+        ]
+      ],
+      "columns_332_408_pure_bg": true,
+      "dark_max_lt_100_px": 0,
+      "ring_400_404_pure_bg": true,
+      "center_402_pure_core": true
+    },
+    "aa_dark": {
+      "ok": true,
+      "body_violations": [],
+      "row_class": {
+        "399": {
+          "pure_bg": 73,
+          "pure_core": 0,
+          "mid": 0,
+          "n": 73
+        },
+        "400": {
+          "pure_bg": 73,
+          "pure_core": 0,
+          "mid": 0,
+          "n": 73
+        },
+        "401": {
+          "pure_bg": 0,
+          "pure_core": 0,
+          "mid": 73,
+          "n": 73
+        },
+        "402": {
+          "pure_bg": 0,
+          "pure_core": 73,
+          "mid": 0,
+          "n": 73
+        },
+        "403": {
+          "pure_bg": 0,
+          "pure_core": 0,
+          "mid": 73,
+          "n": 73
+        },
+        "404": {
+          "pure_bg": 73,
+          "pure_core": 0,
+          "mid": 0,
+          "n": 73
+        },
+        "405": {
+          "pure_bg": 73,
+          "pure_core": 0,
+          "mid": 0,
+          "n": 73
+        },
+        "406": {
+          "pure_bg": 73,
+          "pure_core": 0,
+          "mid": 0,
+          "n": 73
+        }
+      },
+      "core_rows": [
+        402
+      ],
+      "ext_band_violations": [],
+      "fringe_pixels": [
+        [
+          333,
+          401,
+          [
+            132,
+            113,
+            124
+          ],
+          0.26
+        ],
+        [
+          407,
+          401,
+          [
+            131,
+            103,
+            114
+          ],
+          0.41
+        ],
+        [
+          333,
+          402,
+          [
+            130,
+            57,
+            64
+          ],
+          0.48
+        ],
+        [
+          407,
+          402,
+          [
+            129,
+            38,
+            42
+          ],
+          0.34
+        ],
+        [
+          333,
+          403,
+          [
+            132,
+            113,
+            124
+          ],
+          0.26
+        ],
+        [
+          407,
+          403,
+          [
+            131,
+            103,
+            114
+          ],
+          0.41
+        ]
+      ],
+      "columns_332_408_pure_bg": true,
+      "dark_max_lt_100_px": 0,
+      "ring_400_404_pure_bg": true,
+      "center_402_pure_core": true
+    },
+    "negative_control_old_light": {
+      "rejected_by_corrected_criteria": true,
+      "violation_px": 292,
+      "ring_non_bg_px": 146,
+      "adjacent_rows_identified_as_red_over_casing": 73,
+      "ring_rows_identified_as_casing_over_bg": 73,
+      "core_rows_found": [
+        402
+      ],
+      "dark_max_lt_100_px": 0,
+      "sample_violation": [
+        [
+          334,
+          400,
+          [
+            106,
+            50,
+            40
+          ]
+        ],
+        [
+          335,
+          400,
+          [
+            106,
+            50,
+            40
+          ]
+        ],
+        [
+          336,
+          400,
+          [
+            106,
+            50,
+            40
+          ]
+        ]
+      ],
+      "sample_ring": [
+        [
+          334,
+          400,
+          [
+            106,
+            50,
+            40
+          ]
+        ],
+        [
+          335,
+          400,
+          [
+            106,
+            50,
+            40
+          ]
+        ]
+      ],
+      "expected": {
+        "violation_px": 292,
+        "ring_non_bg_px": 146
+      }
+    },
+    "negative_control_old_dark": {
+      "rejected_by_corrected_criteria": true,
+      "violation_px": 292,
+      "ring_non_bg_px": 146,
+      "adjacent_rows_identified_as_red_over_casing": 73,
+      "ring_rows_identified_as_casing_over_bg": 73,
+      "core_rows_found": [
+        402
+      ],
+      "dark_max_lt_100_px": 146,
+      "sample_violation": [
+        [
+          334,
+          400,
+          [
+            67,
+            85,
+            93
+          ]
+        ],
+        [
+          335,
+          400,
+          [
+            67,
+            85,
+            93
+          ]
+        ],
+        [
+          336,
+          400,
+          [
+            67,
+            85,
+            93
+          ]
+        ]
+      ],
+      "sample_ring": [
+        [
+          334,
+          400,
+          [
+            67,
+            85,
+            93
+          ]
+        ],
+        [
+          335,
+          400,
+          [
+            67,
+            85,
+            93
+          ]
+        ]
+      ],
+      "expected": {
+        "violation_px": 292,
+        "ring_non_bg_px": 146
+      }
+    },
+    "stroke_geometry": {
+      "new_light": {
+        "row402_exact_core_range": [
+          334,
+          406,
+          73
+        ],
+        "rows_with_exact_core_330_412": [
+          402
+        ]
+      },
+      "old_light": {
+        "row402_exact_core_range": [
+          334,
+          406,
+          73
+        ],
+        "rows_with_exact_core_330_412": [
+          402
+        ]
+      },
+      "new_dark": {
+        "row402_exact_core_range": [
+          334,
+          406,
+          73
+        ],
+        "rows_with_exact_core_330_412": [
+          402
+        ]
+      },
+      "old_dark": {
+        "row402_exact_core_range": [
+          334,
+          406,
+          73
+        ],
+        "rows_with_exact_core_330_412": [
+          402
+        ]
+      }
+    },
+    "counts": {
+      "new_light": {
+        "E53935": 73,
+        "M50": 146,
+        "FBE5DD": 6328,
+        "A8431A": 520,
+        "C15024": 9049,
+        "801316": 0,
+        "FF6961": 0
+      },
+      "new_dark": {
+        "801316": 73,
+        "M50": 146,
+        "86AABA": 10277,
+        "E53935": 0,
+        "FF6961": 0
+      }
+    },
+    "parent_column_reproduced": {
+      "light_x350_y399_405": [
+        [
+          251,
+          229,
+          221
+        ],
+        [
+          251,
+          229,
+          221
+        ],
+        [
+          240,
+          143,
+          137
+        ],
+        [
+          229,
+          57,
+          53
+        ],
+        [
+          240,
+          143,
+          137
+        ],
+        [
+          251,
+          229,
+          221
+        ],
+        [
+          251,
+          229,
+          221
+        ]
+      ],
+      "dark_x350_y399_405": [
+        [
+          134,
+          170,
+          186
+        ],
+        [
+          134,
+          170,
+          186
+        ],
+        [
+          131,
+          95,
+          104
+        ],
+        [
+          128,
+          19,
+          22
+        ],
+        [
+          131,
+          95,
+          104
+        ],
+        [
+          134,
+          170,
+          186
+        ],
+        [
+          134,
+          170,
+          186
+        ]
+      ]
+    },
+    "ps1": {
+      "forward": true,
+      "reverse": true
+    },
+    "board_diff_count": 32,
+    "palette_diff_count": 8,
+    "pairs94_mismatch": [],
+    "line26_mismatch": []
+  }
+}

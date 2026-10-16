@@ -1,0 +1,1238 @@
+{
+  "scope": "Actual representative static pairs only, not full specification, color-vision, dynamic geometry, Compose or device/performance acceptance",
+  "non_line_pair_count": 94,
+  "non_line_failed": 0,
+  "non_line_pairs": [
+    {
+      "label": "light course 0 title",
+      "fg": "#132847",
+      "bg": "#9AC1F0",
+      "ratio": 7.917524481956341,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 0 meta",
+      "fg": "#132847",
+      "bg": "#9AC1F0",
+      "ratio": 7.917524481956341,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 0 edge vs page",
+      "fg": "#132847",
+      "bg": "#FFFFFF",
+      "ratio": 14.765932547107855,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 0 edge vs fill",
+      "fg": "#132847",
+      "bg": "#9AC1F0",
+      "ratio": 7.917524481956341,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 1 title",
+      "fg": "#0D8329",
+      "bg": "#F1FFF4",
+      "ratio": 4.737461268443671,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 1 meta",
+      "fg": "#0D8329",
+      "bg": "#F1FFF4",
+      "ratio": 4.737461268443671,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 1 edge vs page",
+      "fg": "#0D8329",
+      "bg": "#FFFFFF",
+      "ratio": 4.88866411876739,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 1 edge vs fill",
+      "fg": "#0D8329",
+      "bg": "#F1FFF4",
+      "ratio": 4.737461268443671,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 2 title",
+      "fg": "#4D7C12",
+      "bg": "#F5FCED",
+      "ratio": 4.760606044212313,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 2 meta",
+      "fg": "#4D7C12",
+      "bg": "#F5FCED",
+      "ratio": 4.760606044212313,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 2 edge vs page",
+      "fg": "#4D7C12",
+      "bg": "#FFFFFF",
+      "ratio": 4.99126378871785,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 2 edge vs fill",
+      "fg": "#4D7C12",
+      "bg": "#F5FCED",
+      "ratio": 4.760606044212313,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 3 title",
+      "fg": "#A8431A",
+      "bg": "#FBE5DD",
+      "ratio": 4.982755063494521,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 3 meta",
+      "fg": "#A8431A",
+      "bg": "#FBE5DD",
+      "ratio": 4.982755063494521,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 3 edge vs page",
+      "fg": "#A8431A",
+      "bg": "#FFFFFF",
+      "ratio": 6.029727657317467,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 3 edge vs fill",
+      "fg": "#A8431A",
+      "bg": "#FBE5DD",
+      "ratio": 4.982755063494521,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 4 title",
+      "fg": "#8F6A0E",
+      "bg": "#FEF9EC",
+      "ratio": 4.715820866292699,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 4 meta",
+      "fg": "#8F6A0E",
+      "bg": "#FEF9EC",
+      "ratio": 4.715820866292699,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 4 edge vs page",
+      "fg": "#8F6A0E",
+      "bg": "#FFFFFF",
+      "ratio": 4.957644224523681,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 4 edge vs fill",
+      "fg": "#8F6A0E",
+      "bg": "#FEF9EC",
+      "ratio": 4.715820866292699,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 5 title",
+      "fg": "#0D7F73",
+      "bg": "#EFFEFC",
+      "ratio": 4.709426214273588,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 5 meta",
+      "fg": "#0D7F73",
+      "bg": "#EFFEFC",
+      "ratio": 4.709426214273588,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 5 edge vs page",
+      "fg": "#0D7F73",
+      "bg": "#FFFFFF",
+      "ratio": 4.88324078243522,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 5 edge vs fill",
+      "fg": "#0D7F73",
+      "bg": "#EFFEFC",
+      "ratio": 4.709426214273588,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 6 title",
+      "fg": "#6E770C",
+      "bg": "#FBFDE9",
+      "ratio": 4.719854755503729,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 6 meta",
+      "fg": "#6E770C",
+      "bg": "#FBFDE9",
+      "ratio": 4.719854755503729,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 6 edge vs page",
+      "fg": "#6E770C",
+      "bg": "#FFFFFF",
+      "ratio": 4.875739999701405,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 6 edge vs fill",
+      "fg": "#6E770C",
+      "bg": "#FBFDE9",
+      "ratio": 4.719854755503729,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 7 title",
+      "fg": "#A45910",
+      "bg": "#FDF2E7",
+      "ratio": 4.740121716914054,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 7 meta",
+      "fg": "#A45910",
+      "bg": "#FDF2E7",
+      "ratio": 4.740121716914054,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light course 7 edge vs page",
+      "fg": "#A45910",
+      "bg": "#FFFFFF",
+      "ratio": 5.230469249540396,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light course 7 edge vs fill",
+      "fg": "#A45910",
+      "bg": "#FDF2E7",
+      "ratio": 4.740121716914054,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light 普通操作",
+      "fg": "#FFFFFF",
+      "bg": "#164E8C",
+      "ratio": 8.39140631797558,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light 关键操作",
+      "fg": "#FFFFFF",
+      "bg": "#C15024",
+      "ratio": 4.729271116212973,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light 次要操作",
+      "fg": "#14142B",
+      "bg": "#FFFFFF",
+      "ratio": 18.03054189333153,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light 信息",
+      "fg": "#164E8C",
+      "bg": "#EAF3FD",
+      "ratio": 7.487169013228732,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light 激活",
+      "fg": "#1F7A33",
+      "bg": "#E9FBEF",
+      "ratio": 5.015581156522611,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light 分类",
+      "fg": "#3F6A0D",
+      "bg": "#F4FBE9",
+      "ratio": 6.0455852536365375,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light 提醒",
+      "fg": "#7A5A0C",
+      "bg": "#FEF8E7",
+      "ratio": 6.0070686594445,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light header",
+      "fg": "#14142B",
+      "bg": "#FFFFFF",
+      "ratio": 18.03054189333153,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light subtext",
+      "fg": "#4A5568",
+      "bg": "#FFFFFF",
+      "ratio": 7.525629425880513,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light field value",
+      "fg": "#14142B",
+      "bg": "#FFFFFF",
+      "ratio": 18.03054189333153,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light field label",
+      "fg": "#164E8C",
+      "bg": "#FFFFFF",
+      "ratio": 8.39140631797558,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light field error",
+      "fg": "#D70015",
+      "bg": "#FFFFFF",
+      "ratio": 5.3842796497211545,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light dialog title",
+      "fg": "#14142B",
+      "bg": "#F2F6FC",
+      "ratio": 16.62537107952475,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light dialog cancel",
+      "fg": "#164E8C",
+      "bg": "#F2F6FC",
+      "ratio": 7.737440435276621,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light danger button",
+      "fg": "#FFFFFF",
+      "bg": "#D70015",
+      "ratio": 5.3842796497211545,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light drag text",
+      "fg": "#14142B",
+      "bg": "#D5DFEA",
+      "ratio": 13.370419473050529,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light tab text",
+      "fg": "#164E8C",
+      "bg": "#DEE6EF",
+      "ratio": 6.661595354852603,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "light focused border",
+      "fg": "#3F7CC0",
+      "bg": "#FFFFFF",
+      "ratio": 4.324932407052124,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light error border",
+      "fg": "#D70015",
+      "bg": "#FFFFFF",
+      "ratio": 5.3842796497211545,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "light switch thumb",
+      "fg": "#0B3D18",
+      "bg": "#72FA93",
+      "ratio": 9.328507722035559,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "dark course 0 title",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.850509993722712,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 0 meta",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.850509993722712,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 0 edge vs page",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.850509993722712,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "dark course 0 edge vs fill",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.850509993722712,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "dark course 1 title",
+      "fg": "#F8EBE3",
+      "bg": "#2A4057",
+      "ratio": 9.13149001931276,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 1 meta",
+      "fg": "#F8EBE3",
+      "bg": "#2A4057",
+      "ratio": 9.13149001931276,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 1 edge vs page",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.850509993722712,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "dark course 1 edge vs fill",
+      "fg": "#F8EBE3",
+      "bg": "#2A4057",
+      "ratio": 9.13149001931276,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "dark course 2 title",
+      "fg": "#0C213C",
+      "bg": "#8096A2",
+      "ratio": 5.23873903221179,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 2 meta",
+      "fg": "#0C213C",
+      "bg": "#8096A2",
+      "ratio": 5.23873903221179,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 3 title",
+      "fg": "#0C213C",
+      "bg": "#86AABA",
+      "ratio": 6.525288267561864,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 3 meta",
+      "fg": "#0C213C",
+      "bg": "#86AABA",
+      "ratio": 6.525288267561864,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 4 title",
+      "fg": "#0C213C",
+      "bg": "#F8EBE3",
+      "ratio": 13.850509993722712,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 4 meta",
+      "fg": "#0C213C",
+      "bg": "#F8EBE3",
+      "ratio": 13.850509993722712,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 5 title",
+      "fg": "#F8EBE3",
+      "bg": "#435E72",
+      "ratio": 5.833753833163533,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 5 meta",
+      "fg": "#F8EBE3",
+      "bg": "#435E72",
+      "ratio": 5.833753833163533,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 5 edge vs page",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.850509993722712,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "dark course 5 edge vs fill",
+      "fg": "#F8EBE3",
+      "bg": "#435E72",
+      "ratio": 5.833753833163533,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "dark course 6 title",
+      "fg": "#0C213C",
+      "bg": "#BFCACE",
+      "ratio": 9.66920787125197,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 6 meta",
+      "fg": "#0C213C",
+      "bg": "#BFCACE",
+      "ratio": 9.66920787125197,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 7 title",
+      "fg": "#0C213C",
+      "bg": "#D9D1CE",
+      "ratio": 10.752862640465143,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark course 7 meta",
+      "fg": "#0C213C",
+      "bg": "#D9D1CE",
+      "ratio": 10.752862640465143,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark 普通操作",
+      "fg": "#0C213C",
+      "bg": "#A9C6D6",
+      "ratio": 9.038376316901578,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark 关键操作",
+      "fg": "#0C213C",
+      "bg": "#F8EBE3",
+      "ratio": 13.850509993722712,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark 次要操作",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.850509993722712,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark 信息",
+      "fg": "#A9C6D6",
+      "bg": "#1E3A57",
+      "ratio": 6.526872382274782,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark 激活",
+      "fg": "#F8EBE3",
+      "bg": "#2A4057",
+      "ratio": 9.13149001931276,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark 分类",
+      "fg": "#BFCACE",
+      "bg": "#223B52",
+      "ratio": 6.915525732750245,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark 提醒",
+      "fg": "#D9D1CE",
+      "bg": "#2E2B28",
+      "ratio": 9.355503881700889,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark header",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.850509993722712,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark subtext",
+      "fg": "#BFCACE",
+      "bg": "#0C213C",
+      "ratio": 9.66920787125197,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark field value",
+      "fg": "#F8EBE3",
+      "bg": "#142A43",
+      "ratio": 12.471627287128594,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark field label",
+      "fg": "#A9C6D6",
+      "bg": "#142A43",
+      "ratio": 8.138563905321513,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark field error",
+      "fg": "#FF9188",
+      "bg": "#0C213C",
+      "ratio": 7.437997494037249,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark dialog title",
+      "fg": "#F8EBE3",
+      "bg": "#1A3451",
+      "ratio": 10.873360655436539,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark dialog cancel",
+      "fg": "#A9C6D6",
+      "bg": "#1A3451",
+      "ratio": 7.095588933387153,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark danger button",
+      "fg": "#0C213C",
+      "bg": "#FF9188",
+      "ratio": 7.437997494037249,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark drag text",
+      "fg": "#F8EBE3",
+      "bg": "#283F58",
+      "ratio": 9.259793330896096,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark tab text",
+      "fg": "#A9C6D6",
+      "bg": "#294058",
+      "ratio": 5.961544242228844,
+      "threshold": 4.5,
+      "pass": true
+    },
+    {
+      "label": "dark focused border",
+      "fg": "#86AABA",
+      "bg": "#142A43",
+      "ratio": 5.875665462931535,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "dark error border",
+      "fg": "#FF9188",
+      "bg": "#142A43",
+      "ratio": 6.697510239714729,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "label": "dark switch thumb",
+      "fg": "#0C213C",
+      "bg": "#F8EBE3",
+      "ratio": 13.850509993722712,
+      "threshold": 3,
+      "pass": true
+    }
+  ],
+  "no_outline_line_pair_count": 26,
+  "no_outline_line_failed": 0,
+  "line_pairs": [
+    {
+      "theme": "light",
+      "ground": "course0",
+      "fg": "#801316",
+      "bg": "#9AC1F0",
+      "ratio": 5.567286396065614,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course1",
+      "fg": "#E53935",
+      "bg": "#F1FFF4",
+      "ratio": 4.096097450487101,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course2",
+      "fg": "#E53935",
+      "bg": "#F5FCED",
+      "ratio": 4.031498739292579,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course3",
+      "fg": "#E53935",
+      "bg": "#FBE5DD",
+      "ratio": 3.4929040024732294,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course4",
+      "fg": "#E53935",
+      "bg": "#FEF9EC",
+      "ratio": 4.020654452768823,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course5",
+      "fg": "#E53935",
+      "bg": "#EFFEFC",
+      "ratio": 4.076380032198076,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course6",
+      "fg": "#E53935",
+      "bg": "#FBFDE9",
+      "ratio": 4.091691700699606,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course7",
+      "fg": "#E53935",
+      "bg": "#FDF2E7",
+      "ratio": 3.8305721611927157,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "bgPage",
+      "fg": "#E53935",
+      "bg": "#FFFFFF",
+      "ratio": 4.226830257495532,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "bgCard",
+      "fg": "#E53935",
+      "bg": "#FFFFFF",
+      "ratio": 4.226830257495532,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "bgCell",
+      "fg": "#E53935",
+      "bg": "#F2F6FC",
+      "ratio": 3.897421493860715,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "bgChip",
+      "fg": "#E53935",
+      "bg": "#E8EFF8",
+      "ratio": 3.6498123692364013,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "drag_empty",
+      "fg": "#E53935",
+      "bg": "#D5DFEA",
+      "ratio": 3.134375767430425,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "course0",
+      "fg": "#FF6961",
+      "bg": "#0C213C",
+      "ratio": 5.734062008487676,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "course1",
+      "fg": "#FF6961",
+      "bg": "#2A4057",
+      "ratio": 3.7804044778391828,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "course2",
+      "fg": "#801316",
+      "bg": "#8096A2",
+      "ratio": 3.3630941490491413,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "course3",
+      "fg": "#801316",
+      "bg": "#86AABA",
+      "ratio": 4.1890154593616185,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "course4",
+      "fg": "#801316",
+      "bg": "#F8EBE3",
+      "ratio": 8.891561277403286,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "course5",
+      "fg": "#FF9188",
+      "bg": "#435E72",
+      "ratio": 3.1328410586733844,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "course6",
+      "fg": "#801316",
+      "bg": "#BFCACE",
+      "ratio": 6.207306036395202,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "course7",
+      "fg": "#801316",
+      "bg": "#D9D1CE",
+      "ratio": 6.902975927855961,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "bgPage",
+      "fg": "#FF6961",
+      "bg": "#0C213C",
+      "ratio": 5.734062008487676,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "bgCard",
+      "fg": "#FF6961",
+      "bg": "#142A43",
+      "ratio": 5.163209458969615,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "bgCell",
+      "fg": "#FF6961",
+      "bg": "#1A3451",
+      "ratio": 4.501532742634079,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "bgChip",
+      "fg": "#FF6961",
+      "bg": "#223E5C",
+      "ratio": 3.8947556430273473,
+      "threshold": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "drag_empty",
+      "fg": "#FF6961",
+      "bg": "#283F58",
+      "ratio": 3.833521593732142,
+      "threshold": 3,
+      "pass": true
+    }
+  ],
+  "same_original_red_without_outline_failed": 7,
+  "same_original_red_without_outline_pairs": [
+    {
+      "theme": "light",
+      "ground": "course0",
+      "fg": "#E53935",
+      "bg": "#9AC1F0",
+      "ratio": 2.2664353868628204,
+      "pass": false
+    },
+    {
+      "theme": "light",
+      "ground": "course1",
+      "fg": "#E53935",
+      "bg": "#F1FFF4",
+      "ratio": 4.096097450487101,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course2",
+      "fg": "#E53935",
+      "bg": "#F5FCED",
+      "ratio": 4.031498739292579,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course3",
+      "fg": "#E53935",
+      "bg": "#FBE5DD",
+      "ratio": 3.4929040024732294,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course4",
+      "fg": "#E53935",
+      "bg": "#FEF9EC",
+      "ratio": 4.020654452768823,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course5",
+      "fg": "#E53935",
+      "bg": "#EFFEFC",
+      "ratio": 4.076380032198076,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course6",
+      "fg": "#E53935",
+      "bg": "#FBFDE9",
+      "ratio": 4.091691700699606,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "course7",
+      "fg": "#E53935",
+      "bg": "#FDF2E7",
+      "ratio": 3.8305721611927157,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "bgPage",
+      "fg": "#E53935",
+      "bg": "#FFFFFF",
+      "ratio": 4.226830257495532,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "bgCard",
+      "fg": "#E53935",
+      "bg": "#FFFFFF",
+      "ratio": 4.226830257495532,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "bgCell",
+      "fg": "#E53935",
+      "bg": "#F2F6FC",
+      "ratio": 3.897421493860715,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "bgChip",
+      "fg": "#E53935",
+      "bg": "#E8EFF8",
+      "ratio": 3.6498123692364013,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "ground": "drag_empty",
+      "fg": "#E53935",
+      "bg": "#D5DFEA",
+      "ratio": 3.134375767430425,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "course0",
+      "fg": "#FF6961",
+      "bg": "#0C213C",
+      "ratio": 5.734062008487676,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "course1",
+      "fg": "#FF6961",
+      "bg": "#2A4057",
+      "ratio": 3.7804044778391828,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "course2",
+      "fg": "#FF6961",
+      "bg": "#8096A2",
+      "ratio": 1.0945500383260667,
+      "pass": false
+    },
+    {
+      "theme": "dark",
+      "ground": "course3",
+      "fg": "#FF6961",
+      "bg": "#86AABA",
+      "ratio": 1.1379870426763783,
+      "pass": false
+    },
+    {
+      "theme": "dark",
+      "ground": "course4",
+      "fg": "#FF6961",
+      "bg": "#F8EBE3",
+      "ratio": 2.415479632627081,
+      "pass": false
+    },
+    {
+      "theme": "dark",
+      "ground": "course5",
+      "fg": "#FF6961",
+      "bg": "#435E72",
+      "ratio": 2.4151533941185543,
+      "pass": false
+    },
+    {
+      "theme": "dark",
+      "ground": "course6",
+      "fg": "#FF6961",
+      "bg": "#BFCACE",
+      "ratio": 1.6862754286471633,
+      "pass": false
+    },
+    {
+      "theme": "dark",
+      "ground": "course7",
+      "fg": "#FF6961",
+      "bg": "#D9D1CE",
+      "ratio": 1.8752609623942913,
+      "pass": false
+    },
+    {
+      "theme": "dark",
+      "ground": "bgPage",
+      "fg": "#FF6961",
+      "bg": "#0C213C",
+      "ratio": 5.734062008487676,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "bgCard",
+      "fg": "#FF6961",
+      "bg": "#142A43",
+      "ratio": 5.163209458969615,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "bgCell",
+      "fg": "#FF6961",
+      "bg": "#1A3451",
+      "ratio": 4.501532742634079,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "bgChip",
+      "fg": "#FF6961",
+      "bg": "#223E5C",
+      "ratio": 3.8947556430273473,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "ground": "drag_empty",
+      "fg": "#FF6961",
+      "bg": "#283F58",
+      "ratio": 3.833521593732142,
+      "pass": true
+    }
+  ],
+  "changed_course_indices": {
+    "light": [
+      3
+    ],
+    "dark": []
+  },
+  "all_controls_tokens_and_original_five_unchanged": true,
+  "renderer_diff": "One original outlined-line statement becomes one plain-line statement; line center and width unchanged; all other renderer bytes equal",
+  "sources": [
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\board-data.json",
+      "size": 17177,
+      "sha256": "c0dfd12d14bec2382b7aefafd35a15c833e4d925863a01021f7a08120fbd3ed3"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\渲染\\render-review-board.ps1",
+      "size": 9368,
+      "sha256": "ccfc026562a395014092e5a56bf9a7e7be1bfb2db66ab3c7be8a8e8f8bf931a2"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\数据\\课程R2色板.json",
+      "size": 8123,
+      "sha256": "6e2d7a15e1c39407b31f6c81f8b627c499c96e97927f9c168279d39829269bb4"
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\docs\\design\\batch-b-design-20261016\\MANIFEST.sha256",
+      "size": 2717,
+      "sha256": "d19994716f9af3a03faf536af7e53a375eab3192c56fb28670ee54b7e56c838c"
+    }
+  ]
+}
