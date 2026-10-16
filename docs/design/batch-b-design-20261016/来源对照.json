@@ -1,0 +1,149 @@
+{
+  "staged_at": "2026-10-16T11:45:34.627403+08:00",
+  "source_code_revision": "6b19c4399257ae8543803fd89f0baded78b1ac16",
+  "copy_provenance": [
+    {
+      "published_path": "数据/token-proposal.json",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-validated\\token-proposal.json",
+      "source_sha256": "9624e452dd9c912caf2b0908cc811d2d8b48307c0c1d2ac5be9facbe92cfd07e",
+      "source_size": 44826
+    },
+    {
+      "published_path": "数据/contrast-matrix.json",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\contrast-matrix.json",
+      "source_sha256": "e431d2306e7e4d6f490628f861ef51e503966a50a6ca897641163019cd3ef2d3",
+      "source_size": 310088
+    },
+    {
+      "published_path": "数据/coverage-disposition.json",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\coverage-disposition.json",
+      "source_sha256": "8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b",
+      "source_size": 181775
+    },
+    {
+      "published_path": "数据/component-contracts.json",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\component-contracts.json",
+      "source_sha256": "9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c",
+      "source_size": 7294
+    },
+    {
+      "published_path": "数据/cue-schema.json",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\cue-schema.json",
+      "source_sha256": "0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508",
+      "source_size": 1220
+    },
+    {
+      "published_path": "数据/课程R2色板.json",
+      "source": "docs\\design\\course-colors-20261015-r2\\palette-proposal-r2.json",
+      "source_sha256": "6e2d7a15e1c39407b31f6c81f8b627c499c96e97927f9c168279d39829269bb4",
+      "source_size": 8123
+    },
+    {
+      "published_path": "数据/相邻异色固定输入模型.json",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\adjacency-design-final\\evidence\\corrected_state_model.json",
+      "source_sha256": "2277a3ccda7fc3b9e31396c800eac8879070b6d05caa4be3b4f52d788c9b5867",
+      "source_size": 23417
+    },
+    {
+      "published_path": "审阅/整体视觉独立复审.md",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-mozi-scoped-review\\review.md",
+      "source_sha256": "85bf77307ecbd7ac45968a2aa54e6b3b4eda2342c62c15046239e3b0515fcc4b",
+      "source_size": 14377
+    },
+    {
+      "published_path": "审阅/CTA方向官方确认.md",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-cta-confirmation-official\\review.md",
+      "source_sha256": "e2408bd8491c6de2c23e7461bffe2db55f6ed4514490fcc5b6903b26a093a92b",
+      "source_size": 9583
+    },
+    {
+      "published_path": "审阅/相邻异色独立复审.md",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\adjacency-design-r1-review-recovery\\review.md",
+      "source_sha256": "d210529587b22efe1b4274fe08e106a52e7703c173d8672772fcfc8a7e604775",
+      "source_size": 13391
+    },
+    {
+      "published_path": "渲染/board-data.json",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-preview-final-20261016\\board-data.json",
+      "source_sha256": "c0dfd12d14bec2382b7aefafd35a15c833e4d925863a01021f7a08120fbd3ed3",
+      "source_size": 17177
+    },
+    {
+      "published_path": "渲染/static-color-checks.json",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-preview-final-20261016\\static-color-checks.json",
+      "source_sha256": "5fc8e20b0d29d3f5d257fd04dcd8e33d3591a3a803b59831e10e7770e29127ed",
+      "source_size": 13857
+    },
+    {
+      "published_path": "渲染/render-review-board.ps1",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-preview-final-20261016\\render-review-board.ps1",
+      "source_sha256": "ccfc026562a395014092e5a56bf9a7e7be1bfb2db66ab3c7be8a8e8f8bf931a2",
+      "source_size": 9368
+    },
+    {
+      "published_path": "技术附件/视觉问题处理映射.md",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\resolution-map.md",
+      "source_sha256": "cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554",
+      "source_size": 1173
+    },
+    {
+      "published_path": "review-light.png",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-preview-final-20261016\\review-light.png",
+      "source_sha256": "179f99460f99ce8ebf5baa50bf4022c4e761dda1d4308088a7a1a84b81c8d51f",
+      "source_size": 96059
+    },
+    {
+      "published_path": "review-dark.png",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-preview-final-20261016\\review-dark.png",
+      "source_sha256": "154d6caa466b872b1866fef43cc5bb91c180bb51fa5a6d37d101851f158751aa",
+      "source_size": 96358
+    },
+    {
+      "published_path": "global-integration.png",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-preview-final-20261016\\global-integration.png",
+      "source_sha256": "dc9adf36b35c7030863d608c685ee269b83e049c84c83a903c7beb7fc99bc72d",
+      "source_size": 209581
+    },
+    {
+      "published_path": "审阅/统计缓存独立确认.md",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-token-summary-review\\review.md",
+      "source_sha256": "50df5e72a909837e7ae5c1fcdc1d19221e7e3f620b290f240b39196873d2d931",
+      "source_size": 3218
+    },
+    {
+      "published_path": "审阅/统计缓存原始核验.json",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-token-summary-review\\evidence\\token-summary-sync-evidence.json",
+      "source_sha256": "5e7fae78b91c2e632a6fcb65de465ab8bd8bb7dabc45dcad96b522bc50f24193",
+      "source_size": 18804
+    },
+    {
+      "published_path": "审阅/出版计数原始核验.json",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publication-count-review\\evidence\\final-count_verify_results.json",
+      "source_sha256": "c4e3215e45c334c3e5e7036b75c605a48c7ee7df0716e35c26462eaa87775af0",
+      "source_size": 11092
+    },
+    {
+      "published_path": "审阅/CTA方向原始核验.json",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-cta-confirmation-official\\evidence\\verify_results.json",
+      "source_sha256": "99a795443bedf5f75dffb8ef0e93379262835ee1fd3585d9821ac4fffbd6a471",
+      "source_size": 13468
+    },
+    {
+      "published_path": "审阅/出版计数独立确认.md",
+      "source": ".superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publication-count-review\\review.md",
+      "source_sha256": "99b5adb7e57034bb6722955a9282b6618b60da79b552d67106a0d135d4b58bb0",
+      "source_size": 3087
+    }
+  ],
+  "derived_documents": [
+    "完整设计规格.md",
+    "数据/button-display-bindings.json",
+    "技术附件/全前端视觉详细规格.md",
+    "技术附件/相邻异色详细规格.md",
+    "审阅/来源与边界说明.md"
+  ],
+  "record_type": "SOURCE_COPY_PROVENANCE_BEFORE_SEAL",
+  "source_documentation_status": "DESIGN_INDEPENDENT_REVIEW_COMPLETE_USER_APPROVAL_PENDING",
+  "prepared_sources_complete_at": "2026-10-16T12:12:42.346263+08:00",
+  "downstream_records": "Final payload manifest and safe send receipts are separate; this is source-copy provenance, not a receipt or an installation record."
+}

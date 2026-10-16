@@ -1,0 +1,651 @@
+{
+  "count": 92,
+  "failed": 0,
+  "pairs": [
+    {
+      "label": "light course title 0",
+      "fg": "#132847",
+      "bg": "#9AC1F0",
+      "ratio": 7.9175,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course meta 0",
+      "fg": "#132847",
+      "bg": "#9AC1F0",
+      "ratio": 7.9175,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course edge outside 0",
+      "fg": "#132847",
+      "bg": "#FFFFFF",
+      "ratio": 14.7659,
+      "threshold": 3
+    },
+    {
+      "label": "light course edge inside 0",
+      "fg": "#132847",
+      "bg": "#9AC1F0",
+      "ratio": 7.9175,
+      "threshold": 3
+    },
+    {
+      "label": "light course title 1",
+      "fg": "#0D8329",
+      "bg": "#F1FFF4",
+      "ratio": 4.7375,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course meta 1",
+      "fg": "#0D8329",
+      "bg": "#F1FFF4",
+      "ratio": 4.7375,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course edge outside 1",
+      "fg": "#0D8329",
+      "bg": "#FFFFFF",
+      "ratio": 4.8887,
+      "threshold": 3
+    },
+    {
+      "label": "light course edge inside 1",
+      "fg": "#0D8329",
+      "bg": "#F1FFF4",
+      "ratio": 4.7375,
+      "threshold": 3
+    },
+    {
+      "label": "light course title 2",
+      "fg": "#4D7C12",
+      "bg": "#F5FCED",
+      "ratio": 4.7606,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course meta 2",
+      "fg": "#4D7C12",
+      "bg": "#F5FCED",
+      "ratio": 4.7606,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course edge outside 2",
+      "fg": "#4D7C12",
+      "bg": "#FFFFFF",
+      "ratio": 4.9913,
+      "threshold": 3
+    },
+    {
+      "label": "light course edge inside 2",
+      "fg": "#4D7C12",
+      "bg": "#F5FCED",
+      "ratio": 4.7606,
+      "threshold": 3
+    },
+    {
+      "label": "light course title 3",
+      "fg": "#FFFFFF",
+      "bg": "#C15024",
+      "ratio": 4.7293,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course meta 3",
+      "fg": "#FFFFFF",
+      "bg": "#C15024",
+      "ratio": 4.7293,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course title 4",
+      "fg": "#8F6A0E",
+      "bg": "#FEF9EC",
+      "ratio": 4.7158,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course meta 4",
+      "fg": "#8F6A0E",
+      "bg": "#FEF9EC",
+      "ratio": 4.7158,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course edge outside 4",
+      "fg": "#8F6A0E",
+      "bg": "#FFFFFF",
+      "ratio": 4.9576,
+      "threshold": 3
+    },
+    {
+      "label": "light course edge inside 4",
+      "fg": "#8F6A0E",
+      "bg": "#FEF9EC",
+      "ratio": 4.7158,
+      "threshold": 3
+    },
+    {
+      "label": "light course title 5",
+      "fg": "#0D7F73",
+      "bg": "#EFFEFC",
+      "ratio": 4.7094,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course meta 5",
+      "fg": "#0D7F73",
+      "bg": "#EFFEFC",
+      "ratio": 4.7094,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course edge outside 5",
+      "fg": "#0D7F73",
+      "bg": "#FFFFFF",
+      "ratio": 4.8832,
+      "threshold": 3
+    },
+    {
+      "label": "light course edge inside 5",
+      "fg": "#0D7F73",
+      "bg": "#EFFEFC",
+      "ratio": 4.7094,
+      "threshold": 3
+    },
+    {
+      "label": "light course title 6",
+      "fg": "#6E770C",
+      "bg": "#FBFDE9",
+      "ratio": 4.7199,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course meta 6",
+      "fg": "#6E770C",
+      "bg": "#FBFDE9",
+      "ratio": 4.7199,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course edge outside 6",
+      "fg": "#6E770C",
+      "bg": "#FFFFFF",
+      "ratio": 4.8757,
+      "threshold": 3
+    },
+    {
+      "label": "light course edge inside 6",
+      "fg": "#6E770C",
+      "bg": "#FBFDE9",
+      "ratio": 4.7199,
+      "threshold": 3
+    },
+    {
+      "label": "light course title 7",
+      "fg": "#A45910",
+      "bg": "#FDF2E7",
+      "ratio": 4.7401,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course meta 7",
+      "fg": "#A45910",
+      "bg": "#FDF2E7",
+      "ratio": 4.7401,
+      "threshold": 4.5
+    },
+    {
+      "label": "light course edge outside 7",
+      "fg": "#A45910",
+      "bg": "#FFFFFF",
+      "ratio": 5.2305,
+      "threshold": 3
+    },
+    {
+      "label": "light course edge inside 7",
+      "fg": "#A45910",
+      "bg": "#FDF2E7",
+      "ratio": 4.7401,
+      "threshold": 3
+    },
+    {
+      "label": "light 普通操作",
+      "fg": "#FFFFFF",
+      "bg": "#164E8C",
+      "ratio": 8.3914,
+      "threshold": 4.5
+    },
+    {
+      "label": "light 关键操作",
+      "fg": "#FFFFFF",
+      "bg": "#C15024",
+      "ratio": 4.7293,
+      "threshold": 4.5
+    },
+    {
+      "label": "light 次要操作",
+      "fg": "#14142B",
+      "bg": "#FFFFFF",
+      "ratio": 18.0305,
+      "threshold": 4.5
+    },
+    {
+      "label": "light 信息",
+      "fg": "#164E8C",
+      "bg": "#EAF3FD",
+      "ratio": 7.4872,
+      "threshold": 4.5
+    },
+    {
+      "label": "light 激活",
+      "fg": "#1F7A33",
+      "bg": "#E9FBEF",
+      "ratio": 5.0156,
+      "threshold": 4.5
+    },
+    {
+      "label": "light 分类",
+      "fg": "#3F6A0D",
+      "bg": "#F4FBE9",
+      "ratio": 6.0456,
+      "threshold": 4.5
+    },
+    {
+      "label": "light 提醒",
+      "fg": "#7A5A0C",
+      "bg": "#FEF8E7",
+      "ratio": 6.0071,
+      "threshold": 4.5
+    },
+    {
+      "label": "light header",
+      "fg": "#14142B",
+      "bg": "#FFFFFF",
+      "ratio": 18.0305,
+      "threshold": 4.5
+    },
+    {
+      "label": "light subtext",
+      "fg": "#4A5568",
+      "bg": "#FFFFFF",
+      "ratio": 7.5256,
+      "threshold": 4.5
+    },
+    {
+      "label": "light field value",
+      "fg": "#14142B",
+      "bg": "#FFFFFF",
+      "ratio": 18.0305,
+      "threshold": 4.5
+    },
+    {
+      "label": "light field label",
+      "fg": "#164E8C",
+      "bg": "#FFFFFF",
+      "ratio": 8.3914,
+      "threshold": 4.5
+    },
+    {
+      "label": "light field error",
+      "fg": "#D70015",
+      "bg": "#FFFFFF",
+      "ratio": 5.3843,
+      "threshold": 4.5
+    },
+    {
+      "label": "light dialog title",
+      "fg": "#14142B",
+      "bg": "#F2F6FC",
+      "ratio": 16.6254,
+      "threshold": 4.5
+    },
+    {
+      "label": "light dialog cancel",
+      "fg": "#164E8C",
+      "bg": "#F2F6FC",
+      "ratio": 7.7374,
+      "threshold": 4.5
+    },
+    {
+      "label": "light danger button",
+      "fg": "#FFFFFF",
+      "bg": "#D70015",
+      "ratio": 5.3843,
+      "threshold": 4.5
+    },
+    {
+      "label": "light drag text",
+      "fg": "#14142B",
+      "bg": "#D5DFEA",
+      "ratio": 13.3704,
+      "threshold": 4.5
+    },
+    {
+      "label": "light tab text",
+      "fg": "#164E8C",
+      "bg": "#DEE6EF",
+      "ratio": 6.6616,
+      "threshold": 4.5
+    },
+    {
+      "label": "light focused border",
+      "fg": "#3F7CC0",
+      "bg": "#FFFFFF",
+      "ratio": 4.3249,
+      "threshold": 3
+    },
+    {
+      "label": "light error border",
+      "fg": "#D70015",
+      "bg": "#FFFFFF",
+      "ratio": 5.3843,
+      "threshold": 3
+    },
+    {
+      "label": "light switch thumb",
+      "fg": "#0B3D18",
+      "bg": "#72FA93",
+      "ratio": 9.3285,
+      "threshold": 3
+    },
+    {
+      "label": "dark course title 0",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.8505,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course meta 0",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.8505,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course edge outside 0",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.8505,
+      "threshold": 3
+    },
+    {
+      "label": "dark course edge inside 0",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.8505,
+      "threshold": 3
+    },
+    {
+      "label": "dark course title 1",
+      "fg": "#F8EBE3",
+      "bg": "#2A4057",
+      "ratio": 9.1315,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course meta 1",
+      "fg": "#F8EBE3",
+      "bg": "#2A4057",
+      "ratio": 9.1315,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course edge outside 1",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.8505,
+      "threshold": 3
+    },
+    {
+      "label": "dark course edge inside 1",
+      "fg": "#F8EBE3",
+      "bg": "#2A4057",
+      "ratio": 9.1315,
+      "threshold": 3
+    },
+    {
+      "label": "dark course title 2",
+      "fg": "#0C213C",
+      "bg": "#8096A2",
+      "ratio": 5.2387,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course meta 2",
+      "fg": "#0C213C",
+      "bg": "#8096A2",
+      "ratio": 5.2387,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course title 3",
+      "fg": "#0C213C",
+      "bg": "#86AABA",
+      "ratio": 6.5253,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course meta 3",
+      "fg": "#0C213C",
+      "bg": "#86AABA",
+      "ratio": 6.5253,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course title 4",
+      "fg": "#0C213C",
+      "bg": "#F8EBE3",
+      "ratio": 13.8505,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course meta 4",
+      "fg": "#0C213C",
+      "bg": "#F8EBE3",
+      "ratio": 13.8505,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course title 5",
+      "fg": "#F8EBE3",
+      "bg": "#435E72",
+      "ratio": 5.8338,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course meta 5",
+      "fg": "#F8EBE3",
+      "bg": "#435E72",
+      "ratio": 5.8338,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course edge outside 5",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.8505,
+      "threshold": 3
+    },
+    {
+      "label": "dark course edge inside 5",
+      "fg": "#F8EBE3",
+      "bg": "#435E72",
+      "ratio": 5.8338,
+      "threshold": 3
+    },
+    {
+      "label": "dark course title 6",
+      "fg": "#0C213C",
+      "bg": "#BFCACE",
+      "ratio": 9.6692,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course meta 6",
+      "fg": "#0C213C",
+      "bg": "#BFCACE",
+      "ratio": 9.6692,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course title 7",
+      "fg": "#0C213C",
+      "bg": "#D9D1CE",
+      "ratio": 10.7529,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark course meta 7",
+      "fg": "#0C213C",
+      "bg": "#D9D1CE",
+      "ratio": 10.7529,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark 普通操作",
+      "fg": "#0C213C",
+      "bg": "#A9C6D6",
+      "ratio": 9.0384,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark 关键操作",
+      "fg": "#0C213C",
+      "bg": "#F8EBE3",
+      "ratio": 13.8505,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark 次要操作",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.8505,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark 信息",
+      "fg": "#A9C6D6",
+      "bg": "#1E3A57",
+      "ratio": 6.5269,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark 激活",
+      "fg": "#F8EBE3",
+      "bg": "#2A4057",
+      "ratio": 9.1315,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark 分类",
+      "fg": "#BFCACE",
+      "bg": "#223B52",
+      "ratio": 6.9155,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark 提醒",
+      "fg": "#D9D1CE",
+      "bg": "#2E2B28",
+      "ratio": 9.3555,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark header",
+      "fg": "#F8EBE3",
+      "bg": "#0C213C",
+      "ratio": 13.8505,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark subtext",
+      "fg": "#BFCACE",
+      "bg": "#0C213C",
+      "ratio": 9.6692,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark field value",
+      "fg": "#F8EBE3",
+      "bg": "#142A43",
+      "ratio": 12.4716,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark field label",
+      "fg": "#A9C6D6",
+      "bg": "#142A43",
+      "ratio": 8.1386,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark field error",
+      "fg": "#FF9188",
+      "bg": "#0C213C",
+      "ratio": 7.438,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark dialog title",
+      "fg": "#F8EBE3",
+      "bg": "#1A3451",
+      "ratio": 10.8734,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark dialog cancel",
+      "fg": "#A9C6D6",
+      "bg": "#1A3451",
+      "ratio": 7.0956,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark danger button",
+      "fg": "#0C213C",
+      "bg": "#FF9188",
+      "ratio": 7.438,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark drag text",
+      "fg": "#F8EBE3",
+      "bg": "#283F58",
+      "ratio": 9.2598,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark tab text",
+      "fg": "#A9C6D6",
+      "bg": "#294058",
+      "ratio": 5.9615,
+      "threshold": 4.5
+    },
+    {
+      "label": "dark focused border",
+      "fg": "#86AABA",
+      "bg": "#142A43",
+      "ratio": 5.8757,
+      "threshold": 3
+    },
+    {
+      "label": "dark error border",
+      "fg": "#FF9188",
+      "bg": "#142A43",
+      "ratio": 6.6975,
+      "threshold": 3
+    },
+    {
+      "label": "dark switch thumb",
+      "fg": "#0C213C",
+      "bg": "#F8EBE3",
+      "ratio": 13.8505,
+      "threshold": 3
+    }
+  ],
+  "not_app_or_runtime": true
+}

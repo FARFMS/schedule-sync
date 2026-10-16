@@ -1,0 +1,42 @@
+{
+  "types": {
+    "literal": {
+      "required": [
+        "type",
+        "fgHex",
+        "bgHex",
+        "ratio"
+      ],
+      "rule": "strict #RRGGBB; ratio always recomputed from that pair; pass only if threshold present"
+    },
+    "chooser": {
+      "required": [
+        "type",
+        "theme",
+        "choices",
+        "per_swatch",
+        "threshold",
+        "ratio",
+        "pass",
+        "aggregation"
+      ],
+      "rule": "theme exactly eight indexed R2 swatches; first qualifying choice; ratio=min per_swatch ratio; no fgHex/bgHex"
+    },
+    "aggregate": {
+      "required": [
+        "type",
+        "source_table",
+        "source_ids",
+        "source_edge",
+        "aggregation",
+        "threshold",
+        "ratio",
+        "pass"
+      ],
+      "rule": "only detail_dots/effective/min allowed; exact eight theme indices; recompute raw, condition and actual outer carrier first; no fgHex/bgHex"
+    }
+  },
+  "unknown_type_or_symbol": "FAIL; never skip",
+  "inner_rule": "ring/fill informational, no fabricated >=3 claim",
+  "detail_counting": "16 independent points; two aggregate summaries are not additional independent point combinations"
+}

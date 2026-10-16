@@ -1,0 +1,61 @@
+{
+  "status": "DESIGN_REVIEW_NOT_APP_IMPLEMENTED",
+  "normative_source": "token-proposal.layers.2_component.AppButton",
+  "comparison_order_is_not_wiring": true,
+  "bindings": [
+    {
+      "theme": "light",
+      "kind": "default",
+      "contentHex": "#FFFFFF",
+      "containerHex": "#164E8C",
+      "contrast": 8.3914,
+      "component_contract": "token-proposal.layers.2_component.AppButton.default",
+      "comparison_row": "L-BTN-default"
+    },
+    {
+      "theme": "light",
+      "kind": "cta",
+      "contentHex": "#FFFFFF",
+      "containerHex": "#C15024",
+      "contrast": 4.7293,
+      "component_contract": "token-proposal.layers.2_component.AppButton.cta",
+      "comparison_row": "L-BTN-cta"
+    },
+    {
+      "theme": "light",
+      "kind": "danger",
+      "contentHex": "#FFFFFF",
+      "containerHex": "#D70015",
+      "contrast": 5.3843,
+      "component_contract": "token-proposal.layers.2_component.AppButton.danger",
+      "comparison_row": "L-BTN-danger"
+    },
+    {
+      "theme": "dark",
+      "kind": "default",
+      "contentHex": "#0C213C",
+      "containerHex": "#A9C6D6",
+      "contrast": 9.0384,
+      "component_contract": "token-proposal.layers.2_component.AppButton.default",
+      "comparison_row": "D-BTN-default"
+    },
+    {
+      "theme": "dark",
+      "kind": "cta",
+      "contentHex": "#0C213C",
+      "containerHex": "#F8EBE3",
+      "contrast": 13.8505,
+      "component_contract": "token-proposal.layers.2_component.AppButton.cta",
+      "comparison_row": "D-BTN-cta"
+    },
+    {
+      "theme": "dark",
+      "kind": "danger",
+      "contentHex": "#0C213C",
+      "containerHex": "#FF9188",
+      "contrast": 7.438,
+      "component_contract": "token-proposal.layers.2_component.AppButton.danger",
+      "comparison_row": "D-BTN-danger"
+    }
+  ]
+}

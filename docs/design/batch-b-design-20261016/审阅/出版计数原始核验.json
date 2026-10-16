@@ -1,0 +1,334 @@
+{
+ "protected_entry": [
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/spec-review-candidate.md",
+   "size": 44252,
+   "sha256": "086cc02579a926324606e2be623a4625e6baf061eba72d8655338bde9c260ef2"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/token-proposal.json",
+   "size": 45904,
+   "sha256": "ab0301b77f01a37f290e4c2ca753541d552f6ae9e01704e0a81ebde2a1bfd09f"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/contrast-matrix.json",
+   "size": 310088,
+   "sha256": "cbe2fa3efe5d8bd2fa2c1c936f0d2982a64affce34734bec66747cf65a519686"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/coverage-disposition.json",
+   "size": 181775,
+   "sha256": "8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/component-contracts.json",
+   "size": 7294,
+   "sha256": "9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/cue-schema.json",
+   "size": 1220,
+   "sha256": "0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/resolution-map.md",
+   "size": 1173,
+   "sha256": "cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/spec-review-candidate.md",
+   "size": 44252,
+   "sha256": "627540145db12730608eac6530a1f16db6cca3ea0c844eddf4bc05bad556fd81"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/token-proposal.json",
+   "size": 45904,
+   "sha256": "ab0301b77f01a37f290e4c2ca753541d552f6ae9e01704e0a81ebde2a1bfd09f"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/contrast-matrix.json",
+   "size": 310088,
+   "sha256": "e431d2306e7e4d6f490628f861ef51e503966a50a6ca897641163019cd3ef2d3"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/coverage-disposition.json",
+   "size": 181775,
+   "sha256": "8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/component-contracts.json",
+   "size": 7294,
+   "sha256": "9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/cue-schema.json",
+   "size": 1220,
+   "sha256": "0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/resolution-map.md",
+   "size": 1173,
+   "sha256": "cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-cta-confirmation-official/review.md",
+   "size": 9583,
+   "sha256": "e2408bd8491c6de2c23e7461bffe2db55f6ed4514490fcc5b6903b26a093a92b"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-cta-confirmation-official/evidence/verify_results.json",
+   "size": 13468,
+   "sha256": "99a795443bedf5f75dffb8ef0e93379262835ee1fd3585d9821ac4fffbd6a471"
+  }
+ ],
+ "shas": {
+  "old_matrix": "cbe2fa3efe5d8bd2fa2c1c936f0d2982a64affce34734bec66747cf65a519686",
+  "new_matrix": "e431d2306e7e4d6f490628f861ef51e503966a50a6ca897641163019cd3ef2d3",
+  "old_spec": "086cc02579a926324606e2be623a4625e6baf061eba72d8655338bde9c260ef2",
+  "new_spec": "627540145db12730608eac6530a1f16db6cca3ea0c844eddf4bc05bad556fd81"
+ },
+ "domain_new": "global-design-publish-final",
+ "counts": {
+  "new_final": {
+   "rows": 154,
+   "ordered_unique": 104,
+   "redundant": 50,
+   "unordered": 101
+  },
+  "old_as_is": {
+   "rows": 154,
+   "ordered_unique": 104,
+   "redundant": 50,
+   "unordered": 101
+  },
+  "reverse_edit": {
+   "rows": 154,
+   "ordered_unique": 105,
+   "redundant": 49,
+   "unordered": 101
+  }
+ },
+ "cta_rows": [
+  {
+   "idx": 86,
+   "id": "L-BTN-cta",
+   "fgHex": "#FFFFFF",
+   "bgHex": "#C15024",
+   "threshold": 4.5
+  },
+  {
+   "idx": 105,
+   "id": "D-BTN-cta",
+   "fgHex": "#0C213C",
+   "bgHex": "#F8EBE3",
+   "threshold": 4.5
+  }
+ ],
+ "key_diff": {
+  "only_in_rev": [
+   "('light', '#C15024', '#FFFFFF', 4.5)"
+  ],
+  "only_in_cur": []
+ },
+ "affected_key_mult": {
+  "pre-fix键(light,#C15024,#FFFFFF,4.5) mult reversed": 1,
+  "同键 mult current": 0,
+  "post-fix键(light,#FFFFFF,#C15024,4.5) mult current": 2,
+  "D-BTN-cta键(dark,#0C213C,#F8EBE3,4.5) mult current": 2
+ },
+ "matrix_leaf_diff": [
+  {
+   "path": "/summary/dedup_combinations",
+   "kind": "VAL",
+   "old": "105",
+   "new": "104"
+  },
+  {
+   "path": "/summary/dedup_redundant_rows",
+   "kind": "VAL",
+   "old": "49",
+   "new": "50"
+  }
+ ],
+ "matrix_byte_runs": [
+  [
+   213809,
+   213811,
+   "105",
+   "104"
+  ],
+  [
+   213842,
+   213843,
+   "49",
+   "50"
+  ]
+ ],
+ "spec_byte_runs": [
+  [
+   9642,
+   9644,
+   "105",
+   "104"
+  ],
+  [
+   9657,
+   9658,
+   "49",
+   "50"
+  ],
+  [
+   28871,
+   28873,
+   "105",
+   "104"
+  ],
+  [
+   42495,
+   42497,
+   "105",
+   "104"
+  ],
+  [
+   42527,
+   42528,
+   "49",
+   "50"
+  ]
+ ],
+ "prep_declared_replacements": [
+  [
+   "| **105**（冗余 49 行——",
+   "| **104**（冗余 50 行——"
+  ],
+  [
+   "去重组合（105）",
+   "去重组合（104）"
+  ],
+  [
+   "\"dedup_combinations\": 105",
+   "\"dedup_combinations\": 104"
+  ],
+  [
+   "\"dedup_redundant_rows\": 49",
+   "\"dedup_redundant_rows\": 50"
+  ]
+ ],
+ "protected_exit": [
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/spec-review-candidate.md",
+   "size": 44252,
+   "sha256": "086cc02579a926324606e2be623a4625e6baf061eba72d8655338bde9c260ef2"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/token-proposal.json",
+   "size": 45904,
+   "sha256": "ab0301b77f01a37f290e4c2ca753541d552f6ae9e01704e0a81ebde2a1bfd09f"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/contrast-matrix.json",
+   "size": 310088,
+   "sha256": "cbe2fa3efe5d8bd2fa2c1c936f0d2982a64affce34734bec66747cf65a519686"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/coverage-disposition.json",
+   "size": 181775,
+   "sha256": "8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/component-contracts.json",
+   "size": 7294,
+   "sha256": "9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/cue-schema.json",
+   "size": 1220,
+   "sha256": "0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-presented/resolution-map.md",
+   "size": 1173,
+   "sha256": "cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/spec-review-candidate.md",
+   "size": 44252,
+   "sha256": "627540145db12730608eac6530a1f16db6cca3ea0c844eddf4bc05bad556fd81"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/token-proposal.json",
+   "size": 45904,
+   "sha256": "ab0301b77f01a37f290e4c2ca753541d552f6ae9e01704e0a81ebde2a1bfd09f"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/contrast-matrix.json",
+   "size": 310088,
+   "sha256": "e431d2306e7e4d6f490628f861ef51e503966a50a6ca897641163019cd3ef2d3"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/coverage-disposition.json",
+   "size": 181775,
+   "sha256": "8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/component-contracts.json",
+   "size": 7294,
+   "sha256": "9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/cue-schema.json",
+   "size": 1220,
+   "sha256": "0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-publish-final/resolution-map.md",
+   "size": 1173,
+   "sha256": "cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-cta-confirmation-official/review.md",
+   "size": 9583,
+   "sha256": "e2408bd8491c6de2c23e7461bffe2db55f6ed4514490fcc5b6903b26a093a92b"
+  },
+  {
+   "path": "D:/code/schedule-sync/.superpowers/sdd/2026-09-29-01-upgrade-wave/batch-b-visual/global-design-cta-confirmation-official/evidence/verify_results.json",
+   "size": 13468,
+   "sha256": "99a795443bedf5f75dffb8ef0e93379262835ee1fd3585d9821ac4fffbd6a471"
+  }
+ ],
+ "info_mid_to_final": {
+  "spec_runs": [
+   [
+    28871,
+    28873,
+    "105",
+    "104"
+   ],
+   [
+    42495,
+    42497,
+    "105",
+    "104"
+   ],
+   [
+    42527,
+    42528,
+    "49",
+    "50"
+   ]
+  ],
+  "matrix_bytes_equal": true,
+  "spec_lines": [
+   279,
+   550,
+   551
+  ]
+ },
+ "verdict": {
+  "domain": "global-design-publish-final",
+  "checks": 70,
+  "failed": 0,
+  "fails": [],
+  "timestamp": "2026-10-16T11:39:02"
+ }
+}

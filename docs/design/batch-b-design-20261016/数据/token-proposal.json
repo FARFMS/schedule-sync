@@ -1,0 +1,1292 @@
+{
+  "version": "V-R1a/global-design-corrected",
+  "status": "DESIGN_PROPOSAL_NOT_APPROVED_NOT_IMPLEMENTED",
+  "stage": "V-R1 最小修正：可复算、可对照 VR C1/C2 I1–I9 M1–M5 的用户审阅候选规格；非实施计划、非 App 改动",
+  "generated_by": "global-design-corrected/scripts/derive_corrected.py",
+  "source_revision": "3d94f3d6dc69ae04b791960fef521697c634f35c",
+  "source_revision_note": "用户给定 main/origin/main；本续作未运行Git。源冻结由父证，本续作另做输入进出保护。",
+  "supersedes": "global-design-refined/（V2，只读、不覆盖）；不复活被否决的 R1 课程配色",
+  "inputs": {
+    "r2_course_palette": "docs/design/course-colors-20261015-r2/palette-proposal-r2.json",
+    "regulation": [
+      "docs/design/前端配色重构守则.md",
+      "docs/design/course_app_palette_refactor_skill.md"
+    ],
+    "review": "batch-b-visual/global-design-review/review.md",
+    "parent_classfile": "batch-b-visual/controller-verify/material3-color-roles-20261015.json",
+    "jvm_oklab_probe": "global-design-final/evidence/oklab_probe_jvm_final.txt"
+  },
+  "thresholds": {
+    "text": 4.5,
+    "graphic": 3.0,
+    "inactive_exempt": "WCAG 1.4.3/1.4.11 对 inactive 组件豁免；仅记录 disabled 数值，不设门"
+  },
+  "layers": {
+    "0_primitive": {
+      "light": {
+        "original_five": [
+          "#9AC1F0",
+          "#72FA93",
+          "#A0E548",
+          "#E45F2B",
+          "#F6C445"
+        ],
+        "derived_three": [
+          "#87F4E9",
+          "#E1EE46",
+          "#EE9237"
+        ]
+      },
+      "dark": {
+        "original_five": [
+          "#0C213C",
+          "#2A4057",
+          "#5C7D8E",
+          "#86AABA",
+          "#F8EBE3"
+        ],
+        "derived_three": [
+          "#435E72",
+          "#BFCACE",
+          "#D9D1CE"
+        ]
+      }
+    },
+    "1_semantic": {
+      "light": {
+        "bgPage": "#FFFFFF",
+        "bgCard": "#FFFFFF",
+        "bgCell": "#F2F6FC",
+        "bgChip": "#E8EFF8",
+        "textPrimary": "#14142B",
+        "textSecondary": "#4A5568",
+        "textTertiary": "#5F6B7A",
+        "divider": "#E3E8F0",
+        "outline": "#6E7A88",
+        "outlineStrong": "#4F5A68",
+        "infoFill": "#9AC1F0",
+        "infoOn": "#132847",
+        "infoSoft": "#EAF3FD",
+        "infoSubtle": "#F4F9FE",
+        "infoText": "#164E8C",
+        "infoBorder": "#3F7CC0",
+        "activeFill": "#72FA93",
+        "activeOn": "#0B3D18",
+        "activeSoft": "#E9FBEF",
+        "activeSubtle": "#F3FEF7",
+        "activeText": "#1F7A33",
+        "activeBorder": "#2A9044",
+        "categoryFill": "#A0E548",
+        "categoryOn": "#24380A",
+        "categorySoft": "#F4FBE9",
+        "categorySubtle": "#FAFDF4",
+        "categoryText": "#3F6A0D",
+        "categoryBorder": "#4E8415",
+        "attentionFill": "#E45F2B",
+        "attentionFillStrong": "#C15024",
+        "attentionOn": "#FFFFFF",
+        "attentionInk": "#14142B",
+        "attentionSoft": "#FDF1EA",
+        "attentionSubtle": "#FEF8F4",
+        "attentionText": "#A8431A",
+        "attentionBorder": "#E45F2B",
+        "warningFill": "#F6C445",
+        "warningOn": "#4A3800",
+        "warningSoft": "#FEF8E7",
+        "warningSubtle": "#FFFCF3",
+        "warningText": "#7A5A0C",
+        "warningBorder": "#A87A0B",
+        "error": "#D70015",
+        "errorOn": "#FFFFFF",
+        "errorSoft": "#FDECEE",
+        "errorText": "#D70015",
+        "nowLine": "#E53935",
+        "focusRing": "#1B5FA8",
+        "disabled": "#C6C6C8",
+        "disabledText": "#98A2B3"
+      },
+      "dark": {
+        "bgPage": "#0C213C",
+        "bgCard": "#142A43",
+        "bgCell": "#1A3451",
+        "bgChip": "#223E5C",
+        "textPrimary": "#F8EBE3",
+        "textSecondary": "#BFCACE",
+        "textTertiary": "#9BB1C0",
+        "divider": "#2A4057",
+        "outline": "#6B8C9D",
+        "outlineStrong": "#86AABA",
+        "infoFill": "#86AABA",
+        "infoOn": "#0C213C",
+        "infoSoft": "#1E3A57",
+        "infoSubtle": "#17314C",
+        "infoText": "#A9C6D6",
+        "infoBorder": "#86AABA",
+        "activeFill": "#F8EBE3",
+        "activeOn": "#0C213C",
+        "activeSoft": "#2A4057",
+        "activeSubtle": "#1F3550",
+        "activeText": "#F8EBE3",
+        "activeBorder": "#F8EBE3",
+        "categoryFill": "#BFCACE",
+        "categoryOn": "#0C213C",
+        "categorySoft": "#223B52",
+        "categorySubtle": "#1A3049",
+        "categoryText": "#BFCACE",
+        "categoryBorder": "#BFCACE",
+        "attentionFill": "#F8EBE3",
+        "attentionFillStrong": "#D9D1CE",
+        "attentionOn": "#0C213C",
+        "attentionInk": "#0C213C",
+        "attentionSoft": "#2E2B28",
+        "attentionSubtle": "#232829",
+        "attentionText": "#F8EBE3",
+        "attentionBorder": "#D9D1CE",
+        "warningFill": "#D9D1CE",
+        "warningOn": "#0C213C",
+        "warningSoft": "#2E2B28",
+        "warningSubtle": "#232829",
+        "warningText": "#D9D1CE",
+        "warningBorder": "#D9D1CE",
+        "error": "#FF9188",
+        "errorOn": "#0C213C",
+        "errorSoft": "#3A2A2E",
+        "errorText": "#FF9188",
+        "nowLine": "#FF6961",
+        "focusRing": "#86AABA",
+        "disabled": "#3A4B5E",
+        "disabledText": "#7A8B9C"
+      }
+    },
+    "2_component": {
+      "AppButton": {
+        "default": "primary=infoText（亮深蓝/暗浅蓝灰）+ onPrimary",
+        "cta": "亮 attentionFillStrong / 暗 attentionFill + attentionOn",
+        "danger": "error + onError（只配色，不改退出保课/重置/确认语义）",
+        "pressed": "Color.lerp(primary,onSurface,0.08)——Oklab",
+        "spinner": "按钮内 Spinner 前景必须 onPrimary（默认 primary 会同色）"
+      },
+      "AppTextField": {
+        "existing_type": "OutlinedTextField; no AppTextField wrapper currently exists",
+        "consumers": [
+          "ui/LoginOverlay.kt:197/223/257/284",
+          "ui/edit/EditPage.kt:278/298/303/308/354/399/418",
+          "ui/settings/SettingsPageImpl.kt:209",
+          "ui/settings/PairingOverlay.kt:298"
+        ],
+        "source_default": "当前调用未传colors；Material默认角色，不冒称候选已接线",
+        "contract": "仅现有colors实参/主题角色集中配色，不新增wrapper或布局节点",
+        "container": "bgCard (explicit containerColor for enabled default/focused/error; not infoFill)",
+        "states": {
+          "default": {
+            "light": {
+              "colors": {
+                "container": "bgCard",
+                "text": "textPrimary",
+                "label": "textSecondary",
+                "placeholder": "textSecondary",
+                "supportingText": "textSecondary",
+                "border": "outline",
+                "cursor": "focusRing"
+              },
+              "evidence": {
+                "text": "FIELD-light-default-text",
+                "label": "FIELD-light-default-label",
+                "placeholder": "FIELD-light-default-placeholder",
+                "supportingText": "FIELD-light-default-supportingText",
+                "border": "FIELD-light-default-border",
+                "cursor": "FIELD-light-default-cursor"
+              },
+              "disabled": "既有disabled合同不改；非enabled目标门"
+            },
+            "dark": {
+              "colors": {
+                "container": "bgCard",
+                "text": "textPrimary",
+                "label": "textSecondary",
+                "placeholder": "textSecondary",
+                "supportingText": "textSecondary",
+                "border": "outline",
+                "cursor": "focusRing"
+              },
+              "evidence": {
+                "text": "FIELD-dark-default-text",
+                "label": "FIELD-dark-default-label",
+                "placeholder": "FIELD-dark-default-placeholder",
+                "supportingText": "FIELD-dark-default-supportingText",
+                "border": "FIELD-dark-default-border",
+                "cursor": "FIELD-dark-default-cursor"
+              },
+              "disabled": "既有disabled合同不改；非enabled目标门"
+            }
+          },
+          "focused": {
+            "light": {
+              "colors": {
+                "container": "bgCard",
+                "text": "textPrimary",
+                "label": "infoText",
+                "placeholder": "textSecondary",
+                "supportingText": "textSecondary",
+                "border": "infoBorder",
+                "cursor": "focusRing"
+              },
+              "evidence": {
+                "text": "FIELD-light-focused-text",
+                "label": "FIELD-light-focused-label",
+                "placeholder": "FIELD-light-focused-placeholder",
+                "supportingText": "FIELD-light-focused-supportingText",
+                "border": "FIELD-light-focused-border",
+                "cursor": "FIELD-light-focused-cursor"
+              },
+              "disabled": "既有disabled合同不改；非enabled目标门"
+            },
+            "dark": {
+              "colors": {
+                "container": "bgCard",
+                "text": "textPrimary",
+                "label": "infoText",
+                "placeholder": "textSecondary",
+                "supportingText": "textSecondary",
+                "border": "infoBorder",
+                "cursor": "focusRing"
+              },
+              "evidence": {
+                "text": "FIELD-dark-focused-text",
+                "label": "FIELD-dark-focused-label",
+                "placeholder": "FIELD-dark-focused-placeholder",
+                "supportingText": "FIELD-dark-focused-supportingText",
+                "border": "FIELD-dark-focused-border",
+                "cursor": "FIELD-dark-focused-cursor"
+              },
+              "disabled": "既有disabled合同不改；非enabled目标门"
+            }
+          },
+          "error": {
+            "light": {
+              "colors": {
+                "container": "bgCard",
+                "text": "textPrimary",
+                "label": "errorText",
+                "placeholder": "textSecondary",
+                "supportingText": "errorText",
+                "border": "error",
+                "cursor": "error"
+              },
+              "evidence": {
+                "text": "FIELD-light-error-text",
+                "label": "FIELD-light-error-label",
+                "placeholder": "FIELD-light-error-placeholder",
+                "supportingText": "FIELD-light-error-supportingText",
+                "border": "FIELD-light-error-border",
+                "cursor": "FIELD-light-error-cursor"
+              },
+              "disabled": "既有disabled合同不改；非enabled目标门"
+            },
+            "dark": {
+              "colors": {
+                "container": "bgCard",
+                "text": "textPrimary",
+                "label": "errorText",
+                "placeholder": "textSecondary",
+                "supportingText": "errorText",
+                "border": "error",
+                "cursor": "error"
+              },
+              "evidence": {
+                "text": "FIELD-dark-error-text",
+                "label": "FIELD-dark-error-label",
+                "placeholder": "FIELD-dark-error-placeholder",
+                "supportingText": "FIELD-dark-error-supportingText",
+                "border": "FIELD-dark-error-border",
+                "cursor": "FIELD-dark-error-cursor"
+              },
+              "disabled": "既有disabled合同不改；非enabled目标门"
+            }
+          }
+        }
+      },
+      "AppTab": {
+        "inactive": "textSecondary + 透明",
+        "selected": "primary@0.14 胶囊（保留）+ 同胶囊 2dp 轮廓（本套有对比色）",
+        "pressed": "onSurface@0.08（既有 TabPressAlpha 保留）",
+        "note": "选中仍用胶囊，不叠加下划线/侧条"
+      },
+      "AppChip/FilterChip": {
+        "selected": "secondaryContainer 底 + 2dp 语义边界（activeBorder）",
+        "unselected": "1dp 中性 outline（宽度差作形态提示）",
+        "note": "Soft 填充本身不足 3 仍按原值记录，状态由必要轮廓承载"
+      },
+      "AppSwitch": {
+        "checkedTrack": "activeFill（亮薄荷/暗米白）+ 亮必要轨道边界 activeText（浅 Mint 单作白底图形 1.3282<3）",
+        "checkedThumb": "activeOn",
+        "unchecked": "thumb=outline / track=surfaceContainerHighest(bgChip) / border=outline 成对"
+      },
+      "AppCard": {
+        "bg": "bgCard",
+        "text": "textPrimary",
+        "shape": "Radius.Lg",
+        "elevation": "沿用既有签名",
+        "note": "显式组件颜色，不再偷用 surfaceContainerLow；装饰 Card 不无差别加粗边"
+      },
+      "Checkbox/Radio": {
+        "status": "当前 App 不存在——前瞻一致规则，不脚手架成新功能；白底前景不能直接用浅 Mint"
+      },
+      "AppStatusChip": {
+        "bg": "bgCell/bgChip",
+        "text": "textSecondary"
+      },
+      "EditPalette": {
+        "selected": "2dp 描边 chooser（对 swatch ≥3 第一档：白→近黑→纯黑）"
+      },
+      "DetailDot": {
+        "fill": "R2 fill",
+        "ring": "vs bgCard <3 时 1dp 中性 outline 环"
+      },
+      "AppDialog": {
+        "existing_type": "AlertDialog",
+        "consumers": [
+          "ui/edit/EditPage.kt:503",
+          "ui/settings/SettingsPageImpl.kt:311/332"
+        ],
+        "source_default": "三个调用均只有title/confirmButton/dismissButton，无text参数；container默认surfaceContainerHigh，title默认onSurface，TextButton默认primary",
+        "contract": "surfaceContainerHigh=bgCell；titleContentColor=textPrimary；textContentColor=textPrimary为旧body门的显式保留合同（当前无body内容，非新增内容）；按钮primary",
+        "themes": {
+          "light": {
+            "container": {
+              "role": "surfaceContainerHigh",
+              "token": "bgCell",
+              "hex": "#F2F6FC"
+            },
+            "title": {
+              "role": "onSurface",
+              "token": "textPrimary",
+              "destination": "N-L-textPrimary-bgCell"
+            },
+            "body": {
+              "token": "textPrimary",
+              "destination": "N-L-textPrimary-bgCell",
+              "currently_consumed": false
+            },
+            "buttons": {
+              "role": "primary",
+              "token": "infoText",
+              "destination": "S-L-infoText-bgCell"
+            }
+          },
+          "dark": {
+            "container": {
+              "role": "surfaceContainerHigh",
+              "token": "bgCell",
+              "hex": "#1A3451"
+            },
+            "title": {
+              "role": "onSurface",
+              "token": "textPrimary",
+              "destination": "N-D-textPrimary-bgCell"
+            },
+            "body": {
+              "token": "textPrimary",
+              "destination": "N-D-textPrimary-bgCell",
+              "currently_consumed": false
+            },
+            "buttons": {
+              "role": "primary",
+              "token": "infoText",
+              "destination": "S-D-infoText-bgCell"
+            }
+          }
+        }
+      }
+    },
+    "3_page": {
+      "职责": "页面只选语义 token + 组件；不出现页内 hex / 页内 alpha 叠加 / 非组件层判主题",
+      "亮": "白/中性主底；蓝=信息/导航；绿=激活；青柠=轻分类；橙=少量强 CTA；黄=提醒",
+      "暗": "藏蓝页底 + 石板/灰蓝层叠面 + 米白最高强调；冷雾蓝(信息) 对 暖米白(激活/CTA) 两轴分工"
+    }
+  },
+  "m3_slots": [
+    {
+      "theme": "light",
+      "slot": "primary",
+      "valueHex": "#164E8C",
+      "consumer": "MainScreen.kt:393/410；LoginOverlay.kt:350/383；FreePageImpl.kt:115/121；SchedulePageImpl.kt:426；StartupSplash.kt:99/106；SettingsPageImpl.kt:160；18 处 TextButton 默认内容色",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onPrimary",
+      "valueHex": "#FFFFFF",
+      "consumer": "LoginOverlay.kt:350 按钮默认内容色；按钮内 Spinner 契约前景",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "primaryContainer",
+      "valueHex": "#EAF3FD",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onPrimaryContainer",
+      "valueHex": "#164E8C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "secondary",
+      "valueHex": "#1F7A33",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onSecondary",
+      "valueHex": "#FFFFFF",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "secondaryContainer",
+      "valueHex": "#E9FBEF",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onSecondaryContainer",
+      "valueHex": "#1F7A33",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "tertiary",
+      "valueHex": "#3F6A0D",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onTertiary",
+      "valueHex": "#FFFFFF",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "tertiaryContainer",
+      "valueHex": "#F4FBE9",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onTertiaryContainer",
+      "valueHex": "#3F6A0D",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "error",
+      "valueHex": "#D70015",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onError",
+      "valueHex": "#FFFFFF",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "errorContainer",
+      "valueHex": "#FDECEE",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onErrorContainer",
+      "valueHex": "#D70015",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "background",
+      "valueHex": "#FFFFFF",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onBackground",
+      "valueHex": "#14142B",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "surface",
+      "valueHex": "#FFFFFF",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onSurface",
+      "valueHex": "#14142B",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "surfaceVariant",
+      "valueHex": "#F2F6FC",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onSurfaceVariant",
+      "valueHex": "#4A5568",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "outline",
+      "valueHex": "#6E7A88",
+      "consumer": "OutlinedTextField 默认描边（Material 内部）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "outlineVariant",
+      "valueHex": "#E3E8F0",
+      "consumer": "M3 容器分隔（Material 内部）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "surfaceTint",
+      "valueHex": "#164E8C",
+      "consumer": "M3 elevation tint（1.4.0 仅影响 tint；本 App 无消费点——明确标“未消费”）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "inverseSurface",
+      "valueHex": "#14142B",
+      "consumer": "Snackbar 底（无源码消费）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "inverseOnSurface",
+      "valueHex": "#FFFFFF",
+      "consumer": "Snackbar 文字",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "inversePrimary",
+      "valueHex": "#9AC1F0",
+      "consumer": "Snackbar 反色前景（无源码消费，假设边界）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "scrim",
+      "valueHex": "#000000",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "surfaceContainerLowest",
+      "valueHex": "#FFFFFF",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "surfaceContainerLow",
+      "valueHex": "#FAFBFD",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "surfaceContainer",
+      "valueHex": "#F7F9FC",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "surfaceContainerHigh",
+      "valueHex": "#F2F6FC",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "surfaceContainerHighest",
+      "valueHex": "#E8EFF8",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "surfaceBright",
+      "valueHex": "#FFFFFF",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "surfaceDim",
+      "valueHex": "#E8EFF8",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "primaryFixed",
+      "valueHex": "#9AC1F0",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "primaryFixedDim",
+      "valueHex": "#7FB0E8",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onPrimaryFixed",
+      "valueHex": "#14142B",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onPrimaryFixedVariant",
+      "valueHex": "#0E3A6B",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "secondaryFixed",
+      "valueHex": "#72FA93",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "secondaryFixedDim",
+      "valueHex": "#3FD967",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onSecondaryFixed",
+      "valueHex": "#14142B",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onSecondaryFixedVariant",
+      "valueHex": "#0F5321",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "tertiaryFixed",
+      "valueHex": "#A0E548",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "tertiaryFixedDim",
+      "valueHex": "#86C43A",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onTertiaryFixed",
+      "valueHex": "#14142B",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "light",
+      "slot": "onTertiaryFixedVariant",
+      "valueHex": "#2A4A08",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "primary",
+      "valueHex": "#A9C6D6",
+      "consumer": "MainScreen.kt:393/410；LoginOverlay.kt:350/383；FreePageImpl.kt:115/121；SchedulePageImpl.kt:426；StartupSplash.kt:99/106；SettingsPageImpl.kt:160；18 处 TextButton 默认内容色",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onPrimary",
+      "valueHex": "#0C213C",
+      "consumer": "LoginOverlay.kt:350 按钮默认内容色；按钮内 Spinner 契约前景",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "primaryContainer",
+      "valueHex": "#1E3A57",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onPrimaryContainer",
+      "valueHex": "#A9C6D6",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "secondary",
+      "valueHex": "#F8EBE3",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onSecondary",
+      "valueHex": "#0C213C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "secondaryContainer",
+      "valueHex": "#2A4057",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onSecondaryContainer",
+      "valueHex": "#F8EBE3",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "tertiary",
+      "valueHex": "#BFCACE",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onTertiary",
+      "valueHex": "#0C213C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "tertiaryContainer",
+      "valueHex": "#223B52",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onTertiaryContainer",
+      "valueHex": "#BFCACE",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "error",
+      "valueHex": "#FF9188",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onError",
+      "valueHex": "#0C213C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "errorContainer",
+      "valueHex": "#3A2A2E",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onErrorContainer",
+      "valueHex": "#FF9188",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "background",
+      "valueHex": "#0C213C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onBackground",
+      "valueHex": "#F8EBE3",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "surface",
+      "valueHex": "#142A43",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onSurface",
+      "valueHex": "#F8EBE3",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "surfaceVariant",
+      "valueHex": "#1A3451",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onSurfaceVariant",
+      "valueHex": "#BFCACE",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "outline",
+      "valueHex": "#6B8C9D",
+      "consumer": "OutlinedTextField 默认描边（Material 内部）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "outlineVariant",
+      "valueHex": "#2A4057",
+      "consumer": "M3 容器分隔（Material 内部）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "surfaceTint",
+      "valueHex": "#A9C6D6",
+      "consumer": "M3 elevation tint（1.4.0 仅影响 tint；本 App 无消费点——明确标“未消费”）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "inverseSurface",
+      "valueHex": "#F8EBE3",
+      "consumer": "Snackbar 底（无源码消费）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "inverseOnSurface",
+      "valueHex": "#0C213C",
+      "consumer": "Snackbar 文字",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "inversePrimary",
+      "valueHex": "#0C213C",
+      "consumer": "Snackbar 反色前景（无源码消费，假设边界）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "scrim",
+      "valueHex": "#000000",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "源码已证",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "surfaceContainerLowest",
+      "valueHex": "#0C213C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "surfaceContainerLow",
+      "valueHex": "#122640",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "surfaceContainer",
+      "valueHex": "#142A43",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "surfaceContainerHigh",
+      "valueHex": "#1A3451",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "surfaceContainerHighest",
+      "valueHex": "#223E5C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "surfaceBright",
+      "valueHex": "#223E5C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "surfaceDim",
+      "valueHex": "#0C213C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "primaryFixed",
+      "valueHex": "#86AABA",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "primaryFixedDim",
+      "valueHex": "#6E96A8",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onPrimaryFixed",
+      "valueHex": "#0C213C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onPrimaryFixedVariant",
+      "valueHex": "#10263F",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "secondaryFixed",
+      "valueHex": "#BFCACE",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "secondaryFixedDim",
+      "valueHex": "#A6B4BA",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onSecondaryFixed",
+      "valueHex": "#0C213C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onSecondaryFixedVariant",
+      "valueHex": "#10263F",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "tertiaryFixed",
+      "valueHex": "#D9D1CE",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "tertiaryFixedDim",
+      "valueHex": "#C4BAB6",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onTertiaryFixed",
+      "valueHex": "#0C213C",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    },
+    {
+      "theme": "dark",
+      "slot": "onTertiaryFixedVariant",
+      "valueHex": "#1A2A2E",
+      "consumer": "组件层/M3 内部默认（实现批必须核实际接线与复合顺序）",
+      "basis": "提案/假设边界",
+      "compile_gate": true
+    }
+  ],
+  "m3_compile_gate": "Fixed 族与 surfaceContainer*/inverse* 等字段存在性已于父控 classfile 独立确认（48 角色 getter 存在）；“存在≠接线”，具体编译/运行接线留实现门；本表只给显式候选映射，不声称已接线。",
+  "role_set_equals_parent_classfile": {
+    "light": true,
+    "dark": true
+  },
+  "drag_contract": {
+    "sim_base": "把 R2 前景直接整合进旧背景优先级（inDrag 先于 block!=null）的合成模拟；scope=integration_simulation，非现状、非真机",
+    "contract_primary": "整段所有 inDrag 格（含占用格）保 R2 原底字（block!=null 优先），仅空格用既有 0.18；不改拖动事件/落位/节点/语义/布局；R2 原值不变",
+    "range_selection_outline": {
+      "light": "单环 1dp 本套深墨 #14142B",
+      "dark": "内 1dp #86AABA / 外 1dp #000000 复合（逐跳承担）"
+    },
+    "alpha_unchanged": 0.18,
+    "node_cost": "轮廓为同一绘制节点上的 draw 操作（如既有 .border()），不加布局/语义节点；实际绘制成本留实现时核",
+    "matrix_file": "contrast-matrix.json › rows(DRAG-*) 与 state_cues(拖动范围轮廓)"
+  },
+  "nowline_casing": {
+    "rule": "红线保留原位置/2dp 红芯/60s tick/点击布局/双编码，原绘制节点内加对比 casing，不加节点",
+    "light_casing": "#14142B",
+    "dark_casing": "#000000",
+    "draw_width": "总绘制宽 4dp（外缘 2×1dp + 原 2dp 红芯）= 绘制外缘，非布局/行高/点击范围变化",
+    "occlusion_gate": "动态 y 可能穿过课名/地点；4dp 带增遮蔽风险——列为最不利时刻渲染/像素验收项，不改 lineY/字体/布局",
+    "matrix_file": "contrast-matrix.json › nowline（24 底枚举）"
+  },
+  "pairing_prefs": {
+    "handling": "prefs 原值保留、不清数据、不改配对状态；themeColorA/B 仅作兼容接口",
+    "rule": "全 App（含配对 UI）只消费统一语义；旧任意 RGB 不另成第三色岛；asTextOn/onColor 闸门保留"
+  },
+  "wiring": {
+    "current_theme_passed_params_count": 14,
+    "current_theme_passed_params": [
+      "background",
+      "error",
+      "onBackground",
+      "onError",
+      "onPrimary",
+      "onSecondary",
+      "onSurface",
+      "onSurfaceVariant",
+      "outline",
+      "outlineVariant",
+      "primary",
+      "secondary",
+      "surface",
+      "surfaceVariant"
+    ],
+    "design_mapped_slots": 48,
+    "intent_only_slots": 34,
+    "unmapped_slots": 0,
+    "note": "区分“设计 48 角色映射”与“当前 Theme.kt 仅构造实参 14 个”：未实施 App 本无新接线，不给已装 API 装依赖；具体编译/运行接线留实现门。Fixed 族当前无组件消费，仍给显式候选映射。"
+  },
+  "validation": {
+    "summary": {
+      "rows_total": 154,
+      "dedup_combinations": 104,
+      "dedup_redundant_rows": 50,
+      "target_gate": 134,
+      "target_gate_fail": 0,
+      "target_gate_fail_ids": [],
+      "integration_simulation": 16,
+      "integration_simulation_fail": 12,
+      "integration_simulation_fail_ids": [
+        "L-DRAG-occ-sim-1",
+        "L-DRAG-occ-sim-2",
+        "L-DRAG-occ-sim-3",
+        "L-DRAG-occ-sim-4",
+        "L-DRAG-occ-sim-5",
+        "L-DRAG-occ-sim-6",
+        "L-DRAG-occ-sim-7",
+        "D-DRAG-occ-sim-2",
+        "D-DRAG-occ-sim-3",
+        "D-DRAG-occ-sim-4",
+        "D-DRAG-occ-sim-6",
+        "D-DRAG-occ-sim-7"
+      ],
+      "info": 2,
+      "prohibited": 2,
+      "course_cells": 16,
+      "course_roles": 32,
+      "nowline_grounds": 24,
+      "state_cues": 21,
+      "open_boundaries": 4,
+      "sum_check": 154,
+      "necessary_boundary_pairs": 74,
+      "field_state_element_pairs": 36,
+      "detail_points": 16,
+      "palette_swatch_choices": 16,
+      "coverage_old_obligations": 212,
+      "m3_listed_pairs": 50
+    },
+    "m3_pairs": {
+      "light": {
+        "base_text_fail": [],
+        "fixed_text_fail": [],
+        "mapped": 48,
+        "role_set_equals_parent": true
+      },
+      "dark": {
+        "base_text_fail": [],
+        "fixed_text_fail": [],
+        "mapped": 48,
+        "role_set_equals_parent": true
+      }
+    },
+    "course_needs_edge_any_ground": {
+      "light": 7,
+      "dark": 3
+    },
+    "nowline_needs_casing": {
+      "light": 2,
+      "dark": 6
+    }
+  },
+  "derived_from": "global-design-final: read-only minimal correction, no palette redesign"
+}

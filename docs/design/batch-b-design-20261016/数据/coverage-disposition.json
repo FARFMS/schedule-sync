@@ -1,0 +1,4631 @@
+{
+  "source": "global-design-r1-review-recovery/evidence/coverage_semantic_disposition.json",
+  "total": 212,
+  "input_categories": {
+    "same_pair_only": 133,
+    "dominated_text": 10,
+    "boundary_numbers_recoverable_but_consumer_assignment_missing": 52,
+    "moved_or_role_not_exercised": 5,
+    "replacement_button": 5,
+    "dominated_numeric_not_separate_consumer": 2,
+    "rejected_alternative": 1,
+    "moved_numeric_only": 2,
+    "intentional_replacement": 2
+  },
+  "categories": {
+    "retained_semantic": 120,
+    "dominated_subtle": 10,
+    "restored_boundary": 52,
+    "intentional_button_replacement": 8,
+    "role_reassignment": 4,
+    "reserved_not_consumed": 4,
+    "moved_m3": 4,
+    "dominated_graphic": 2,
+    "rejected_alternative": 2,
+    "intentional_switch_replacement": 2,
+    "dialog_explicit_contract": 2,
+    "intentional_card_replacement": 2
+  },
+  "rows": [
+    {
+      "old_id": "L-N-textPrimary-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textPrimary on bgPage",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textPrimary on bgPage",
+      "ground": "bgPage",
+      "fg_role": "textPrimary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textPrimary-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-N-textSecondary-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textSecondary on bgPage",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textSecondary on bgPage",
+      "ground": "bgPage",
+      "fg_role": "textSecondary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textSecondary-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-N-textTertiary-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textTertiary on bgPage",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textTertiary on bgPage",
+      "ground": "bgPage",
+      "fg_role": "textTertiary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textTertiary-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-N-textPrimary-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textPrimary on bgCard",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textPrimary on bgCard",
+      "ground": "bgCard",
+      "fg_role": "textPrimary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textPrimary-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-N-textSecondary-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textSecondary on bgCard",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textSecondary on bgCard",
+      "ground": "bgCard",
+      "fg_role": "textSecondary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textSecondary-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-N-textTertiary-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textTertiary on bgCard",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textTertiary on bgCard",
+      "ground": "bgCard",
+      "fg_role": "textTertiary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textTertiary-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-N-textPrimary-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textPrimary on bgCell",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textPrimary on bgCell",
+      "ground": "bgCell",
+      "fg_role": "textPrimary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textPrimary-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-N-textSecondary-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textSecondary on bgCell",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textSecondary on bgCell",
+      "ground": "bgCell",
+      "fg_role": "textSecondary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textSecondary-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-N-textTertiary-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textTertiary on bgCell",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textTertiary on bgCell",
+      "ground": "bgCell",
+      "fg_role": "textTertiary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textTertiary-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-N-textPrimary-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textPrimary on bgChip",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textPrimary on bgChip",
+      "ground": "bgChip",
+      "fg_role": "textPrimary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textPrimary-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-N-textSecondary-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textSecondary on bgChip",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textSecondary on bgChip",
+      "ground": "bgChip",
+      "fg_role": "textSecondary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textSecondary-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-N-textTertiary-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textTertiary on bgChip",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "light",
+      "state": "textTertiary on bgChip",
+      "ground": "bgChip",
+      "fg_role": "textTertiary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textTertiary-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-infoText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "infoText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "theme": "light",
+      "state": "infoText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "infoText",
+      "consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-infoText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-infoText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "infoText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "theme": "light",
+      "state": "infoText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "infoText",
+      "consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-infoText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-infoText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "infoText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "theme": "light",
+      "state": "infoText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "infoText",
+      "consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-infoText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-infoText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "infoText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "theme": "light",
+      "state": "infoText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "infoText",
+      "consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-infoText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-activeText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "activeText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "theme": "light",
+      "state": "activeText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "activeText",
+      "consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-activeText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-activeText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "activeText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "theme": "light",
+      "state": "activeText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "activeText",
+      "consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-activeText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-activeText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "activeText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "theme": "light",
+      "state": "activeText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "activeText",
+      "consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-activeText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-activeText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "activeText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "theme": "light",
+      "state": "activeText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "activeText",
+      "consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-activeText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-categoryText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "categoryText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "theme": "light",
+      "state": "categoryText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "categoryText",
+      "consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-categoryText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-categoryText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "categoryText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "theme": "light",
+      "state": "categoryText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "categoryText",
+      "consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-categoryText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-categoryText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "categoryText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "theme": "light",
+      "state": "categoryText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "categoryText",
+      "consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-categoryText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-categoryText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "categoryText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "theme": "light",
+      "state": "categoryText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "categoryText",
+      "consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-categoryText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-attentionText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "attentionText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "theme": "light",
+      "state": "attentionText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "attentionText",
+      "consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-attentionText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-attentionText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "attentionText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "theme": "light",
+      "state": "attentionText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "attentionText",
+      "consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-attentionText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-attentionText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "attentionText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "theme": "light",
+      "state": "attentionText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "attentionText",
+      "consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-attentionText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-attentionText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "attentionText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "theme": "light",
+      "state": "attentionText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "attentionText",
+      "consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-attentionText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-warningText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "warningText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "theme": "light",
+      "state": "warningText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "warningText",
+      "consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-warningText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-warningText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "warningText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "theme": "light",
+      "state": "warningText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "warningText",
+      "consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-warningText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-warningText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "warningText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "theme": "light",
+      "state": "warningText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "warningText",
+      "consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-warningText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-warningText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "warningText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "theme": "light",
+      "state": "warningText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "warningText",
+      "consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-warningText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-errorText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "errorText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "theme": "light",
+      "state": "errorText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "errorText",
+      "consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-errorText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-errorText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "errorText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "theme": "light",
+      "state": "errorText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "errorText",
+      "consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-errorText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-errorText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "errorText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "theme": "light",
+      "state": "errorText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "errorText",
+      "consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-errorText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-S-errorText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "errorText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "theme": "light",
+      "state": "errorText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "errorText",
+      "consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-errorText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-SOFT-info",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "infoText on infoSoft",
+      "old_consumer": "组件层 Chip/Badge 位于 infoSoft 底",
+      "theme": "light",
+      "state": "infoText on infoSoft",
+      "ground": "infoSoft",
+      "fg_role": "infoText",
+      "consumer": "组件层 Chip/Badge 位于 infoSoft 底",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-infoText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-SUBTLE-info",
+      "old_input_kind": "dominated_text",
+      "old_component": "语义文字",
+      "old_state": "infoText on infoSubtle",
+      "old_consumer": "组件层软底容器 infoSubtle",
+      "theme": "light",
+      "state": "infoText on infoSubtle",
+      "ground": "infoSubtle",
+      "fg_role": "infoText",
+      "consumer": "组件层软底容器 infoSubtle",
+      "kind": "dominated_subtle",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-infoText-bgChip"
+        }
+      ],
+      "reason": "仅同一族Text在该族Subtle底由bgChip实算支配；不外推Soft。",
+      "proof": {
+        "fgHex": "#164E8C",
+        "old_bgHex": "#F4F9FE",
+        "dominator_bgHex": "#E8EFF8",
+        "old_ratio": 7.9231,
+        "dominator_ratio": 7.2459,
+        "threshold": 4.5
+      }
+    },
+    {
+      "old_id": "L-B-infoSoft",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/标记",
+      "old_state": "infoBorder on infoSoft",
+      "old_consumer": "Chip/Badge 上的小标记/图标",
+      "theme": "light",
+      "state": "infoBorder on infoSoft",
+      "ground": "infoSoft",
+      "fg_role": "infoBorder",
+      "consumer": "Chip/Badge 上的小标记/图标",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-infoBorder-infoSoft"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-SOFT-active",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "activeText on activeSoft",
+      "old_consumer": "组件层 Chip/Badge 位于 activeSoft 底",
+      "theme": "light",
+      "state": "activeText on activeSoft",
+      "ground": "activeSoft",
+      "fg_role": "activeText",
+      "consumer": "组件层 Chip/Badge 位于 activeSoft 底",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-activeText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-SUBTLE-active",
+      "old_input_kind": "dominated_text",
+      "old_component": "语义文字",
+      "old_state": "activeText on activeSubtle",
+      "old_consumer": "组件层软底容器 activeSubtle",
+      "theme": "light",
+      "state": "activeText on activeSubtle",
+      "ground": "activeSubtle",
+      "fg_role": "activeText",
+      "consumer": "组件层软底容器 activeSubtle",
+      "kind": "dominated_subtle",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-activeText-bgChip"
+        }
+      ],
+      "reason": "仅同一族Text在该族Subtle底由bgChip实算支配；不外推Soft。",
+      "proof": {
+        "fgHex": "#1F7A33",
+        "old_bgHex": "#F3FEF7",
+        "dominator_bgHex": "#E8EFF8",
+        "old_ratio": 5.2266,
+        "dominator_ratio": 4.6616,
+        "threshold": 4.5
+      }
+    },
+    {
+      "old_id": "L-B-activeSoft",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/标记",
+      "old_state": "activeBorder on activeSoft",
+      "old_consumer": "Chip/Badge 上的小标记/图标",
+      "theme": "light",
+      "state": "activeBorder on activeSoft",
+      "ground": "activeSoft",
+      "fg_role": "activeBorder",
+      "consumer": "Chip/Badge 上的小标记/图标",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-activeBorder-activeSoft"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-SOFT-category",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "categoryText on categorySoft",
+      "old_consumer": "组件层 Chip/Badge 位于 categorySoft 底",
+      "theme": "light",
+      "state": "categoryText on categorySoft",
+      "ground": "categorySoft",
+      "fg_role": "categoryText",
+      "consumer": "组件层 Chip/Badge 位于 categorySoft 底",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-categoryText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-SUBTLE-category",
+      "old_input_kind": "dominated_text",
+      "old_component": "语义文字",
+      "old_state": "categoryText on categorySubtle",
+      "old_consumer": "组件层软底容器 categorySubtle",
+      "theme": "light",
+      "state": "categoryText on categorySubtle",
+      "ground": "categorySubtle",
+      "fg_role": "categoryText",
+      "consumer": "组件层软底容器 categorySubtle",
+      "kind": "dominated_subtle",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-categoryText-bgChip"
+        }
+      ],
+      "reason": "仅同一族Text在该族Subtle底由bgChip实算支配；不外推Soft。",
+      "proof": {
+        "fgHex": "#3F6A0D",
+        "old_bgHex": "#FAFDF4",
+        "dominator_bgHex": "#E8EFF8",
+        "old_ratio": 6.2283,
+        "dominator_ratio": 5.5305,
+        "threshold": 4.5
+      }
+    },
+    {
+      "old_id": "L-B-categorySoft",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/标记",
+      "old_state": "categoryBorder on categorySoft",
+      "old_consumer": "Chip/Badge 上的小标记/图标",
+      "theme": "light",
+      "state": "categoryBorder on categorySoft",
+      "ground": "categorySoft",
+      "fg_role": "categoryBorder",
+      "consumer": "Chip/Badge 上的小标记/图标",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-categoryBorder-categorySoft"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-SOFT-attention",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "attentionText on attentionSoft",
+      "old_consumer": "组件层 Chip/Badge 位于 attentionSoft 底",
+      "theme": "light",
+      "state": "attentionText on attentionSoft",
+      "ground": "attentionSoft",
+      "fg_role": "attentionText",
+      "consumer": "组件层 Chip/Badge 位于 attentionSoft 底",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-attentionText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-SUBTLE-attention",
+      "old_input_kind": "dominated_text",
+      "old_component": "语义文字",
+      "old_state": "attentionText on attentionSubtle",
+      "old_consumer": "组件层软底容器 attentionSubtle",
+      "theme": "light",
+      "state": "attentionText on attentionSubtle",
+      "ground": "attentionSubtle",
+      "fg_role": "attentionText",
+      "consumer": "组件层软底容器 attentionSubtle",
+      "kind": "dominated_subtle",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-attentionText-bgChip"
+        }
+      ],
+      "reason": "仅同一族Text在该族Subtle底由bgChip实算支配；不外推Soft。",
+      "proof": {
+        "fgHex": "#A8431A",
+        "old_bgHex": "#FEF8F4",
+        "dominator_bgHex": "#E8EFF8",
+        "old_ratio": 5.7275,
+        "dominator_ratio": 5.2066,
+        "threshold": 4.5
+      }
+    },
+    {
+      "old_id": "L-B-attentionSoft",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/标记",
+      "old_state": "attentionBorder on attentionSoft",
+      "old_consumer": "Chip/Badge 上的小标记/图标",
+      "theme": "light",
+      "state": "attentionBorder on attentionSoft",
+      "ground": "attentionSoft",
+      "fg_role": "attentionBorder",
+      "consumer": "Chip/Badge 上的小标记/图标",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-attentionBorder-attentionSoft"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-SOFT-warning",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "warningText on warningSoft",
+      "old_consumer": "组件层 Chip/Badge 位于 warningSoft 底",
+      "theme": "light",
+      "state": "warningText on warningSoft",
+      "ground": "warningSoft",
+      "fg_role": "warningText",
+      "consumer": "组件层 Chip/Badge 位于 warningSoft 底",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-warningText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-SUBTLE-warning",
+      "old_input_kind": "dominated_text",
+      "old_component": "语义文字",
+      "old_state": "warningText on warningSubtle",
+      "old_consumer": "组件层软底容器 warningSubtle",
+      "theme": "light",
+      "state": "warningText on warningSubtle",
+      "ground": "warningSubtle",
+      "fg_role": "warningText",
+      "consumer": "组件层软底容器 warningSubtle",
+      "kind": "dominated_subtle",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-warningText-bgChip"
+        }
+      ],
+      "reason": "仅同一族Text在该族Subtle底由bgChip实算支配；不外推Soft。",
+      "proof": {
+        "fgHex": "#7A5A0C",
+        "old_bgHex": "#FFFCF3",
+        "dominator_bgHex": "#E8EFF8",
+        "old_ratio": 6.212,
+        "dominator_ratio": 5.5028,
+        "threshold": 4.5
+      }
+    },
+    {
+      "old_id": "L-B-warningSoft",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/标记",
+      "old_state": "warningBorder on warningSoft",
+      "old_consumer": "Chip/Badge 上的小标记/图标",
+      "theme": "light",
+      "state": "warningBorder on warningSoft",
+      "ground": "warningSoft",
+      "fg_role": "warningBorder",
+      "consumer": "Chip/Badge 上的小标记/图标",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-warningBorder-warningSoft"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-SOFT-error",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "errorText on errorSoft",
+      "old_consumer": "EditPage.kt:289/335/365/409/428 字段错误行内；LoginOverlay.kt:211/242/272/294",
+      "theme": "light",
+      "state": "errorText on errorSoft",
+      "ground": "errorSoft",
+      "fg_role": "errorText",
+      "consumer": "EditPage.kt:289/335/365/409/428 字段错误行内；LoginOverlay.kt:211/242/272/294",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-L-errorText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-FILLON-info",
+      "old_input_kind": "same_pair_only",
+      "old_component": "实底墨",
+      "old_state": "infoOn on infoFill",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "light",
+      "state": "infoOn on infoFill",
+      "ground": "infoFill",
+      "fg_role": "infoOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "intentional_button_replacement",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-BTN-default"
+        }
+      ],
+      "reason": "普通Button唯一primary=infoText/onPrimary，不再用infoFill/infoOn，原色对仅R2课程可能同值不当消费证据。",
+      "proof": null
+    },
+    {
+      "old_id": "L-FILLON-active",
+      "old_input_kind": "moved_or_role_not_exercised",
+      "old_component": "实底墨",
+      "old_state": "activeOn on activeFill",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "light",
+      "state": "activeOn on activeFill",
+      "ground": "activeFill",
+      "fg_role": "activeOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "role_reassignment",
+      "destinations": [
+        {
+          "table": "state_cues",
+          "id": "L-SWITCH-thumb-vs-track"
+        }
+      ],
+      "reason": "原泛Button实底on色归属不成立；普通Button改primary/onPrimary，此对专用于已有Switch checkedThumb/checkedTrack。",
+      "proof": null
+    },
+    {
+      "old_id": "L-FILLON-category",
+      "old_input_kind": "moved_or_role_not_exercised",
+      "old_component": "实底墨",
+      "old_state": "categoryOn on categoryFill",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "light",
+      "state": "categoryOn on categoryFill",
+      "ground": "categoryFill",
+      "fg_role": "categoryOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "reserved_not_consumed",
+      "destinations": [
+        {
+          "table": "tokens",
+          "id": "light.categoryOn"
+        }
+      ],
+      "reason": "categoryOn/warningOn对原fill的角色预留；当前无该实底控件消费者，普通Button已替换primary/onPrimary；不新增控件以凑覆盖。",
+      "proof": null
+    },
+    {
+      "old_id": "L-FILLON-attention",
+      "old_input_kind": "same_pair_only",
+      "old_component": "实底墨",
+      "old_state": "attentionOn on attentionFillStrong",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "light",
+      "state": "attentionOn on attentionFillStrong",
+      "ground": "attentionFillStrong",
+      "fg_role": "attentionOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "role_reassignment",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-BTN-cta"
+        }
+      ],
+      "reason": "关键CTA唯一attention合同，非普通Button；暗attentionFillStrong旧备选不再作普通按钮底。",
+      "proof": null,
+      "target_binding": {
+        "table": "rows",
+        "id": "L-BTN-cta",
+        "foreground_token": "attentionOn",
+        "foreground_hex": "#FFFFFF",
+        "background_token": "attentionFillStrong",
+        "background_hex": "#C15024"
+      }
+    },
+    {
+      "old_id": "L-FILLON-warning",
+      "old_input_kind": "moved_or_role_not_exercised",
+      "old_component": "实底墨",
+      "old_state": "warningOn on warningFill",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "light",
+      "state": "warningOn on warningFill",
+      "ground": "warningFill",
+      "fg_role": "warningOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "reserved_not_consumed",
+      "destinations": [
+        {
+          "table": "tokens",
+          "id": "light.warningOn"
+        }
+      ],
+      "reason": "categoryOn/warningOn对原fill的角色预留；当前无该实底控件消费者，普通Button已替换primary/onPrimary；不新增控件以凑覆盖。",
+      "proof": null
+    },
+    {
+      "old_id": "L-FILLON-error",
+      "old_input_kind": "moved_or_role_not_exercised",
+      "old_component": "实底墨",
+      "old_state": "errorOn on error",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "light",
+      "state": "errorOn on error",
+      "ground": "error",
+      "fg_role": "errorOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "moved_m3",
+      "destinations": [
+        {
+          "table": "m3_pairs",
+          "id": "light.base_pairs.onError/error"
+        }
+      ],
+      "reason": "危险Button消费onError/error；不是原泛Button任意五族。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-outline-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "控件描边",
+      "old_state": "outline on bgPage",
+      "old_consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "theme": "light",
+      "state": "outline on bgPage",
+      "ground": "bgPage",
+      "fg_role": "outline",
+      "consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-outline-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-outline-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "控件描边",
+      "old_state": "outline on bgCard",
+      "old_consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "theme": "light",
+      "state": "outline on bgCard",
+      "ground": "bgCard",
+      "fg_role": "outline",
+      "consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-outline-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-outline-bgCell",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "控件描边",
+      "old_state": "outline on bgCell",
+      "old_consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "theme": "light",
+      "state": "outline on bgCell",
+      "ground": "bgCell",
+      "fg_role": "outline",
+      "consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-outline-bgCell"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-outline-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "控件描边",
+      "old_state": "outline on bgChip",
+      "old_consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "theme": "light",
+      "state": "outline on bgChip",
+      "ground": "bgChip",
+      "fg_role": "outline",
+      "consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-outline-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-outlineStrong-page",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "控件描边",
+      "old_state": "outlineStrong on bgPage",
+      "old_consumer": "组件层强描边角色",
+      "theme": "light",
+      "state": "outlineStrong on bgPage",
+      "ground": "bgPage",
+      "fg_role": "outlineStrong",
+      "consumer": "组件层强描边角色",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-outlineStrong-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-infoBorder-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "infoBorder on bgPage",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "infoBorder on bgPage",
+      "ground": "bgPage",
+      "fg_role": "infoBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-infoBorder-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-infoBorder-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "infoBorder on bgCard",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "infoBorder on bgCard",
+      "ground": "bgCard",
+      "fg_role": "infoBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-infoBorder-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-infoBorder-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "infoBorder on bgChip",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "infoBorder on bgChip",
+      "ground": "bgChip",
+      "fg_role": "infoBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-infoBorder-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-activeBorder-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "activeBorder on bgPage",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "activeBorder on bgPage",
+      "ground": "bgPage",
+      "fg_role": "activeBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-activeBorder-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-activeBorder-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "activeBorder on bgCard",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "activeBorder on bgCard",
+      "ground": "bgCard",
+      "fg_role": "activeBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-activeBorder-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-activeBorder-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "activeBorder on bgChip",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "activeBorder on bgChip",
+      "ground": "bgChip",
+      "fg_role": "activeBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-activeBorder-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-categoryBorder-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "categoryBorder on bgPage",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "categoryBorder on bgPage",
+      "ground": "bgPage",
+      "fg_role": "categoryBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-categoryBorder-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-categoryBorder-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "categoryBorder on bgCard",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "categoryBorder on bgCard",
+      "ground": "bgCard",
+      "fg_role": "categoryBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-categoryBorder-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-categoryBorder-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "categoryBorder on bgChip",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "categoryBorder on bgChip",
+      "ground": "bgChip",
+      "fg_role": "categoryBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-categoryBorder-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-attentionBorder-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "attentionBorder on bgPage",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "attentionBorder on bgPage",
+      "ground": "bgPage",
+      "fg_role": "attentionBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-attentionBorder-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-attentionBorder-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "attentionBorder on bgCard",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "attentionBorder on bgCard",
+      "ground": "bgCard",
+      "fg_role": "attentionBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-attentionBorder-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-attentionBorder-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "attentionBorder on bgChip",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "attentionBorder on bgChip",
+      "ground": "bgChip",
+      "fg_role": "attentionBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-attentionBorder-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-warningBorder-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "warningBorder on bgPage",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "warningBorder on bgPage",
+      "ground": "bgPage",
+      "fg_role": "warningBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-warningBorder-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-warningBorder-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "warningBorder on bgCard",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "warningBorder on bgCard",
+      "ground": "bgCard",
+      "fg_role": "warningBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-warningBorder-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-warningBorder-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "warningBorder on bgChip",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "light",
+      "state": "warningBorder on bgChip",
+      "ground": "bgChip",
+      "fg_role": "warningBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-warningBorder-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-B-focusRing-page",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "焦点环",
+      "old_state": "focusRing on bgPage",
+      "old_consumer": "组件层 Field focus ring",
+      "theme": "light",
+      "state": "focusRing on bgPage",
+      "ground": "bgPage",
+      "fg_role": "focusRing",
+      "consumer": "组件层 Field focus ring",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-light-focusRing-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textPrimary-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textPrimary on bgPage",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textPrimary on bgPage",
+      "ground": "bgPage",
+      "fg_role": "textPrimary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textPrimary-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textSecondary-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textSecondary on bgPage",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textSecondary on bgPage",
+      "ground": "bgPage",
+      "fg_role": "textSecondary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textSecondary-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textTertiary-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textTertiary on bgPage",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textTertiary on bgPage",
+      "ground": "bgPage",
+      "fg_role": "textTertiary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textTertiary-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textPrimary-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textPrimary on bgCard",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textPrimary on bgCard",
+      "ground": "bgCard",
+      "fg_role": "textPrimary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textPrimary-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textSecondary-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textSecondary on bgCard",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textSecondary on bgCard",
+      "ground": "bgCard",
+      "fg_role": "textSecondary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textSecondary-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textTertiary-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textTertiary on bgCard",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textTertiary on bgCard",
+      "ground": "bgCard",
+      "fg_role": "textTertiary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textTertiary-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textPrimary-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textPrimary on bgCell",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textPrimary on bgCell",
+      "ground": "bgCell",
+      "fg_role": "textPrimary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textPrimary-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textSecondary-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textSecondary on bgCell",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textSecondary on bgCell",
+      "ground": "bgCell",
+      "fg_role": "textSecondary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textSecondary-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textTertiary-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textTertiary on bgCell",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textTertiary on bgCell",
+      "ground": "bgCell",
+      "fg_role": "textTertiary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textTertiary-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textPrimary-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textPrimary on bgChip",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textPrimary on bgChip",
+      "ground": "bgChip",
+      "fg_role": "textPrimary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textPrimary-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textSecondary-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textSecondary on bgChip",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textSecondary on bgChip",
+      "ground": "bgChip",
+      "fg_role": "textSecondary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textSecondary-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-N-textTertiary-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "中性文字",
+      "old_state": "textTertiary on bgChip",
+      "old_consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "theme": "dark",
+      "state": "textTertiary on bgChip",
+      "ground": "bgChip",
+      "fg_role": "textTertiary",
+      "consumer": "WeekGrid.kt:324/333 时间列/列头；FreePageImpl.kt:93/104 段标题/课名；MainScreen.kt:441 页签未选中；SchedulePageImpl.kt:420/853；SettingsPageImpl.kt:256/304/356",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textTertiary-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-infoText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "infoText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "theme": "dark",
+      "state": "infoText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "infoText",
+      "consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-infoText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-infoText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "infoText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "theme": "dark",
+      "state": "infoText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "infoText",
+      "consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-infoText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-infoText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "infoText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "theme": "dark",
+      "state": "infoText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "infoText",
+      "consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-infoText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-infoText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "infoText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "theme": "dark",
+      "state": "infoText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "infoText",
+      "consumer": "组件层 Chip/Badge/提示行；infoText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-infoText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-activeText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "activeText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "theme": "dark",
+      "state": "activeText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "activeText",
+      "consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-activeText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-activeText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "activeText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "theme": "dark",
+      "state": "activeText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "activeText",
+      "consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-activeText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-activeText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "activeText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "theme": "dark",
+      "state": "activeText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "activeText",
+      "consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-activeText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-activeText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "activeText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "theme": "dark",
+      "state": "activeText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "activeText",
+      "consumer": "组件层 Chip/Badge/提示行；activeText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-activeText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-categoryText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "categoryText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "theme": "dark",
+      "state": "categoryText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "categoryText",
+      "consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-categoryText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-categoryText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "categoryText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "theme": "dark",
+      "state": "categoryText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "categoryText",
+      "consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-categoryText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-categoryText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "categoryText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "theme": "dark",
+      "state": "categoryText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "categoryText",
+      "consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-categoryText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-categoryText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "categoryText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "theme": "dark",
+      "state": "categoryText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "categoryText",
+      "consumer": "组件层 Chip/Badge/提示行；categoryText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-categoryText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-attentionText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "attentionText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "theme": "dark",
+      "state": "attentionText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "attentionText",
+      "consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-attentionText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-attentionText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "attentionText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "theme": "dark",
+      "state": "attentionText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "attentionText",
+      "consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-attentionText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-attentionText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "attentionText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "theme": "dark",
+      "state": "attentionText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "attentionText",
+      "consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-attentionText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-attentionText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "attentionText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "theme": "dark",
+      "state": "attentionText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "attentionText",
+      "consumer": "组件层 Chip/Badge/提示行；attentionText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-attentionText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-warningText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "warningText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "theme": "dark",
+      "state": "warningText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "warningText",
+      "consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-warningText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-warningText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "warningText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "theme": "dark",
+      "state": "warningText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "warningText",
+      "consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-warningText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-warningText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "warningText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "theme": "dark",
+      "state": "warningText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "warningText",
+      "consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-warningText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-warningText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "warningText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "theme": "dark",
+      "state": "warningText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "warningText",
+      "consumer": "组件层 Chip/Badge/提示行；warningText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-warningText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-errorText-bgPage",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "errorText on bgPage",
+      "old_consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "theme": "dark",
+      "state": "errorText on bgPage",
+      "ground": "bgPage",
+      "fg_role": "errorText",
+      "consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-errorText-bgPage"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-errorText-bgCard",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "errorText on bgCard",
+      "old_consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "theme": "dark",
+      "state": "errorText on bgCard",
+      "ground": "bgCard",
+      "fg_role": "errorText",
+      "consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-errorText-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-errorText-bgCell",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "errorText on bgCell",
+      "old_consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "theme": "dark",
+      "state": "errorText on bgCell",
+      "ground": "bgCell",
+      "fg_role": "errorText",
+      "consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-errorText-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-S-errorText-bgChip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "errorText on bgChip",
+      "old_consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "theme": "dark",
+      "state": "errorText on bgChip",
+      "ground": "bgChip",
+      "fg_role": "errorText",
+      "consumer": "组件层 Chip/Badge/提示行；errorText 语义角色",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-errorText-bgChip"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-SOFT-info",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "infoText on infoSoft",
+      "old_consumer": "组件层 Chip/Badge 位于 infoSoft 底",
+      "theme": "dark",
+      "state": "infoText on infoSoft",
+      "ground": "infoSoft",
+      "fg_role": "infoText",
+      "consumer": "组件层 Chip/Badge 位于 infoSoft 底",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-infoText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-SUBTLE-info",
+      "old_input_kind": "dominated_text",
+      "old_component": "语义文字",
+      "old_state": "infoText on infoSubtle",
+      "old_consumer": "组件层软底容器 infoSubtle",
+      "theme": "dark",
+      "state": "infoText on infoSubtle",
+      "ground": "infoSubtle",
+      "fg_role": "infoText",
+      "consumer": "组件层软底容器 infoSubtle",
+      "kind": "dominated_subtle",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-infoText-bgChip"
+        }
+      ],
+      "reason": "仅同一族Text在该族Subtle底由bgChip实算支配；不外推Soft。",
+      "proof": {
+        "fgHex": "#A9C6D6",
+        "old_bgHex": "#17314C",
+        "dominator_bgHex": "#223E5C",
+        "old_ratio": 7.4271,
+        "dominator_ratio": 6.1392,
+        "threshold": 4.5
+      }
+    },
+    {
+      "old_id": "D-B-infoSoft",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/标记",
+      "old_state": "infoBorder on infoSoft",
+      "old_consumer": "Chip/Badge 上的小标记/图标",
+      "theme": "dark",
+      "state": "infoBorder on infoSoft",
+      "ground": "infoSoft",
+      "fg_role": "infoBorder",
+      "consumer": "Chip/Badge 上的小标记/图标",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-infoBorder-infoSoft"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-SOFT-active",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "activeText on activeSoft",
+      "old_consumer": "组件层 Chip/Badge 位于 activeSoft 底",
+      "theme": "dark",
+      "state": "activeText on activeSoft",
+      "ground": "activeSoft",
+      "fg_role": "activeText",
+      "consumer": "组件层 Chip/Badge 位于 activeSoft 底",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-activeText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-SUBTLE-active",
+      "old_input_kind": "dominated_text",
+      "old_component": "语义文字",
+      "old_state": "activeText on activeSubtle",
+      "old_consumer": "组件层软底容器 activeSubtle",
+      "theme": "dark",
+      "state": "activeText on activeSubtle",
+      "ground": "activeSubtle",
+      "fg_role": "activeText",
+      "consumer": "组件层软底容器 activeSubtle",
+      "kind": "dominated_subtle",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-activeText-bgChip"
+        }
+      ],
+      "reason": "仅同一族Text在该族Subtle底由bgChip实算支配；不外推Soft。",
+      "proof": {
+        "fgHex": "#F8EBE3",
+        "old_bgHex": "#1F3550",
+        "dominator_bgHex": "#223E5C",
+        "old_ratio": 10.6834,
+        "dominator_ratio": 9.4077,
+        "threshold": 4.5
+      }
+    },
+    {
+      "old_id": "D-B-activeSoft",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/标记",
+      "old_state": "activeBorder on activeSoft",
+      "old_consumer": "Chip/Badge 上的小标记/图标",
+      "theme": "dark",
+      "state": "activeBorder on activeSoft",
+      "ground": "activeSoft",
+      "fg_role": "activeBorder",
+      "consumer": "Chip/Badge 上的小标记/图标",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-activeBorder-activeSoft"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-SOFT-category",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "categoryText on categorySoft",
+      "old_consumer": "组件层 Chip/Badge 位于 categorySoft 底",
+      "theme": "dark",
+      "state": "categoryText on categorySoft",
+      "ground": "categorySoft",
+      "fg_role": "categoryText",
+      "consumer": "组件层 Chip/Badge 位于 categorySoft 底",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-categoryText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-SUBTLE-category",
+      "old_input_kind": "dominated_text",
+      "old_component": "语义文字",
+      "old_state": "categoryText on categorySubtle",
+      "old_consumer": "组件层软底容器 categorySubtle",
+      "theme": "dark",
+      "state": "categoryText on categorySubtle",
+      "ground": "categorySubtle",
+      "fg_role": "categoryText",
+      "consumer": "组件层软底容器 categorySubtle",
+      "kind": "dominated_subtle",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-categoryText-bgChip"
+        }
+      ],
+      "reason": "仅同一族Text在该族Subtle底由bgChip实算支配；不外推Soft。",
+      "proof": {
+        "fgHex": "#BFCACE",
+        "old_bgHex": "#1A3049",
+        "dominator_bgHex": "#223E5C",
+        "old_ratio": 8.0329,
+        "dominator_ratio": 6.5676,
+        "threshold": 4.5
+      }
+    },
+    {
+      "old_id": "D-B-categorySoft",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/标记",
+      "old_state": "categoryBorder on categorySoft",
+      "old_consumer": "Chip/Badge 上的小标记/图标",
+      "theme": "dark",
+      "state": "categoryBorder on categorySoft",
+      "ground": "categorySoft",
+      "fg_role": "categoryBorder",
+      "consumer": "Chip/Badge 上的小标记/图标",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-categoryBorder-categorySoft"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-SOFT-attention",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "attentionText on attentionSoft",
+      "old_consumer": "组件层 Chip/Badge 位于 attentionSoft 底",
+      "theme": "dark",
+      "state": "attentionText on attentionSoft",
+      "ground": "attentionSoft",
+      "fg_role": "attentionText",
+      "consumer": "组件层 Chip/Badge 位于 attentionSoft 底",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-attentionText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-SUBTLE-attention",
+      "old_input_kind": "dominated_text",
+      "old_component": "语义文字",
+      "old_state": "attentionText on attentionSubtle",
+      "old_consumer": "组件层软底容器 attentionSubtle",
+      "theme": "dark",
+      "state": "attentionText on attentionSubtle",
+      "ground": "attentionSubtle",
+      "fg_role": "attentionText",
+      "consumer": "组件层软底容器 attentionSubtle",
+      "kind": "dominated_subtle",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-attentionText-bgChip"
+        }
+      ],
+      "reason": "仅同一族Text在该族Subtle底由bgChip实算支配；不外推Soft。",
+      "proof": {
+        "fgHex": "#F8EBE3",
+        "old_bgHex": "#232829",
+        "dominator_bgHex": "#223E5C",
+        "old_ratio": 12.7817,
+        "dominator_ratio": 9.4077,
+        "threshold": 4.5
+      }
+    },
+    {
+      "old_id": "D-B-attentionSoft",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/标记",
+      "old_state": "attentionBorder on attentionSoft",
+      "old_consumer": "Chip/Badge 上的小标记/图标",
+      "theme": "dark",
+      "state": "attentionBorder on attentionSoft",
+      "ground": "attentionSoft",
+      "fg_role": "attentionBorder",
+      "consumer": "Chip/Badge 上的小标记/图标",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-attentionBorder-attentionSoft"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-SOFT-warning",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "warningText on warningSoft",
+      "old_consumer": "组件层 Chip/Badge 位于 warningSoft 底",
+      "theme": "dark",
+      "state": "warningText on warningSoft",
+      "ground": "warningSoft",
+      "fg_role": "warningText",
+      "consumer": "组件层 Chip/Badge 位于 warningSoft 底",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-warningText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-SUBTLE-warning",
+      "old_input_kind": "dominated_text",
+      "old_component": "语义文字",
+      "old_state": "warningText on warningSubtle",
+      "old_consumer": "组件层软底容器 warningSubtle",
+      "theme": "dark",
+      "state": "warningText on warningSubtle",
+      "ground": "warningSubtle",
+      "fg_role": "warningText",
+      "consumer": "组件层软底容器 warningSubtle",
+      "kind": "dominated_subtle",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-warningText-bgChip"
+        }
+      ],
+      "reason": "仅同一族Text在该族Subtle底由bgChip实算支配；不外推Soft。",
+      "proof": {
+        "fgHex": "#D9D1CE",
+        "old_bgHex": "#232829",
+        "dominator_bgHex": "#223E5C",
+        "old_ratio": 9.9231,
+        "dominator_ratio": 7.3037,
+        "threshold": 4.5
+      }
+    },
+    {
+      "old_id": "D-B-warningSoft",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/标记",
+      "old_state": "warningBorder on warningSoft",
+      "old_consumer": "Chip/Badge 上的小标记/图标",
+      "theme": "dark",
+      "state": "warningBorder on warningSoft",
+      "ground": "warningSoft",
+      "fg_role": "warningBorder",
+      "consumer": "Chip/Badge 上的小标记/图标",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-warningBorder-warningSoft"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-SOFT-error",
+      "old_input_kind": "same_pair_only",
+      "old_component": "语义文字",
+      "old_state": "errorText on errorSoft",
+      "old_consumer": "EditPage.kt:289/335/365/409/428 字段错误行内；LoginOverlay.kt:211/242/272/294",
+      "theme": "dark",
+      "state": "errorText on errorSoft",
+      "ground": "errorSoft",
+      "fg_role": "errorText",
+      "consumer": "EditPage.kt:289/335/365/409/428 字段错误行内；LoginOverlay.kt:211/242/272/294",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "S-D-errorText-soft"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-FILLON-info",
+      "old_input_kind": "same_pair_only",
+      "old_component": "实底墨",
+      "old_state": "infoOn on infoFill",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "dark",
+      "state": "infoOn on infoFill",
+      "ground": "infoFill",
+      "fg_role": "infoOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "intentional_button_replacement",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-BTN-default"
+        }
+      ],
+      "reason": "普通Button唯一primary=infoText/onPrimary，不再用infoFill/infoOn，原色对仅R2课程可能同值不当消费证据。",
+      "proof": null
+    },
+    {
+      "old_id": "D-FILLON-active",
+      "old_input_kind": "same_pair_only",
+      "old_component": "实底墨",
+      "old_state": "activeOn on activeFill",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "dark",
+      "state": "activeOn on activeFill",
+      "ground": "activeFill",
+      "fg_role": "activeOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "role_reassignment",
+      "destinations": [
+        {
+          "table": "state_cues",
+          "id": "D-SWITCH-thumb-vs-track"
+        }
+      ],
+      "reason": "原泛Button实底on色归属不成立；普通Button改primary/onPrimary，此对专用于已有Switch checkedThumb/checkedTrack。",
+      "proof": null
+    },
+    {
+      "old_id": "D-FILLON-category",
+      "old_input_kind": "same_pair_only",
+      "old_component": "实底墨",
+      "old_state": "categoryOn on categoryFill",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "dark",
+      "state": "categoryOn on categoryFill",
+      "ground": "categoryFill",
+      "fg_role": "categoryOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "reserved_not_consumed",
+      "destinations": [
+        {
+          "table": "tokens",
+          "id": "dark.categoryOn"
+        }
+      ],
+      "reason": "categoryOn/warningOn对原fill的角色预留；当前无该实底控件消费者，普通Button已替换primary/onPrimary；不新增控件以凑覆盖。",
+      "proof": null
+    },
+    {
+      "old_id": "D-FILLON-attention",
+      "old_input_kind": "same_pair_only",
+      "old_component": "实底墨",
+      "old_state": "attentionOn on attentionFillStrong",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "dark",
+      "state": "attentionOn on attentionFillStrong",
+      "ground": "attentionFillStrong",
+      "fg_role": "attentionOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "role_reassignment",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-BTN-cta"
+        }
+      ],
+      "reason": "关键CTA唯一attention合同，非普通Button；暗attentionFillStrong旧备选不再作普通按钮底。",
+      "proof": null,
+      "target_binding": {
+        "table": "rows",
+        "id": "D-BTN-cta",
+        "foreground_token": "attentionOn",
+        "foreground_hex": "#0C213C",
+        "background_token": "attentionFill",
+        "background_hex": "#F8EBE3"
+      }
+    },
+    {
+      "old_id": "D-FILLON-warning",
+      "old_input_kind": "same_pair_only",
+      "old_component": "实底墨",
+      "old_state": "warningOn on warningFill",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "dark",
+      "state": "warningOn on warningFill",
+      "ground": "warningFill",
+      "fg_role": "warningOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "reserved_not_consumed",
+      "destinations": [
+        {
+          "table": "tokens",
+          "id": "dark.warningOn"
+        }
+      ],
+      "reason": "categoryOn/warningOn对原fill的角色预留；当前无该实底控件消费者，普通Button已替换primary/onPrimary；不新增控件以凑覆盖。",
+      "proof": null
+    },
+    {
+      "old_id": "D-FILLON-error",
+      "old_input_kind": "moved_or_role_not_exercised",
+      "old_component": "实底墨",
+      "old_state": "errorOn on error",
+      "old_consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "theme": "dark",
+      "state": "errorOn on error",
+      "ground": "error",
+      "fg_role": "errorOn",
+      "consumer": "LoginOverlay.kt:350 提交按钮底(primary)；SettingsPageImpl.kt:136 Button 默认 primary",
+      "kind": "moved_m3",
+      "destinations": [
+        {
+          "table": "m3_pairs",
+          "id": "dark.base_pairs.onError/error"
+        }
+      ],
+      "reason": "危险Button消费onError/error；不是原泛Button任意五族。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-outline-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "控件描边",
+      "old_state": "outline on bgPage",
+      "old_consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "theme": "dark",
+      "state": "outline on bgPage",
+      "ground": "bgPage",
+      "fg_role": "outline",
+      "consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-outline-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-outline-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "控件描边",
+      "old_state": "outline on bgCard",
+      "old_consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "theme": "dark",
+      "state": "outline on bgCard",
+      "ground": "bgCard",
+      "fg_role": "outline",
+      "consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-outline-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-outline-bgCell",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "控件描边",
+      "old_state": "outline on bgCell",
+      "old_consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "theme": "dark",
+      "state": "outline on bgCell",
+      "ground": "bgCell",
+      "fg_role": "outline",
+      "consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-outline-bgCell"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-outline-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "控件描边",
+      "old_state": "outline on bgChip",
+      "old_consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "theme": "dark",
+      "state": "outline on bgChip",
+      "ground": "bgChip",
+      "fg_role": "outline",
+      "consumer": "组件层控件描边（Field 默认见 m3_slots，Material 内部假设）",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-outline-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-outlineStrong-page",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "控件描边",
+      "old_state": "outlineStrong on bgPage",
+      "old_consumer": "组件层强描边角色",
+      "theme": "dark",
+      "state": "outlineStrong on bgPage",
+      "ground": "bgPage",
+      "fg_role": "outlineStrong",
+      "consumer": "组件层强描边角色",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-outlineStrong-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-infoBorder-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "infoBorder on bgPage",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "infoBorder on bgPage",
+      "ground": "bgPage",
+      "fg_role": "infoBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-infoBorder-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-infoBorder-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "infoBorder on bgCard",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "infoBorder on bgCard",
+      "ground": "bgCard",
+      "fg_role": "infoBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-infoBorder-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-infoBorder-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "infoBorder on bgChip",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "infoBorder on bgChip",
+      "ground": "bgChip",
+      "fg_role": "infoBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-infoBorder-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-activeBorder-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "activeBorder on bgPage",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "activeBorder on bgPage",
+      "ground": "bgPage",
+      "fg_role": "activeBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-activeBorder-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-activeBorder-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "activeBorder on bgCard",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "activeBorder on bgCard",
+      "ground": "bgCard",
+      "fg_role": "activeBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-activeBorder-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-activeBorder-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "activeBorder on bgChip",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "activeBorder on bgChip",
+      "ground": "bgChip",
+      "fg_role": "activeBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-activeBorder-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-categoryBorder-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "categoryBorder on bgPage",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "categoryBorder on bgPage",
+      "ground": "bgPage",
+      "fg_role": "categoryBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-categoryBorder-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-categoryBorder-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "categoryBorder on bgCard",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "categoryBorder on bgCard",
+      "ground": "bgCard",
+      "fg_role": "categoryBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-categoryBorder-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-categoryBorder-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "categoryBorder on bgChip",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "categoryBorder on bgChip",
+      "ground": "bgChip",
+      "fg_role": "categoryBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-categoryBorder-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-attentionBorder-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "attentionBorder on bgPage",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "attentionBorder on bgPage",
+      "ground": "bgPage",
+      "fg_role": "attentionBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-attentionBorder-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-attentionBorder-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "attentionBorder on bgCard",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "attentionBorder on bgCard",
+      "ground": "bgCard",
+      "fg_role": "attentionBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-attentionBorder-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-attentionBorder-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "attentionBorder on bgChip",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "attentionBorder on bgChip",
+      "ground": "bgChip",
+      "fg_role": "attentionBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-attentionBorder-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-warningBorder-bgPage",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "warningBorder on bgPage",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "warningBorder on bgPage",
+      "ground": "bgPage",
+      "fg_role": "warningBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-warningBorder-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-warningBorder-bgCard",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "warningBorder on bgCard",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "warningBorder on bgCard",
+      "ground": "bgCard",
+      "fg_role": "warningBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-warningBorder-bgCard"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-warningBorder-bgChip",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "强调描边/焦点",
+      "old_state": "warningBorder on bgChip",
+      "old_consumer": "组件层 Field focus / 选中描边",
+      "theme": "dark",
+      "state": "warningBorder on bgChip",
+      "ground": "bgChip",
+      "fg_role": "warningBorder",
+      "consumer": "组件层 Field focus / 选中描边",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-warningBorder-bgChip"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "D-B-focusRing-page",
+      "old_input_kind": "boundary_numbers_recoverable_but_consumer_assignment_missing",
+      "old_component": "焦点环",
+      "old_state": "focusRing on bgPage",
+      "old_consumer": "组件层 Field focus ring",
+      "theme": "dark",
+      "state": "focusRing on bgPage",
+      "ground": "bgPage",
+      "fg_role": "focusRing",
+      "consumer": "组件层 Field focus ring",
+      "kind": "restored_boundary",
+      "destinations": [
+        {
+          "table": "necessary_boundaries",
+          "id": "BD-dark-focusRing-bgPage"
+        }
+      ],
+      "reason": "必要边界按当前token、旧state/ground与consumer恢复；具体有限角色分派见该行，不能以文字4.5替代。",
+      "proof": null
+    },
+    {
+      "old_id": "L-ST-tab-selected-label",
+      "old_input_kind": "same_pair_only",
+      "old_component": "页签",
+      "old_state": "selected 标签/图标 落胶囊底",
+      "old_consumer": "MainScreen.kt:393/436/441 selectedTint + alpha=0.14",
+      "theme": "light",
+      "state": "selected 标签/图标 落胶囊底",
+      "ground": "胶囊合成底",
+      "fg_role": "infoText(primary)",
+      "consumer": "MainScreen.kt:393/436/441 selectedTint + alpha=0.14",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-TAB-selected-label"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-ST-tab-selected-pressed-label",
+      "old_input_kind": "same_pair_only",
+      "old_component": "页签",
+      "old_state": "selected+按下 标签落合成底",
+      "old_consumer": "MainScreen.kt:410→413 tabPressedOverlay 叠加顺序",
+      "theme": "light",
+      "state": "selected+按下 标签落合成底",
+      "ground": "胶囊+按下合成底",
+      "fg_role": "infoText(primary)",
+      "consumer": "MainScreen.kt:410→413 tabPressedOverlay 叠加顺序",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-TAB-selected-pressed-label"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-ST-tab-inactive-pressed-label",
+      "old_input_kind": "same_pair_only",
+      "old_component": "页签",
+      "old_state": "inactive+按下 标签落合成底",
+      "old_consumer": "MainScreen.kt:413/441/470",
+      "theme": "light",
+      "state": "inactive+按下 标签落合成底",
+      "ground": "按下合成底",
+      "fg_role": "textSecondary",
+      "consumer": "MainScreen.kt:413/441/470",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-TAB-inactive-pressed-label"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-ST-btn-default",
+      "old_input_kind": "replacement_button",
+      "old_component": "登录提交按钮",
+      "old_state": "default 底=primary",
+      "old_consumer": "LoginOverlay.kt:350 containerColor=primary",
+      "theme": "light",
+      "state": "default 底=primary",
+      "ground": "primary",
+      "fg_role": "onPrimary",
+      "consumer": "LoginOverlay.kt:350 containerColor=primary",
+      "kind": "intentional_button_replacement",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-BTN-default"
+        }
+      ],
+      "reason": "普通Button唯一primary=infoText/onPrimary；pressed绑定已存JVM。",
+      "proof": null
+    },
+    {
+      "old_id": "L-ST-btn-pressed",
+      "old_input_kind": "replacement_button",
+      "old_component": "登录提交按钮",
+      "old_state": "pressed 底=lerp(primary,onSurface,0.08)",
+      "old_consumer": "LoginOverlay.kt:350-354",
+      "theme": "light",
+      "state": "pressed 底=lerp(primary,onSurface,0.08)",
+      "ground": "按下合成底",
+      "fg_role": "onPrimary",
+      "consumer": "LoginOverlay.kt:350-354",
+      "kind": "intentional_button_replacement",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-BTN-pressed"
+        }
+      ],
+      "reason": "普通Button唯一primary=infoText/onPrimary；pressed绑定已存JVM。",
+      "proof": null
+    },
+    {
+      "old_id": "L-ST-busy-badge",
+      "old_input_kind": "same_pair_only",
+      "old_component": "空闲页徽标",
+      "old_state": "busy 徽标 字落 primary@0.12 底",
+      "old_consumer": "FreePageImpl.kt:115/121 busy 徽标",
+      "theme": "light",
+      "state": "busy 徽标 字落 primary@0.12 底",
+      "ground": "徽标合成底",
+      "fg_role": "infoText(primary)",
+      "consumer": "FreePageImpl.kt:115/121 busy 徽标",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-BUSY-badge"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-ST-busy-dot",
+      "old_input_kind": "dominated_numeric_not_separate_consumer",
+      "old_component": "空闲页圆点",
+      "old_state": "busy 实心点 primary on bgCard",
+      "old_consumer": "FreePageImpl.kt:144 Modifier.background(primary, CircleShape)",
+      "theme": "light",
+      "state": "busy 实心点 primary on bgCard",
+      "ground": "bgCard",
+      "fg_role": "infoText(primary)",
+      "consumer": "FreePageImpl.kt:144 Modifier.background(primary, CircleShape)",
+      "kind": "dominated_graphic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-TEXTBTN-default"
+        }
+      ],
+      "reason": "FreePageImpl.kt:144忙圆点primary/bgCard保持消费者；相同role与底的文字4.5门严格蕴含圆点3门，不宣称它就是TextButton。",
+      "proof": null
+    },
+    {
+      "old_id": "L-ST-splash-placeholder",
+      "old_input_kind": "same_pair_only",
+      "old_component": "开场遮罩",
+      "old_state": "占位块 字落 primary@0.14 叠 bgPage",
+      "old_consumer": "StartupSplash.kt:99/106",
+      "theme": "light",
+      "state": "占位块 字落 primary@0.14 叠 bgPage",
+      "ground": "占位合成底",
+      "fg_role": "infoText(primary)",
+      "consumer": "StartupSplash.kt:99/106",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-SPLASH-placeholder"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-ST-indicator-chip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "指示 chip",
+      "old_state": "textSecondary on bgCell",
+      "old_consumer": "MainScreen.kt:479/486 surfaceVariant/onSurfaceVariant",
+      "theme": "light",
+      "state": "textSecondary on bgCell",
+      "ground": "bgCell",
+      "fg_role": "textSecondary",
+      "consumer": "MainScreen.kt:479/486 surfaceVariant/onSurfaceVariant",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textSecondary-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-ST-tab-selected-label",
+      "old_input_kind": "same_pair_only",
+      "old_component": "页签",
+      "old_state": "selected 标签/图标 落胶囊底",
+      "old_consumer": "MainScreen.kt:393/436/441 selectedTint + alpha=0.14",
+      "theme": "dark",
+      "state": "selected 标签/图标 落胶囊底",
+      "ground": "胶囊合成底",
+      "fg_role": "infoText(primary)",
+      "consumer": "MainScreen.kt:393/436/441 selectedTint + alpha=0.14",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-TAB-selected-label"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-ST-tab-selected-pressed-label",
+      "old_input_kind": "same_pair_only",
+      "old_component": "页签",
+      "old_state": "selected+按下 标签落合成底",
+      "old_consumer": "MainScreen.kt:410→413 tabPressedOverlay 叠加顺序",
+      "theme": "dark",
+      "state": "selected+按下 标签落合成底",
+      "ground": "胶囊+按下合成底",
+      "fg_role": "infoText(primary)",
+      "consumer": "MainScreen.kt:410→413 tabPressedOverlay 叠加顺序",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-TAB-selected-pressed-label"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-ST-tab-inactive-pressed-label",
+      "old_input_kind": "same_pair_only",
+      "old_component": "页签",
+      "old_state": "inactive+按下 标签落合成底",
+      "old_consumer": "MainScreen.kt:413/441/470",
+      "theme": "dark",
+      "state": "inactive+按下 标签落合成底",
+      "ground": "按下合成底",
+      "fg_role": "textSecondary",
+      "consumer": "MainScreen.kt:413/441/470",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-TAB-inactive-pressed-label"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-ST-btn-default",
+      "old_input_kind": "replacement_button",
+      "old_component": "登录提交按钮",
+      "old_state": "default 底=primary",
+      "old_consumer": "LoginOverlay.kt:350 containerColor=primary",
+      "theme": "dark",
+      "state": "default 底=primary",
+      "ground": "primary",
+      "fg_role": "onPrimary",
+      "consumer": "LoginOverlay.kt:350 containerColor=primary",
+      "kind": "intentional_button_replacement",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-BTN-default"
+        }
+      ],
+      "reason": "普通Button唯一primary=infoText/onPrimary；pressed绑定已存JVM。",
+      "proof": null
+    },
+    {
+      "old_id": "D-ST-btn-pressed",
+      "old_input_kind": "same_pair_only",
+      "old_component": "登录提交按钮",
+      "old_state": "pressed 底=lerp(primary,onSurface,0.08)",
+      "old_consumer": "LoginOverlay.kt:350-354",
+      "theme": "dark",
+      "state": "pressed 底=lerp(primary,onSurface,0.08)",
+      "ground": "按下合成底",
+      "fg_role": "onPrimary",
+      "consumer": "LoginOverlay.kt:350-354",
+      "kind": "intentional_button_replacement",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-BTN-pressed"
+        }
+      ],
+      "reason": "普通Button唯一primary=infoText/onPrimary；pressed绑定已存JVM。",
+      "proof": null
+    },
+    {
+      "old_id": "D-ST-busy-badge",
+      "old_input_kind": "same_pair_only",
+      "old_component": "空闲页徽标",
+      "old_state": "busy 徽标 字落 primary@0.12 底",
+      "old_consumer": "FreePageImpl.kt:115/121 busy 徽标",
+      "theme": "dark",
+      "state": "busy 徽标 字落 primary@0.12 底",
+      "ground": "徽标合成底",
+      "fg_role": "infoText(primary)",
+      "consumer": "FreePageImpl.kt:115/121 busy 徽标",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-BUSY-badge"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-ST-busy-dot",
+      "old_input_kind": "dominated_numeric_not_separate_consumer",
+      "old_component": "空闲页圆点",
+      "old_state": "busy 实心点 primary on bgCard",
+      "old_consumer": "FreePageImpl.kt:144 Modifier.background(primary, CircleShape)",
+      "theme": "dark",
+      "state": "busy 实心点 primary on bgCard",
+      "ground": "bgCard",
+      "fg_role": "infoText(primary)",
+      "consumer": "FreePageImpl.kt:144 Modifier.background(primary, CircleShape)",
+      "kind": "dominated_graphic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-TEXTBTN-default"
+        }
+      ],
+      "reason": "FreePageImpl.kt:144忙圆点primary/bgCard保持消费者；相同role与底的文字4.5门严格蕴含圆点3门，不宣称它就是TextButton。",
+      "proof": null
+    },
+    {
+      "old_id": "D-ST-splash-placeholder",
+      "old_input_kind": "same_pair_only",
+      "old_component": "开场遮罩",
+      "old_state": "占位块 字落 primary@0.14 叠 bgPage",
+      "old_consumer": "StartupSplash.kt:99/106",
+      "theme": "dark",
+      "state": "占位块 字落 primary@0.14 叠 bgPage",
+      "ground": "占位合成底",
+      "fg_role": "infoText(primary)",
+      "consumer": "StartupSplash.kt:99/106",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-SPLASH-placeholder"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-ST-indicator-chip",
+      "old_input_kind": "same_pair_only",
+      "old_component": "指示 chip",
+      "old_state": "textSecondary on bgCell",
+      "old_consumer": "MainScreen.kt:479/486 surfaceVariant/onSurfaceVariant",
+      "theme": "dark",
+      "state": "textSecondary on bgCell",
+      "ground": "bgCell",
+      "fg_role": "textSecondary",
+      "consumer": "MainScreen.kt:479/486 surfaceVariant/onSurfaceVariant",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textSecondary-bgCell"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-DRAG-occ-proposed-0",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx0 晴蓝 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "light",
+      "state": "idx0 晴蓝 保 R2 底字",
+      "ground": "晴蓝Fill",
+      "fg_role": "晴蓝Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-0"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-DRAG-occ-proposed-1",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx1 薄荷 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "light",
+      "state": "idx1 薄荷 保 R2 底字",
+      "ground": "薄荷Fill",
+      "fg_role": "薄荷Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-1"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-DRAG-occ-proposed-2",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx2 青柠 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "light",
+      "state": "idx2 青柠 保 R2 底字",
+      "ground": "青柠Fill",
+      "fg_role": "青柠Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-2"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-DRAG-occ-proposed-3",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx3 暖橙 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "light",
+      "state": "idx3 暖橙 保 R2 底字",
+      "ground": "暖橙Fill",
+      "fg_role": "暖橙Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-3"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-DRAG-occ-proposed-4",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx4 金黄 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "light",
+      "state": "idx4 金黄 保 R2 底字",
+      "ground": "金黄Fill",
+      "fg_role": "金黄Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-4"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-DRAG-occ-proposed-5",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx5 晴青 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "light",
+      "state": "idx5 晴青 保 R2 底字",
+      "ground": "晴青Fill",
+      "fg_role": "晴青Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-5"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-DRAG-occ-proposed-6",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx6 柠黄 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "light",
+      "state": "idx6 柠黄 保 R2 底字",
+      "ground": "柠黄Fill",
+      "fg_role": "柠黄Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-6"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-DRAG-occ-proposed-7",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx7 杏橙 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "light",
+      "state": "idx7 杏橙 保 R2 底字",
+      "ground": "杏橙Fill",
+      "fg_role": "杏橙Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-7"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-DRAG-occ-alt",
+      "old_input_kind": "rejected_alternative",
+      "old_component": "课表格·拖动(占用格·替代)",
+      "old_state": "占用格 drag 底 + 文字改 textPrimary",
+      "old_consumer": "替代方案：保留覆盖、仅改拖动期文字色",
+      "theme": "light",
+      "state": "占用格 drag 底 + 文字改 textPrimary",
+      "ground": "drag合成底",
+      "fg_role": "textPrimary",
+      "consumer": "替代方案：保留覆盖、仅改拖动期文字色",
+      "kind": "rejected_alternative",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-0"
+        },
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-1"
+        },
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-2"
+        },
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-3"
+        },
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-4"
+        },
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-5"
+        },
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-6"
+        },
+        {
+          "table": "rows",
+          "id": "L-DRAG-occ-contract-7"
+        }
+      ],
+      "reason": "明确废弃覆盖原课底仅换字的备选；占用格唯一保R2底字+整段轮廓。",
+      "proof": null
+    },
+    {
+      "old_id": "D-DRAG-occ-proposed-0",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx0 藏蓝 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "dark",
+      "state": "idx0 藏蓝 保 R2 底字",
+      "ground": "藏蓝Fill",
+      "fg_role": "藏蓝Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-0"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-DRAG-occ-proposed-1",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx1 石板蓝 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "dark",
+      "state": "idx1 石板蓝 保 R2 底字",
+      "ground": "石板蓝Fill",
+      "fg_role": "石板蓝Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-1"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-DRAG-occ-proposed-2",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx2 钢蓝 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "dark",
+      "state": "idx2 钢蓝 保 R2 底字",
+      "ground": "钢蓝Fill",
+      "fg_role": "钢蓝Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-2"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-DRAG-occ-proposed-3",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx3 雾蓝 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "dark",
+      "state": "idx3 雾蓝 保 R2 底字",
+      "ground": "雾蓝Fill",
+      "fg_role": "雾蓝Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-3"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-DRAG-occ-proposed-4",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx4 暖米白 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "dark",
+      "state": "idx4 暖米白 保 R2 底字",
+      "ground": "暖米白Fill",
+      "fg_role": "暖米白Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-4"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-DRAG-occ-proposed-5",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx5 烟蓝 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "dark",
+      "state": "idx5 烟蓝 保 R2 底字",
+      "ground": "烟蓝Fill",
+      "fg_role": "烟蓝Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-5"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-DRAG-occ-proposed-6",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx6 雾银 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "dark",
+      "state": "idx6 雾银 保 R2 底字",
+      "ground": "雾银Fill",
+      "fg_role": "雾银Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-6"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-DRAG-occ-proposed-7",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·提案)",
+      "old_state": "idx7 暖石灰 保 R2 底字",
+      "old_consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "theme": "dark",
+      "state": "idx7 暖石灰 保 R2 底字",
+      "ground": "暖石灰Fill",
+      "fg_role": "暖石灰Text",
+      "consumer": "提案：when 令占用格保 R2（block!=null 优先）；仅空格用 primary@0.18",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-7"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-DRAG-occ-alt",
+      "old_input_kind": "same_pair_only",
+      "old_component": "课表格·拖动(占用格·替代)",
+      "old_state": "占用格 drag 底 + 文字改 textPrimary",
+      "old_consumer": "替代方案：保留覆盖、仅改拖动期文字色",
+      "theme": "dark",
+      "state": "占用格 drag 底 + 文字改 textPrimary",
+      "ground": "drag合成底",
+      "fg_role": "textPrimary",
+      "consumer": "替代方案：保留覆盖、仅改拖动期文字色",
+      "kind": "rejected_alternative",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-0"
+        },
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-1"
+        },
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-2"
+        },
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-3"
+        },
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-4"
+        },
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-5"
+        },
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-6"
+        },
+        {
+          "table": "rows",
+          "id": "D-DRAG-occ-contract-7"
+        }
+      ],
+      "reason": "明确废弃覆盖原课底仅换字的备选；占用格唯一保R2底字+整段轮廓。",
+      "proof": null
+    },
+    {
+      "old_id": "L-M3-filterchip-selected",
+      "old_input_kind": "same_pair_only",
+      "old_component": "FilterChip(选中)",
+      "old_state": "onSecondaryContainer on secondaryContainer",
+      "old_consumer": "EditPage.kt:327/383/449；SettingsPageImpl.kt:195 默认 FilterChip",
+      "theme": "light",
+      "state": "onSecondaryContainer on secondaryContainer",
+      "ground": "activeSoft",
+      "fg_role": "activeText",
+      "consumer": "EditPage.kt:327/383/449；SettingsPageImpl.kt:195 默认 FilterChip",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-CHIP-selected-label"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-M3-filterchip-unselected",
+      "old_input_kind": "same_pair_only",
+      "old_component": "FilterChip(未选中)",
+      "old_state": "onSurfaceVariant on surface",
+      "old_consumer": "同上",
+      "theme": "light",
+      "state": "onSurfaceVariant on surface",
+      "ground": "bgCard",
+      "fg_role": "textSecondary",
+      "consumer": "同上",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textSecondary-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "L-M3-switch-checked",
+      "old_input_kind": "same_pair_only",
+      "old_component": "Switch(开)",
+      "old_state": "thumb onPrimary on track primary",
+      "old_consumer": "SettingsPageImpl.kt:271 默认 Switch",
+      "theme": "light",
+      "state": "thumb onPrimary on track primary",
+      "ground": "primary",
+      "fg_role": "onPrimary",
+      "consumer": "SettingsPageImpl.kt:271 默认 Switch",
+      "kind": "intentional_switch_replacement",
+      "destinations": [
+        {
+          "table": "state_cues",
+          "id": "L-SWITCH-thumb-vs-track"
+        }
+      ],
+      "reason": "原默认onPrimary/primary替换为activeOn/activeFill，checked边界另列，非Spinner同hex移表。",
+      "proof": null
+    },
+    {
+      "old_id": "L-M3-field-outline",
+      "old_input_kind": "moved_numeric_only",
+      "old_component": "OutlinedTextField(默认)",
+      "old_state": "outline on surface",
+      "old_consumer": "LoginOverlay.kt:197/223；EditPage.kt:278；SettingsPageImpl.kt:209",
+      "theme": "light",
+      "state": "outline on surface",
+      "ground": "bgCard",
+      "fg_role": "outline",
+      "consumer": "LoginOverlay.kt:197/223；EditPage.kt:278；SettingsPageImpl.kt:209",
+      "kind": "moved_m3",
+      "destinations": [
+        {
+          "table": "m3_pairs",
+          "id": "light.graphic_outline_vs_surface"
+        }
+      ],
+      "reason": "surface=bgCard；字段default outline来源及真实调用见component-contracts，焦点/错误另表。",
+      "proof": null
+    },
+    {
+      "old_id": "L-M3-field-focus-label",
+      "old_input_kind": "same_pair_only",
+      "old_component": "OutlinedTextField(聚焦)",
+      "old_state": "primary on surface",
+      "old_consumer": "同上（聚焦态 Material 内部）",
+      "theme": "light",
+      "state": "primary on surface",
+      "ground": "bgCard",
+      "fg_role": "infoText(primary)",
+      "consumer": "同上（聚焦态 Material 内部）",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "field_states",
+          "id": "FIELD-light-focused-label"
+        }
+      ],
+      "reason": "现有OutlinedTextField聚焦label=infoText，明确同role+bgCard，不归按钮同hex。",
+      "proof": null
+    },
+    {
+      "old_id": "L-M3-field-error",
+      "old_input_kind": "same_pair_only",
+      "old_component": "OutlinedTextField(错误)",
+      "old_state": "error on surface",
+      "old_consumer": "LoginOverlay.kt:211/242；EditPage.kt:289",
+      "theme": "light",
+      "state": "error on surface",
+      "ground": "bgCard",
+      "fg_role": "error",
+      "consumer": "LoginOverlay.kt:211/242；EditPage.kt:289",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "field_states",
+          "id": "FIELD-light-error-supportingText"
+        }
+      ],
+      "reason": "现有OutlinedTextField错误文字=errorText，bgCard；error/errorText同值但按错误文字角色绑定。",
+      "proof": null
+    },
+    {
+      "old_id": "L-M3-dialog-body",
+      "old_input_kind": "same_pair_only",
+      "old_component": "AlertDialog",
+      "old_state": "onSurface on surfaceContainerHigh",
+      "old_consumer": "EditPage.kt:503；SettingsPageImpl.kt:311/332 默认 AlertDialog",
+      "theme": "light",
+      "state": "onSurface on surfaceContainerHigh",
+      "ground": "surfaceContainerHigh",
+      "fg_role": "textPrimary",
+      "consumer": "EditPage.kt:503；SettingsPageImpl.kt:311/332 默认 AlertDialog",
+      "kind": "dialog_explicit_contract",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-L-textPrimary-bgCell"
+        }
+      ],
+      "reason": "surfaceContainerHigh=bgCell；旧body数值已存在；当前三个Dialog仅title，无text参数，显式title/body颜色合同，body无消费不新增内容。",
+      "proof": null
+    },
+    {
+      "old_id": "L-M3-card-container",
+      "old_input_kind": "intentional_replacement",
+      "old_component": "AppCard 容器",
+      "old_state": "onSurface on surfaceContainerLow",
+      "old_consumer": "Components.kt:24 Card 默认容器（仅传 elevation）",
+      "theme": "light",
+      "state": "onSurface on surfaceContainerLow",
+      "ground": "surfaceContainerLow",
+      "fg_role": "textPrimary",
+      "consumer": "Components.kt:24 Card 默认容器（仅传 elevation）",
+      "kind": "intentional_card_replacement",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-CARD-text"
+        }
+      ],
+      "reason": "AppCard从M3默认surfaceContainerLow改显式bgCard/textPrimary。",
+      "proof": null
+    },
+    {
+      "old_id": "L-M3-button-default",
+      "old_input_kind": "replacement_button",
+      "old_component": "Button(默认)",
+      "old_state": "onPrimary on primary",
+      "old_consumer": "SettingsPageImpl.kt:136 默认 Button",
+      "theme": "light",
+      "state": "onPrimary on primary",
+      "ground": "primary",
+      "fg_role": "onPrimary",
+      "consumer": "SettingsPageImpl.kt:136 默认 Button",
+      "kind": "intentional_button_replacement",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "L-BTN-default"
+        }
+      ],
+      "reason": "普通Button唯一primary=infoText/onPrimary；pressed绑定已存JVM。",
+      "proof": null
+    },
+    {
+      "old_id": "D-M3-filterchip-selected",
+      "old_input_kind": "same_pair_only",
+      "old_component": "FilterChip(选中)",
+      "old_state": "onSecondaryContainer on secondaryContainer",
+      "old_consumer": "EditPage.kt:327/383/449；SettingsPageImpl.kt:195 默认 FilterChip",
+      "theme": "dark",
+      "state": "onSecondaryContainer on secondaryContainer",
+      "ground": "activeSoft",
+      "fg_role": "activeText",
+      "consumer": "EditPage.kt:327/383/449；SettingsPageImpl.kt:195 默认 FilterChip",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-CHIP-selected-label"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-M3-filterchip-unselected",
+      "old_input_kind": "same_pair_only",
+      "old_component": "FilterChip(未选中)",
+      "old_state": "onSurfaceVariant on surface",
+      "old_consumer": "同上",
+      "theme": "dark",
+      "state": "onSurfaceVariant on surface",
+      "ground": "bgCard",
+      "fg_role": "textSecondary",
+      "consumer": "同上",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textSecondary-bgCard"
+        }
+      ],
+      "reason": "保留相同语义role/state/ground的候选消费；旧consumer作为本目的行显式绑定，不凭hex相同推定消费者等价。",
+      "proof": null
+    },
+    {
+      "old_id": "D-M3-switch-checked",
+      "old_input_kind": "same_pair_only",
+      "old_component": "Switch(开)",
+      "old_state": "thumb onPrimary on track primary",
+      "old_consumer": "SettingsPageImpl.kt:271 默认 Switch",
+      "theme": "dark",
+      "state": "thumb onPrimary on track primary",
+      "ground": "primary",
+      "fg_role": "onPrimary",
+      "consumer": "SettingsPageImpl.kt:271 默认 Switch",
+      "kind": "intentional_switch_replacement",
+      "destinations": [
+        {
+          "table": "state_cues",
+          "id": "D-SWITCH-thumb-vs-track"
+        }
+      ],
+      "reason": "原默认onPrimary/primary替换为activeOn/activeFill，checked边界另列，非Spinner同hex移表。",
+      "proof": null
+    },
+    {
+      "old_id": "D-M3-field-outline",
+      "old_input_kind": "moved_numeric_only",
+      "old_component": "OutlinedTextField(默认)",
+      "old_state": "outline on surface",
+      "old_consumer": "LoginOverlay.kt:197/223；EditPage.kt:278；SettingsPageImpl.kt:209",
+      "theme": "dark",
+      "state": "outline on surface",
+      "ground": "bgCard",
+      "fg_role": "outline",
+      "consumer": "LoginOverlay.kt:197/223；EditPage.kt:278；SettingsPageImpl.kt:209",
+      "kind": "moved_m3",
+      "destinations": [
+        {
+          "table": "m3_pairs",
+          "id": "dark.graphic_outline_vs_surface"
+        }
+      ],
+      "reason": "surface=bgCard；字段default outline来源及真实调用见component-contracts，焦点/错误另表。",
+      "proof": null
+    },
+    {
+      "old_id": "D-M3-field-focus-label",
+      "old_input_kind": "same_pair_only",
+      "old_component": "OutlinedTextField(聚焦)",
+      "old_state": "primary on surface",
+      "old_consumer": "同上（聚焦态 Material 内部）",
+      "theme": "dark",
+      "state": "primary on surface",
+      "ground": "bgCard",
+      "fg_role": "infoText(primary)",
+      "consumer": "同上（聚焦态 Material 内部）",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "field_states",
+          "id": "FIELD-dark-focused-label"
+        }
+      ],
+      "reason": "现有OutlinedTextField聚焦label=infoText，明确同role+bgCard，不归按钮同hex。",
+      "proof": null
+    },
+    {
+      "old_id": "D-M3-field-error",
+      "old_input_kind": "same_pair_only",
+      "old_component": "OutlinedTextField(错误)",
+      "old_state": "error on surface",
+      "old_consumer": "LoginOverlay.kt:211/242；EditPage.kt:289",
+      "theme": "dark",
+      "state": "error on surface",
+      "ground": "bgCard",
+      "fg_role": "error",
+      "consumer": "LoginOverlay.kt:211/242；EditPage.kt:289",
+      "kind": "retained_semantic",
+      "destinations": [
+        {
+          "table": "field_states",
+          "id": "FIELD-dark-error-supportingText"
+        }
+      ],
+      "reason": "现有OutlinedTextField错误文字=errorText，bgCard；error/errorText同值但按错误文字角色绑定。",
+      "proof": null
+    },
+    {
+      "old_id": "D-M3-dialog-body",
+      "old_input_kind": "same_pair_only",
+      "old_component": "AlertDialog",
+      "old_state": "onSurface on surfaceContainerHigh",
+      "old_consumer": "EditPage.kt:503；SettingsPageImpl.kt:311/332 默认 AlertDialog",
+      "theme": "dark",
+      "state": "onSurface on surfaceContainerHigh",
+      "ground": "surfaceContainerHigh",
+      "fg_role": "textPrimary",
+      "consumer": "EditPage.kt:503；SettingsPageImpl.kt:311/332 默认 AlertDialog",
+      "kind": "dialog_explicit_contract",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "N-D-textPrimary-bgCell"
+        }
+      ],
+      "reason": "surfaceContainerHigh=bgCell；旧body数值已存在；当前三个Dialog仅title，无text参数，显式title/body颜色合同，body无消费不新增内容。",
+      "proof": null
+    },
+    {
+      "old_id": "D-M3-card-container",
+      "old_input_kind": "intentional_replacement",
+      "old_component": "AppCard 容器",
+      "old_state": "onSurface on surfaceContainerLow",
+      "old_consumer": "Components.kt:24 Card 默认容器（仅传 elevation）",
+      "theme": "dark",
+      "state": "onSurface on surfaceContainerLow",
+      "ground": "surfaceContainerLow",
+      "fg_role": "textPrimary",
+      "consumer": "Components.kt:24 Card 默认容器（仅传 elevation）",
+      "kind": "intentional_card_replacement",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-CARD-text"
+        }
+      ],
+      "reason": "AppCard从M3默认surfaceContainerLow改显式bgCard/textPrimary。",
+      "proof": null
+    },
+    {
+      "old_id": "D-M3-button-default",
+      "old_input_kind": "replacement_button",
+      "old_component": "Button(默认)",
+      "old_state": "onPrimary on primary",
+      "old_consumer": "SettingsPageImpl.kt:136 默认 Button",
+      "theme": "dark",
+      "state": "onPrimary on primary",
+      "ground": "primary",
+      "fg_role": "onPrimary",
+      "consumer": "SettingsPageImpl.kt:136 默认 Button",
+      "kind": "intentional_button_replacement",
+      "destinations": [
+        {
+          "table": "rows",
+          "id": "D-BTN-default"
+        }
+      ],
+      "reason": "普通Button唯一primary=infoText/onPrimary；pressed绑定已存JVM。",
+      "proof": null
+    }
+  ],
+  "field_semantics": {
+    "old_id/old_component/old_state/old_consumer": "原始义务来源，保持原样",
+    "state/ground/fg_role/consumer": "旧义务的语义标签，不是destination最终前景/背景；禁止据此覆盖当前组件token",
+    "destinations": "当前承载义务的目标；实际fg/bg及色值读目标行与组件合同",
+    "target_binding": "有意角色重分派的明确当前前景/背景（不改历史来源）"
+  }
+}

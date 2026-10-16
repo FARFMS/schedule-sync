@@ -1,0 +1,561 @@
+{
+  "task": "token.validation.summary sync vs current matrix.summary (independent confirm)",
+  "run_local": "2026-10-16 12:00:22",
+  "scope": {
+    "new_domain": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-validated",
+    "old_domain": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final",
+    "seven_files": [
+      "component-contracts.json",
+      "contrast-matrix.json",
+      "coverage-disposition.json",
+      "cue-schema.json",
+      "resolution-map.md",
+      "spec-review-candidate.md",
+      "token-proposal.json"
+    ],
+    "prep": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\controller-verify\\final-design-20261016\\token-summary-preparation.json",
+    "write_scope": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-token-summary-review\\** (only)"
+  },
+  "counts": {
+    "failures": 0,
+    "checks": 21
+  },
+  "checks": [
+    {
+      "id": "A1",
+      "name": "token.validation.summary 与 matrix.summary 规范串全等（值+类型）",
+      "ok": true,
+      "detail": "canon_equal=True"
+    },
+    {
+      "id": "A2",
+      "name": "两summary键序一致",
+      "ok": true,
+      "detail": "keys=23"
+    },
+    {
+      "id": "A3",
+      "name": "两summary Python 深等值",
+      "ok": true,
+      "detail": "==True"
+    },
+    {
+      "id": "B1",
+      "name": "实算 rows_len==154 且 summary.rows_total==154",
+      "ok": true,
+      "detail": "len=154 sum.rows_total=154"
+    },
+    {
+      "id": "B2",
+      "name": "实算 (theme,fgHex,bgHex,threshold) unique==104 且 summary.dedup_combinations==104",
+      "ok": true,
+      "detail": "unique=104 sum.dedup_combinations=104"
+    },
+    {
+      "id": "B3",
+      "name": "实算 冗余==50 且 summary.dedup_redundant_rows==50",
+      "ok": true,
+      "detail": "redundant=50"
+    },
+    {
+      "id": "B4",
+      "name": "state_cues 实算len==21 且 summary.state_cues==21 且 token 同值",
+      "ok": true,
+      "detail": "cues_len=21"
+    },
+    {
+      "id": "C1",
+      "name": "leaf差分全部落在 validation.summary.* 之内",
+      "ok": true,
+      "detail": "changed=3 added=6 removed=0"
+    },
+    {
+      "id": "C2",
+      "name": "旧值变更恰为3键(105→104,49→50,23→21)",
+      "ok": true,
+      "detail": "{\"validation.summary.dedup_combinations\": [105, 104], \"validation.summary.dedup_redundant_rows\": [49, 50], \"validation.summary.state_cues\": [23, 21]}"
+    },
+    {
+      "id": "C3",
+      "name": "新增恰为6个统计键且值一致",
+      "ok": true,
+      "detail": "added={\"validation.summary.coverage_old_obligations\": 212, \"validation.summary.detail_points\": 16, \"validation.summary.field_state_element_pairs\": 36, \"validation.summary.m3_listed_pairs\": 50, \"validation.summary.necessary_boundary_pairs\": 74, \"validation.summary.palette_swatch_choices\": 16} removed=[]"
+    },
+    {
+      "id": "C4",
+      "name": "实际差分与父 token-summary-preparation.json changes 清单逐键一致",
+      "ok": true,
+      "detail": "prep_keys=9 actual=9"
+    },
+    {
+      "id": "D1",
+      "name": "token 除validation外全字段（layers/m3_slots/thresholds/inputs/wiring…）新旧全等",
+      "ok": true,
+      "detail": "canon_equal=True"
+    },
+    {
+      "id": "D2",
+      "name": "validation 除summary外（m3_pairs等4键）新旧全等",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D3",
+      "name": "m3_slots 96项=48light+48dark 且新旧全等",
+      "ok": true,
+      "detail": "{\"len\": 96, \"light\": 48, \"dark\": 48}"
+    },
+    {
+      "id": "D4",
+      "name": "layers 新旧全等",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "E1",
+      "name": "其它6文件新旧逐字节相等（SHA+size）",
+      "ok": true,
+      "detail": "[{\"file\": \"component-contracts.json\", \"size\": 7294, \"sha256\": \"9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c\", \"byte_equal\": true}, {\"file\": \"contrast-matrix.json\", \"size\": 310088, \"sha256\": \"e431d2306e7e4d6f490628f861ef51e503966a50a6ca897641163019cd3ef2d3\", \"byte_equal\": true}, {\"file\": \"coverage-disposition.json\", \"size\": 181775, \"sha256\": \"8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b\", \"byte_equal\": true}, {\"file\": \"cue-schema.json\", \"size\": 1220, \"sha256\": \"0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508\", \"byte_equal\": true}, {\"file\": \"resolution-map.md\", \"size\": 1173, \"sha256\": \"cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554\", \"byte_equal\": true}, {\"file\": \"spec-review-candidate.md\", \"size\": 44252, \"sha256\": \"627540145db12730608eac6530a1f16db6cca3ea0c844eddf4bc05bad556fd81\", \"byte_equal\": true}]"
+    },
+    {
+      "id": "F1",
+      "name": "16件固定输入 SHA/size 对父清单全等",
+      "ok": true,
+      "detail": "ok=16/16"
+    },
+    {
+      "id": "G1",
+      "name": "新域7文件三指标现态数值只能104/50/21（无105/49/23残留）",
+      "ok": true,
+      "detail": "stale_hits=[]"
+    },
+    {
+      "id": "H1",
+      "name": "父 counter_inventory 6处行号/文本现盘一致",
+      "ok": true,
+      "detail": "ok=6/6"
+    },
+    {
+      "id": "I1",
+      "name": "旧域final token保留历史值105/49/23（历史留存，非现态）",
+      "ok": true,
+      "detail": "{\"dedup_combinations\": 105, \"dedup_redundant_rows\": 49, \"state_cues\": 23}"
+    },
+    {
+      "id": "F2",
+      "name": "16件固定输入 进入/退出快照相等（本轮零写入）",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "recompute": {
+    "rows_len": 154,
+    "unique": 104,
+    "redundant": 50,
+    "state_cues_len": 21,
+    "fields_complete": true
+  },
+  "diff": {
+    "changed": [
+      {
+        "path": "validation.summary.dedup_combinations",
+        "old": 105,
+        "new": 104
+      },
+      {
+        "path": "validation.summary.dedup_redundant_rows",
+        "old": 49,
+        "new": 50
+      },
+      {
+        "path": "validation.summary.state_cues",
+        "old": 23,
+        "new": 21
+      }
+    ],
+    "added": [
+      {
+        "path": "validation.summary.coverage_old_obligations",
+        "new": 212
+      },
+      {
+        "path": "validation.summary.detail_points",
+        "new": 16
+      },
+      {
+        "path": "validation.summary.field_state_element_pairs",
+        "new": 36
+      },
+      {
+        "path": "validation.summary.m3_listed_pairs",
+        "new": 50
+      },
+      {
+        "path": "validation.summary.necessary_boundary_pairs",
+        "new": 74
+      },
+      {
+        "path": "validation.summary.palette_swatch_choices",
+        "new": 16
+      }
+    ],
+    "removed": [],
+    "all_within_validation_summary": true
+  },
+  "other_six_files": [
+    {
+      "file": "component-contracts.json",
+      "size": 7294,
+      "sha256": "9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c",
+      "byte_equal": true
+    },
+    {
+      "file": "contrast-matrix.json",
+      "size": 310088,
+      "sha256": "e431d2306e7e4d6f490628f861ef51e503966a50a6ca897641163019cd3ef2d3",
+      "byte_equal": true
+    },
+    {
+      "file": "coverage-disposition.json",
+      "size": 181775,
+      "sha256": "8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b",
+      "byte_equal": true
+    },
+    {
+      "file": "cue-schema.json",
+      "size": 1220,
+      "sha256": "0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508",
+      "byte_equal": true
+    },
+    {
+      "file": "resolution-map.md",
+      "size": 1173,
+      "sha256": "cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554",
+      "byte_equal": true
+    },
+    {
+      "file": "spec-review-candidate.md",
+      "size": 44252,
+      "sha256": "627540145db12730608eac6530a1f16db6cca3ea0c844eddf4bc05bad556fd81",
+      "byte_equal": true
+    }
+  ],
+  "protected_inputs": [
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\spec-review-candidate.md",
+      "size": 44252,
+      "sha256": "627540145db12730608eac6530a1f16db6cca3ea0c844eddf4bc05bad556fd81",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\token-proposal.json",
+      "size": 45904,
+      "sha256": "ab0301b77f01a37f290e4c2ca753541d552f6ae9e01704e0a81ebde2a1bfd09f",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\contrast-matrix.json",
+      "size": 310088,
+      "sha256": "e431d2306e7e4d6f490628f861ef51e503966a50a6ca897641163019cd3ef2d3",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\coverage-disposition.json",
+      "size": 181775,
+      "sha256": "8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\component-contracts.json",
+      "size": 7294,
+      "sha256": "9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\cue-schema.json",
+      "size": 1220,
+      "sha256": "0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-final\\resolution-map.md",
+      "size": 1173,
+      "sha256": "cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-validated\\spec-review-candidate.md",
+      "size": 44252,
+      "sha256": "627540145db12730608eac6530a1f16db6cca3ea0c844eddf4bc05bad556fd81",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-validated\\token-proposal.json",
+      "size": 44826,
+      "sha256": "9624e452dd9c912caf2b0908cc811d2d8b48307c0c1d2ac5be9facbe92cfd07e",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-validated\\contrast-matrix.json",
+      "size": 310088,
+      "sha256": "e431d2306e7e4d6f490628f861ef51e503966a50a6ca897641163019cd3ef2d3",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-validated\\coverage-disposition.json",
+      "size": 181775,
+      "sha256": "8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-validated\\component-contracts.json",
+      "size": 7294,
+      "sha256": "9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-validated\\cue-schema.json",
+      "size": 1220,
+      "sha256": "0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publish-validated\\resolution-map.md",
+      "size": 1173,
+      "sha256": "cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-publication-count-review\\review.md",
+      "size": 3087,
+      "sha256": "99b5adb7e57034bb6722955a9282b6618b60da79b552d67106a0d135d4b58bb0",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    },
+    {
+      "path": "D:\\code\\schedule-sync\\.superpowers\\sdd\\2026-09-29-01-upgrade-wave\\batch-b-visual\\global-design-cta-confirmation-official\\review.md",
+      "size": 9583,
+      "sha256": "e2408bd8491c6de2c23e7461bffe2db55f6ed4514490fcc5b6903b26a093a92b",
+      "size_match": true,
+      "sha_match": true,
+      "mtime_ns_match": true,
+      "ok": true
+    }
+  ],
+  "counter_scan": [
+    {
+      "file": "component-contracts.json",
+      "occurrences": []
+    },
+    {
+      "file": "contrast-matrix.json",
+      "occurrences": [
+        {
+          "line": 6364,
+          "key": "dedup_combinations",
+          "value": 104,
+          "ok": true
+        },
+        {
+          "line": 6365,
+          "key": "dedup_redundant_rows",
+          "value": 50,
+          "ok": true
+        },
+        {
+          "line": 6390,
+          "key": "state_cues",
+          "value": 21,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "file": "coverage-disposition.json",
+      "occurrences": []
+    },
+    {
+      "file": "cue-schema.json",
+      "occurrences": []
+    },
+    {
+      "file": "resolution-map.md",
+      "occurrences": []
+    },
+    {
+      "file": "spec-review-candidate.md",
+      "occurrences": [
+        {
+          "line": 550,
+          "key": "dedup_combinations",
+          "value": 104,
+          "ok": true
+        },
+        {
+          "line": 551,
+          "key": "dedup_redundant_rows",
+          "value": 50,
+          "ok": true
+        },
+        {
+          "line": 576,
+          "key": "state_cues",
+          "value": 21,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "file": "token-proposal.json",
+      "occurrences": [
+        {
+          "line": 1232,
+          "key": "dedup_combinations",
+          "value": 104,
+          "ok": true
+        },
+        {
+          "line": 1233,
+          "key": "dedup_redundant_rows",
+          "value": 50,
+          "ok": true
+        },
+        {
+          "line": 1258,
+          "key": "state_cues",
+          "value": 21,
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "stale_hits": [],
+  "counter_inventory_check": [
+    {
+      "file": "contrast-matrix.json",
+      "line": 6364,
+      "expected": "\"dedup_combinations\": 104,",
+      "got": "\"dedup_combinations\": 104,",
+      "ok": true
+    },
+    {
+      "file": "contrast-matrix.json",
+      "line": 6365,
+      "expected": "\"dedup_redundant_rows\": 50,",
+      "got": "\"dedup_redundant_rows\": 50,",
+      "ok": true
+    },
+    {
+      "file": "spec-review-candidate.md",
+      "line": 550,
+      "expected": "\"dedup_combinations\": 104,",
+      "got": "\"dedup_combinations\": 104,",
+      "ok": true
+    },
+    {
+      "file": "spec-review-candidate.md",
+      "line": 551,
+      "expected": "\"dedup_redundant_rows\": 50,",
+      "got": "\"dedup_redundant_rows\": 50,",
+      "ok": true
+    },
+    {
+      "file": "token-proposal.json",
+      "line": 1232,
+      "expected": "\"dedup_combinations\": 104,",
+      "got": "\"dedup_combinations\": 104,",
+      "ok": true
+    },
+    {
+      "file": "token-proposal.json",
+      "line": 1233,
+      "expected": "\"dedup_redundant_rows\": 50,",
+      "got": "\"dedup_redundant_rows\": 50,",
+      "ok": true
+    }
+  ],
+  "old_domain_history": {
+    "dedup_combinations": 105,
+    "dedup_redundant_rows": 49,
+    "state_cues": 23
+  },
+  "file_hashes": {
+    "new/component-contracts.json": {
+      "size": 7294,
+      "sha256": "9826ec2436ea2d0dd1734db6089ced09f2bb1c58603ca2788704688abeb4562c"
+    },
+    "new/contrast-matrix.json": {
+      "size": 310088,
+      "sha256": "e431d2306e7e4d6f490628f861ef51e503966a50a6ca897641163019cd3ef2d3"
+    },
+    "new/coverage-disposition.json": {
+      "size": 181775,
+      "sha256": "8303ddeebfa9a406126805386e465bc82cb63228e748a878c7c481041644fe6b"
+    },
+    "new/cue-schema.json": {
+      "size": 1220,
+      "sha256": "0e35447c43df7512af335ccb4a5980a2a04033d157157d343f2cad449e4c7508"
+    },
+    "new/resolution-map.md": {
+      "size": 1173,
+      "sha256": "cc59c1bf867341dc8c3c8033ec2b7554106a41c2dca0b718bb01b5afe8f2a554"
+    },
+    "new/spec-review-candidate.md": {
+      "size": 44252,
+      "sha256": "627540145db12730608eac6530a1f16db6cca3ea0c844eddf4bc05bad556fd81"
+    },
+    "new/token-proposal.json": {
+      "size": 44826,
+      "sha256": "9624e452dd9c912caf2b0908cc811d2d8b48307c0c1d2ac5be9facbe92cfd07e"
+    }
+  },
+  "script": {
+    "name": "verify_token_summary_sync.py",
+    "size": 13637,
+    "sha256": "eaee2fb9385a0b8940a0ec50663f969e247133b8dc39b1ae2266dfc8dd1939ee"
+  }
+}

@@ -1,0 +1,475 @@
+{
+  "summary": {
+    "checks_total": 77,
+    "checks_failed": 0,
+    "wcag": {
+      "L": {
+        "computed": 4.729271116212973,
+        "saved": 4.7293,
+        "hexes": [
+          "#FFFFFF",
+          "#C15024"
+        ]
+      },
+      "D": {
+        "computed": 13.850509993722712,
+        "saved": 13.8505,
+        "hexes": [
+          "#0C213C",
+          "#F8EBE3"
+        ]
+      },
+      "symmetry": {
+        "L": {
+          "fg_on_bg": 4.729271116212973,
+          "bg_on_fg": 4.729271116212973,
+          "symmetric": true
+        },
+        "D": {
+          "fg_on_bg": 13.850509993722712,
+          "bg_on_fg": 13.850509993722712,
+          "symmetric": true
+        }
+      }
+    },
+    "fill_first_observation": {
+      "rows": [
+        "L-BTN-default",
+        "L-BTN-danger",
+        "D-BTN-default",
+        "D-BTN-danger"
+      ],
+      "vals": {
+        "L-BTN-default": {
+          "fg": "primary",
+          "fgHex": "#164E8C",
+          "bg": "onPrimary",
+          "bgHex": "#FFFFFF",
+          "ratio": 8.3914
+        },
+        "L-BTN-danger": {
+          "fg": "error",
+          "fgHex": "#D70015",
+          "bg": "onError",
+          "bgHex": "#FFFFFF",
+          "ratio": 5.3843
+        },
+        "D-BTN-default": {
+          "fg": "primary",
+          "fgHex": "#A9C6D6",
+          "bg": "onPrimary",
+          "bgHex": "#0C213C",
+          "ratio": 9.0384
+        },
+        "D-BTN-danger": {
+          "fg": "error",
+          "fgHex": "#FF9188",
+          "bg": "onError",
+          "bgHex": "#0C213C",
+          "ratio": 7.438
+        }
+      }
+    },
+    "eol": {
+      "contrast-matrix.json": {
+        "old_size": 318944,
+        "new_size": 310088,
+        "old_crlf": 9334,
+        "new_crlf": 0
+      },
+      "coverage-disposition.json": {
+        "old_size": 185425,
+        "new_size": 181775,
+        "old_crlf": 4609,
+        "new_crlf": 0
+      }
+    }
+  },
+  "checks": [
+    {
+      "id": "I1.token.layers_found",
+      "ok": true,
+      "detail": "cands=2 light=1 dark=1"
+    },
+    {
+      "id": "I1.token.light_hex",
+      "ok": true,
+      "detail": "attentionOn=#FFFFFF attentionFillStrong=#C15024 attentionFill=#E45F2B"
+    },
+    {
+      "id": "I1.token.dark_hex",
+      "ok": true,
+      "detail": "attentionOn=#0C213C attentionFill=#F8EBE3 attentionFillStrong=#D9D1CE"
+    },
+    {
+      "id": "I1.token.cta_contract_text",
+      "ok": true,
+      "detail": "token-proposal 2_component.AppButton.cta 原文"
+    },
+    {
+      "id": "I1.L.fg_is_attentionOn",
+      "ok": true,
+      "detail": "fg=attentionOn fgHex=#FFFFFF token=#FFFFFF"
+    },
+    {
+      "id": "I1.L.bg_is_attentionFillStrong",
+      "ok": true,
+      "detail": "bg=attentionFillStrong bgHex=#C15024 token=#C15024"
+    },
+    {
+      "id": "I1.D.fg_is_attentionOn",
+      "ok": true,
+      "detail": "fg=attentionOn fgHex=#0C213C token=#0C213C"
+    },
+    {
+      "id": "I1.D.bg_is_attentionFill",
+      "ok": true,
+      "detail": "bg=attentionFill bgHex=#F8EBE3 token=#F8EBE3"
+    },
+    {
+      "id": "I1.L.note",
+      "ok": true,
+      "detail": "文字前景=attentionOn；按钮容器=亮attentionFillStrong/暗attentionFill。只澄清fg/bg方向，颜色与对比比值未改变。"
+    },
+    {
+      "id": "I1.D.note",
+      "ok": true,
+      "detail": "文字前景=attentionOn；按钮容器=亮attentionFillStrong/暗attentionFill。只澄清fg/bg方向，颜色与对比比值未改变。"
+    },
+    {
+      "id": "I1.L.gate_fields",
+      "ok": true,
+      "detail": "thr=4.5 pass=True class=gate scope=target"
+    },
+    {
+      "id": "I1.D.gate_fields",
+      "ok": true,
+      "detail": "thr=4.5 pass=True class=gate scope=target"
+    },
+    {
+      "id": "I1.L.wcag_recompute",
+      "ok": true,
+      "detail": "computed=4.729271 saved=4.7293"
+    },
+    {
+      "id": "I1.D.wcag_recompute",
+      "ok": true,
+      "detail": "computed=13.850510 saved=13.8505"
+    },
+    {
+      "id": "I1.ratio_unchanged_vs_old",
+      "ok": true,
+      "detail": "old L=4.7293 new L=4.7293; old D=13.8505 new D=13.8505"
+    },
+    {
+      "id": "I1.direction.spec_cta_fill_plus_on",
+      "ok": true,
+      "detail": "spec:158 关键CTA 填充+on 原文"
+    },
+    {
+      "id": "I1.direction.spec_btn_foreground_is_on",
+      "ok": true,
+      "detail": "spec:157 普通Button 前景=on 原文"
+    },
+    {
+      "id": "I1.direction.cross_pressed",
+      "ok": true,
+      "detail": "pressed 行 fg=onPrimary（内容色在fg）"
+    },
+    {
+      "id": "I1.direction.cross_chip",
+      "ok": true,
+      "detail": "chip 行 fg=onSecondaryContainer / bg=secondaryContainer"
+    },
+    {
+      "id": "I1.direction.cross_spinner",
+      "ok": true,
+      "detail": "spinner 契约行 fg=onPrimary / bg=button-primary"
+    },
+    {
+      "id": "I1.direction.cross_drag_samepair",
+      "ok": true,
+      "detail": "drag-contract-3 同色对 fg=#FFFFFF(bg侧#C15024)"
+    },
+    {
+      "id": "I2.matrix.row_index_same",
+      "ok": true,
+      "detail": "L 86/86 D 105/105"
+    },
+    {
+      "id": "I2.matrix.diff_paths_exact",
+      "ok": true,
+      "detail": "got=['/rows[105]/bg', '/rows[105]/bgHex', '/rows[105]/fg', '/rows[105]/fgHex', '/rows[105]/note', '/rows[86]/bg', '/rows[86]/bgHex', '/rows[86]/fg', '/rows[86]/fgHex', '/rows[86]/note']"
+    },
+    {
+      "id": "I2.matrix.adds_exact",
+      "ok": true,
+      "detail": "adds=['/coverage_consumers_semantics']"
+    },
+    {
+      "id": "I2.matrix.root_keys_order",
+      "ok": true,
+      "detail": "new root keys=['version', 'status', 'method', 'source_revision', 'source_revision_note', 'thresholds', 'row_schema', 'classes', 'rows', 'course', 'nowline', 'state_cues', 'drag_range_selection', 'open_boundaries', 'm3_pairs', 'claims', 'crosscheck_vs_vr', 'summary', 'derived_from', 'generated_by', 'pressed_source_binding', 'necessary_boundaries', 'field_states', 'detail_dots', 'coverage_consumers_semantics']"
+    },
+    {
+      "id": "I2.matrix.diff_values",
+      "ok": true,
+      "detail": "10 处 diff 值对逐项核对"
+    },
+    {
+      "id": "I2.cov.diff_exact",
+      "ok": true,
+      "detail": "value_diffs=0 adds=['/field_semantics', '/rows[134]/target_binding', '/rows[55]/target_binding'] rems=0"
+    },
+    {
+      "id": "I2.cov.row_index_same",
+      "ok": true,
+      "detail": "L 55/55 D 134/134"
+    },
+    {
+      "id": "I2.cov.target_binding_values",
+      "ok": true,
+      "detail": "bindings+field_semantics 精确相等"
+    },
+    {
+      "id": "I2.cov.binding_matches_rows",
+      "ok": true,
+      "detail": "binding 与矩阵行逐字段闭合"
+    },
+    {
+      "id": "I2.cov.root_keys_order",
+      "ok": true,
+      "detail": "new root keys=['source', 'total', 'input_categories', 'categories', 'rows', 'field_semantics']"
+    },
+    {
+      "id": "I2.cov.count_212",
+      "ok": true,
+      "detail": "old=212 new=212"
+    },
+    {
+      "id": "I2.cov.212_fields_preserved",
+      "ok": true,
+      "detail": "bad_idx=[]"
+    },
+    {
+      "id": "I2.cov.historical_labels_untouched",
+      "ok": true,
+      "detail": "D 旧 Strong 标签未改写"
+    },
+    {
+      "id": "I2.matrix.other_rows_equal",
+      "ok": true,
+      "detail": "bad=[]"
+    },
+    {
+      "id": "I2.five.bytes_equal.spec-review-candidate.md",
+      "ok": true,
+      "detail": "sha old=086cc02579a92632 new=086cc02579a92632"
+    },
+    {
+      "id": "I2.five.recorded.spec-review-candidate.md",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I2.five.bytes_equal.token-proposal.json",
+      "ok": true,
+      "detail": "sha old=ab0301b77f01a37f new=ab0301b77f01a37f"
+    },
+    {
+      "id": "I2.five.recorded.token-proposal.json",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I2.five.bytes_equal.component-contracts.json",
+      "ok": true,
+      "detail": "sha old=9826ec2436ea2d0d new=9826ec2436ea2d0d"
+    },
+    {
+      "id": "I2.five.recorded.component-contracts.json",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I2.five.bytes_equal.cue-schema.json",
+      "ok": true,
+      "detail": "sha old=0e35447c43df7512 new=0e35447c43df7512"
+    },
+    {
+      "id": "I2.five.recorded.cue-schema.json",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I2.five.bytes_equal.resolution-map.md",
+      "ok": true,
+      "detail": "sha old=cc59c1bf867341dc new=cc59c1bf867341dc"
+    },
+    {
+      "id": "I2.five.recorded.resolution-map.md",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I2.two.changed_sha.contrast-matrix.json",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I2.two.changed_sha.coverage-disposition.json",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I2.cov.hex_multiset_delta",
+      "ok": true,
+      "detail": "delta={'#FFFFFF': 1, '#C15024': 1, '#F8EBE3': 1, '#0C213C': 1}"
+    },
+    {
+      "id": "I2.matrix.hex_multiset_equal",
+      "ok": true,
+      "detail": "matrix hex 多重集相等（无调色）"
+    },
+    {
+      "id": "I2.binding_hex_are_token_values",
+      "ok": true,
+      "detail": "4 hex ∈ token 值集合"
+    },
+    {
+      "id": "I2.eol.accounting.contrast-matrix.json",
+      "ok": true,
+      "detail": "old size=318944 crlf=9334 normlen=309610 | new size=310088 crlf=0 normlen=310088"
+    },
+    {
+      "id": "I2.roundtrip.dumps.contrast-matrix.json",
+      "ok": true,
+      "detail": "canonical json.dumps 往返 old=True new=True"
+    },
+    {
+      "id": "I2.textdiff.contrast-matrix.json",
+      "ok": true,
+      "detail": "old_changed=11 new_changed=12"
+    },
+    {
+      "id": "I2.textdiff_adjacency.contrast-matrix.json",
+      "ok": true,
+      "detail": "root 注解悬挂于 rows 后"
+    },
+    {
+      "id": "I2.eol.accounting.coverage-disposition.json",
+      "ok": true,
+      "detail": "old size=185425 crlf=4609 normlen=180816 | new size=181775 crlf=0 normlen=181775"
+    },
+    {
+      "id": "I2.roundtrip.dumps.coverage-disposition.json",
+      "ok": true,
+      "detail": "canonical json.dumps 往返 old=True new=True"
+    },
+    {
+      "id": "I2.textdiff.coverage-disposition.json",
+      "ok": true,
+      "detail": "old_changed=3 new_changed=25"
+    },
+    {
+      "id": "I2.textdiff_adjacency.coverage-disposition.json",
+      "ok": true,
+      "detail": "两块 target_binding 与 field_semantics 就位"
+    },
+    {
+      "id": "I2.triage_matches_actual",
+      "ok": true,
+      "detail": "mismatch=[]"
+    },
+    {
+      "id": "I2.pv_booleans",
+      "ok": true,
+      "detail": "父验证文件四项声明与我独立结果交叉"
+    },
+    {
+      "id": "I3.minor_original_text",
+      "ok": true,
+      "detail": "原审阅 Minor-1 与可选修法（注明 ground 表旧义务底）原文在档"
+    },
+    {
+      "id": "I3.annotation_closes",
+      "ok": true,
+      "detail": "field_semantics 即“注明旧义务来源”"
+    },
+    {
+      "id": "I3.binding_covers_minor_case",
+      "ok": true,
+      "detail": "D 旧 ground=Strong 保留 + 当前绑定=Fill 显式并存"
+    },
+    {
+      "id": "I3.old_strong_not_rewritten",
+      "ok": true,
+      "detail": "历史字段保持"
+    },
+    {
+      "id": "I4.review_sha",
+      "ok": true,
+      "detail": "原 review sha/size 与 triage 记录相等"
+    },
+    {
+      "id": "I4.corrected_unchanged.spec-review-candidate.md",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I4.corrected_unchanged.token-proposal.json",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I4.corrected_unchanged.contrast-matrix.json",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I4.corrected_unchanged.coverage-disposition.json",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I4.corrected_unchanged.component-contracts.json",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I4.corrected_unchanged.cue-schema.json",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I4.corrected_unchanged.resolution-map.md",
+      "ok": true,
+      "detail": "recorded ok"
+    },
+    {
+      "id": "I4.presented_restored_mtime.spec-review-candidate.md",
+      "ok": true,
+      "detail": "mtime_ns=1792114943605959100 vs 1792114943605959100"
+    },
+    {
+      "id": "I4.presented_restored_mtime.token-proposal.json",
+      "ok": true,
+      "detail": "mtime_ns=1792114943594987600 vs 1792114943594987600"
+    },
+    {
+      "id": "I4.presented_restored_mtime.component-contracts.json",
+      "ok": true,
+      "detail": "mtime_ns=1792114943588005600 vs 1792114943588005600"
+    },
+    {
+      "id": "I4.presented_restored_mtime.cue-schema.json",
+      "ok": true,
+      "detail": "mtime_ns=1792114943590031200 vs 1792114943590031200"
+    },
+    {
+      "id": "I4.presented_restored_mtime.resolution-map.md",
+      "ok": true,
+      "detail": "mtime_ns=1792114943605959100 vs 1792114943605959100"
+    }
+  ]
+}

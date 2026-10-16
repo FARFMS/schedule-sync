@@ -1,0 +1,933 @@
+{
+  "note": "A-R1 修正后固定输入模型（离线源码模型，非两端 Kotlin/Room 执行、非真机/像素/性能）",
+  "correction_basis": {
+    "A2_as_run_path": "adjacency-design-refined/evidence/adjacency_state_model.json",
+    "A2_as_run_sha256": "2e23636dfe929363cff8c42cec84b4d02ebe32a4689e3dcad9634c239cf95240",
+    "AR_recompute_path": "adjacency-design-review/evidence/recompute_review.json",
+    "AR_recompute_sha256": "2c34b01f6a24160dc3e3f793266237f6bd5726ad5c37d300412aa6c39d264b85",
+    "algorithm_reused_from": "adjacency-design-refined/scripts/adjacency_state_model.py（仅 import 函数，不调用其 main()）",
+    "self_comparison_detector_reused_from": "adjacency-design-review/scripts/recompute_review.py:detect_self_comparison"
+  },
+  "scenarios": {
+    "NEW_no_neighbor": {
+      "name": "NEW_no_neighbor",
+      "cls": "新建(auto)",
+      "kind": "create(auto)",
+      "fixed_input": {
+        "server_rows": [],
+        "local_rows": [],
+        "self_id": -1,
+        "req": {
+          "colorIndex": null,
+          "day": 2,
+          "ps": 1,
+          "pe": 1,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": 0,
+      "preview": 0,
+      "dual": "both",
+      "server_branch": "create->pick(req.term neighbors)",
+      "preview_branch": "create->pick(excludeSelf)"
+    },
+    "NEW_adjacent_synced": {
+      "name": "NEW_adjacent_synced",
+      "cls": "新建(auto)",
+      "kind": "create(auto)",
+      "fixed_input": {
+        "server_rows": [
+          {
+            "id": 10,
+            "day": 2,
+            "ps": 2,
+            "pe": 2,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "local_rows": [
+          {
+            "id": 10,
+            "day": 2,
+            "ps": 2,
+            "pe": 2,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "self_id": -1,
+        "req": {
+          "colorIndex": null,
+          "day": 2,
+          "ps": 1,
+          "pe": 1,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": 1,
+      "preview": 1,
+      "dual": "both",
+      "server_branch": "create->pick(req.term neighbors)",
+      "preview_branch": "create->pick(excludeSelf)"
+    },
+    "TEMP_CREATE_edit_clear_lock": {
+      "name": "TEMP_CREATE_edit_clear_lock",
+      "cls": "临时CREATE编辑/清锁",
+      "kind": "temp->merge CREATE",
+      "fixed_input": {
+        "server_rows": [],
+        "local_rows": [
+          {
+            "id": -1,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 5,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "self_id": -1,
+        "req": {
+          "colorIndex": null,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": 0,
+      "preview": 0,
+      "dual": "both",
+      "server_branch": "create->pick(req.term neighbors)",
+      "preview_branch": "create->pick(excludeSelf)"
+    },
+    "SYNCED_rename_only": {
+      "name": "SYNCED_rename_only",
+      "cls": "仅改名(未移/未锁)",
+      "kind": "update(auto)",
+      "fixed_input": {
+        "server_rows": [
+          {
+            "id": 11,
+            "day": 3,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 4,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "local_rows": [
+          {
+            "id": 11,
+            "day": 3,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 4,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "self_id": 11,
+        "target_id": 11,
+        "old_row": {
+          "id": 11,
+          "day": 3,
+          "ps": 1,
+          "pe": 1,
+          "colorIndex": 4,
+          "term": "T",
+          "colorLocked": false
+        },
+        "req": {
+          "colorIndex": null,
+          "day": 3,
+          "ps": 1,
+          "pe": 1,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": 4,
+      "preview": 4,
+      "dual": "both",
+      "server_branch": "else->keep",
+      "preview_branch": "else->keep"
+    },
+    "SYNCED_locked_moved": {
+      "name": "SYNCED_locked_moved",
+      "cls": "锁色移动",
+      "kind": "update(auto)",
+      "fixed_input": {
+        "server_rows": [
+          {
+            "id": 12,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 6,
+            "term": "T",
+            "colorLocked": true
+          }
+        ],
+        "local_rows": [
+          {
+            "id": 12,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 6,
+            "term": "T",
+            "colorLocked": true
+          }
+        ],
+        "self_id": 12,
+        "target_id": 12,
+        "old_row": {
+          "id": 12,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "colorIndex": 6,
+          "term": "T",
+          "colorLocked": true
+        },
+        "req": {
+          "colorIndex": null,
+          "day": 2,
+          "ps": 1,
+          "pe": 1,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": 6,
+      "preview": 6,
+      "dual": "both",
+      "server_branch": "oldLocked->keep",
+      "preview_branch": "oldLocked->keep"
+    },
+    "SYNCED_unlock_not_moved": {
+      "name": "SYNCED_unlock_not_moved",
+      "cls": "解锁不动",
+      "kind": "update(auto)",
+      "fixed_input": {
+        "server_rows": [
+          {
+            "id": 13,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 6,
+            "term": "T",
+            "colorLocked": true
+          }
+        ],
+        "local_rows": [
+          {
+            "id": 13,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 6,
+            "term": "T",
+            "colorLocked": true
+          }
+        ],
+        "self_id": 13,
+        "target_id": 13,
+        "old_row": {
+          "id": 13,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "colorIndex": 6,
+          "term": "T",
+          "colorLocked": true
+        },
+        "req": {
+          "colorIndex": null,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": 6,
+      "preview": 6,
+      "dual": "both",
+      "server_branch": "oldLocked->keep",
+      "preview_branch": "oldLocked->keep"
+    },
+    "SYNCED_unlocked_moved": {
+      "name": "SYNCED_unlocked_moved",
+      "cls": "未锁移动",
+      "kind": "update(auto)",
+      "fixed_input": {
+        "server_rows": [
+          {
+            "id": 14,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 3,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 20,
+            "day": 2,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "local_rows": [
+          {
+            "id": 14,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 3,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 20,
+            "day": 2,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "self_id": 14,
+        "target_id": 14,
+        "old_row": {
+          "id": 14,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "colorIndex": 3,
+          "term": "T",
+          "colorLocked": false
+        },
+        "req": {
+          "colorIndex": null,
+          "day": 2,
+          "ps": 1,
+          "pe": 1,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": 1,
+      "preview": 1,
+      "dual": "both",
+      "server_branch": "moved->repick(excludeSelf)",
+      "preview_branch": "moved->repick(excludeSelf)"
+    },
+    "CROSS_TERM": {
+      "name": "CROSS_TERM",
+      "cls": "跨term",
+      "kind": "update(auto)",
+      "fixed_input": {
+        "server_rows": [
+          {
+            "id": 15,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 3,
+            "term": "T1",
+            "colorLocked": false
+          },
+          {
+            "id": 21,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T2",
+            "colorLocked": false
+          }
+        ],
+        "local_rows": [
+          {
+            "id": 15,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 3,
+            "term": "T1",
+            "colorLocked": false
+          },
+          {
+            "id": 21,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T2",
+            "colorLocked": false
+          }
+        ],
+        "self_id": 15,
+        "target_id": 15,
+        "old_row": {
+          "id": 15,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "colorIndex": 3,
+          "term": "T1",
+          "colorLocked": false
+        },
+        "req": {
+          "colorIndex": null,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "term": "T2",
+          "colorLocked": false
+        }
+      },
+      "server": 1,
+      "preview": 1,
+      "dual": "both",
+      "server_branch": "moved->repick(excludeSelf)",
+      "preview_branch": "moved->repick(excludeSelf)"
+    },
+    "SELF_EXCLUSION": {
+      "name": "SELF_EXCLUSION",
+      "cls": "排自身",
+      "kind": "update(auto)",
+      "fixed_input": {
+        "server_rows": [
+          {
+            "id": 16,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "local_rows": [
+          {
+            "id": 16,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "self_id": 16,
+        "target_id": 16,
+        "old_row": {
+          "id": 16,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "colorIndex": 0,
+          "term": "T",
+          "colorLocked": false
+        },
+        "req": {
+          "colorIndex": null,
+          "day": 1,
+          "ps": 2,
+          "pe": 2,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": 0,
+      "preview": 0,
+      "dual": "both",
+      "naive_without_self_exclusion": 1,
+      "server_branch": "moved->repick(excludeSelf)",
+      "preview_branch": "moved->repick(excludeSelf)"
+    },
+    "TEMP_POS_MIX": {
+      "name": "TEMP_POS_MIX",
+      "cls": "负正id混排",
+      "kind": "temp->merge CREATE",
+      "fixed_input": {
+        "local_rows": [
+          {
+            "id": -1,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 12,
+            "day": 1,
+            "ps": 2,
+            "pe": 2,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "self_id": -1,
+        "req": {
+          "colorIndex": null,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": null,
+      "preview": 1,
+      "dual": "preview_only",
+      "dual_note": "临时课尚未入库：同一次编辑事件在服务器侧无对应行；其服务器对应物是后续 create，属不同事件，故不作两端同输入双值。",
+      "preview_branch": "create->pick(excludeSelf)"
+    },
+    "EXHAUSTION_8": {
+      "name": "EXHAUSTION_8",
+      "cls": "8色耗尽",
+      "kind": "any(auto)",
+      "fixed_input": {
+        "server_rows": [
+          {
+            "id": 100,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 101,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 1,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 102,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 2,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 103,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 3,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 104,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 4,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 105,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 5,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 106,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 6,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 107,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 7,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "local_rows": [
+          {
+            "id": 100,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 101,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 1,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 102,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 2,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 103,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 3,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 104,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 4,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 105,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 5,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 106,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 6,
+            "term": "T",
+            "colorLocked": false
+          },
+          {
+            "id": 107,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 7,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "self_id": -1,
+        "req": {
+          "colorIndex": null,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": 0,
+      "preview": 0,
+      "dual": "both",
+      "a2_as_run": {
+        "server": 0,
+        "preview": 0,
+        "preview_branch": "same"
+      },
+      "correction": "A2 原为同一变量自比（server/preview 传 exhaust）；A-R1 改为 server_create 与 client_preview 两次独立调用，branch 由『same』改为实际镜像分支。",
+      "server_branch": "create->pick(req.term neighbors)",
+      "preview_branch": "create->pick(excludeSelf)"
+    },
+    "TWO_PENDING_EDITS_synced": {
+      "name": "TWO_PENDING_EDITS_synced",
+      "cls": "两次未回放编辑",
+      "kind": "update(latest-wins)",
+      "fixed_input": {
+        "server_rows": [
+          {
+            "id": 17,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 2,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "target_id": 17,
+        "req": {
+          "colorIndex": null,
+          "day": 2,
+          "ps": 1,
+          "pe": 1,
+          "term": "T",
+          "colorLocked": false
+        },
+        "local_rows": [
+          {
+            "id": 17,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 5,
+            "term": "T",
+            "colorLocked": true
+          }
+        ],
+        "self_id": 17,
+        "local_old_row": {
+          "id": 17,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "colorIndex": 5,
+          "term": "T",
+          "colorLocked": true
+        }
+      },
+      "server": 0,
+      "preview": 5,
+      "dual": "both",
+      "divergence_reason": "服务器只见第二条 UPDATE，读库内旧锁(false)→moved 重选=0；本地旧行锁已被第一条编辑改为 true→保 5。回写前预览分歧，回放成功后由服务器值收敛。",
+      "server_branch": "moved->repick(excludeSelf)",
+      "preview_branch": "oldLocked->keep"
+    },
+    "TWO_PENDING_EDITS_temp": {
+      "name": "TWO_PENDING_EDITS_temp",
+      "cls": "两次未回放编辑",
+      "kind": "temp->merge CREATE",
+      "fixed_input": {
+        "local_rows": [
+          {
+            "id": -2,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "self_id": -2,
+        "req": {
+          "colorIndex": null,
+          "day": 2,
+          "ps": 2,
+          "pe": 2,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": null,
+      "preview": 0,
+      "dual": "preview_only",
+      "dual_note": "同上：临时课同事件无服务器对应行，其 CREATE payload 整体替换。",
+      "preview_branch": "create->pick(excludeSelf)"
+    },
+    "NEW_term_filtered": {
+      "name": "NEW_term_filtered",
+      "cls": "新建(auto)",
+      "kind": "create(auto)",
+      "fixed_input": {
+        "server_rows": [
+          {
+            "id": 30,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T2",
+            "colorLocked": false
+          }
+        ],
+        "local_rows": [
+          {
+            "id": 30,
+            "day": 1,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T2",
+            "colorLocked": false
+          }
+        ],
+        "self_id": -1,
+        "req": {
+          "colorIndex": null,
+          "day": 1,
+          "ps": 1,
+          "pe": 1,
+          "term": "T1",
+          "colorLocked": false
+        }
+      },
+      "server": 0,
+      "preview": 0,
+      "dual": "both",
+      "a2_as_run": {
+        "server": 0,
+        "preview": 0,
+        "preview_branch": null
+      },
+      "correction": "A2 原为同一变量自比（server/preview 传 sc）；A-R1 改为 server_create 与 client_preview 两次独立调用。",
+      "server_branch": "create->pick(req.term neighbors)",
+      "preview_branch": "create->pick(excludeSelf)"
+    },
+    "RESAVE_synced_unmoved_keeps_color": {
+      "name": "RESAVE_synced_unmoved_keeps_color",
+      "cls": "逐课重存(未移动已同步)",
+      "kind": "update(auto)",
+      "fixed_input": {
+        "server_rows": [
+          {
+            "id": 40,
+            "day": 4,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "local_rows": [
+          {
+            "id": 40,
+            "day": 4,
+            "ps": 1,
+            "pe": 1,
+            "colorIndex": 0,
+            "term": "T",
+            "colorLocked": false
+          }
+        ],
+        "self_id": 40,
+        "target_id": 40,
+        "old_row": {
+          "id": 40,
+          "day": 4,
+          "ps": 1,
+          "pe": 1,
+          "colorIndex": 0,
+          "term": "T",
+          "colorLocked": false
+        },
+        "req": {
+          "colorIndex": null,
+          "day": 4,
+          "ps": 1,
+          "pe": 1,
+          "term": "T",
+          "colorLocked": false
+        }
+      },
+      "server": 0,
+      "preview": 0,
+      "dual": "both",
+      "a2_as_run": {
+        "server": 0,
+        "preview": null
+      },
+      "correction": "A2 原 preview 写 None（未实算）；A-R1 用 client_preview 按其真实输入实算 preview=0（不是只改 JSON）。",
+      "server_branch": "else->keep",
+      "preview_branch": "else->keep"
+    }
+  },
+  "class_mapping": {
+    "新建(auto)": [
+      "NEW_no_neighbor",
+      "NEW_adjacent_synced",
+      "NEW_term_filtered"
+    ],
+    "临时CREATE编辑/清锁": [
+      "TEMP_CREATE_edit_clear_lock"
+    ],
+    "仅改名(未移/未锁)": [
+      "SYNCED_rename_only"
+    ],
+    "锁色移动": [
+      "SYNCED_locked_moved"
+    ],
+    "解锁不动": [
+      "SYNCED_unlock_not_moved"
+    ],
+    "未锁移动": [
+      "SYNCED_unlocked_moved"
+    ],
+    "跨term": [
+      "CROSS_TERM"
+    ],
+    "排自身": [
+      "SELF_EXCLUSION"
+    ],
+    "负正id混排": [
+      "TEMP_POS_MIX"
+    ],
+    "8色耗尽": [
+      "EXHAUSTION_8"
+    ],
+    "两次未回放编辑": [
+      "TWO_PENDING_EDITS_synced",
+      "TWO_PENDING_EDITS_temp"
+    ],
+    "逐课重存(未移动已同步)": [
+      "RESAVE_synced_unmoved_keeps_color"
+    ]
+  },
+  "counts": {
+    "scenario_count": 15,
+    "class_count": 12,
+    "dual_value_rows": 13,
+    "dual_agree": 12,
+    "dual_diverge": [
+      "TWO_PENDING_EDITS_synced"
+    ],
+    "preview_only_rows": [
+      "TEMP_POS_MIX",
+      "TWO_PENDING_EDITS_temp"
+    ],
+    "server_only_rows": [],
+    "self_compared_rows": [],
+    "agree_true_labels_kept": 12
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "status": "DESIGN_PROPOSAL_NOT_APPROVED_NOT_IMPLEMENTED",
+  "AppTextField": {
+    "existing_type": "OutlinedTextField; no AppTextField wrapper currently exists",
+    "consumers": [
+      "ui/LoginOverlay.kt:197/223/257/284",
+      "ui/edit/EditPage.kt:278/298/303/308/354/399/418",
+      "ui/settings/SettingsPageImpl.kt:209",
+      "ui/settings/PairingOverlay.kt:298"
+    ],
+    "source_default": "当前调用未传colors；Material默认角色，不冒称候选已接线",
+    "contract": "仅现有colors实参/主题角色集中配色，不新增wrapper或布局节点",
+    "container": "bgCard (explicit containerColor for enabled default/focused/error; not infoFill)",
+    "states": {
+      "default": {
+        "light": {
+          "colors": {
+            "container": "bgCard",
+            "text": "textPrimary",
+            "label": "textSecondary",
+            "placeholder": "textSecondary",
+            "supportingText": "textSecondary",
+            "border": "outline",
+            "cursor": "focusRing"
+          },
+          "evidence": {
+            "text": "FIELD-light-default-text",
+            "label": "FIELD-light-default-label",
+            "placeholder": "FIELD-light-default-placeholder",
+            "supportingText": "FIELD-light-default-supportingText",
+            "border": "FIELD-light-default-border",
+            "cursor": "FIELD-light-default-cursor"
+          },
+          "disabled": "既有disabled合同不改；非enabled目标门"
+        },
+        "dark": {
+          "colors": {
+            "container": "bgCard",
+            "text": "textPrimary",
+            "label": "textSecondary",
+            "placeholder": "textSecondary",
+            "supportingText": "textSecondary",
+            "border": "outline",
+            "cursor": "focusRing"
+          },
+          "evidence": {
+            "text": "FIELD-dark-default-text",
+            "label": "FIELD-dark-default-label",
+            "placeholder": "FIELD-dark-default-placeholder",
+            "supportingText": "FIELD-dark-default-supportingText",
+            "border": "FIELD-dark-default-border",
+            "cursor": "FIELD-dark-default-cursor"
+          },
+          "disabled": "既有disabled合同不改；非enabled目标门"
+        }
+      },
+      "focused": {
+        "light": {
+          "colors": {
+            "container": "bgCard",
+            "text": "textPrimary",
+            "label": "infoText",
+            "placeholder": "textSecondary",
+            "supportingText": "textSecondary",
+            "border": "infoBorder",
+            "cursor": "focusRing"
+          },
+          "evidence": {
+            "text": "FIELD-light-focused-text",
+            "label": "FIELD-light-focused-label",
+            "placeholder": "FIELD-light-focused-placeholder",
+            "supportingText": "FIELD-light-focused-supportingText",
+            "border": "FIELD-light-focused-border",
+            "cursor": "FIELD-light-focused-cursor"
+          },
+          "disabled": "既有disabled合同不改；非enabled目标门"
+        },
+        "dark": {
+          "colors": {
+            "container": "bgCard",
+            "text": "textPrimary",
+            "label": "infoText",
+            "placeholder": "textSecondary",
+            "supportingText": "textSecondary",
+            "border": "infoBorder",
+            "cursor": "focusRing"
+          },
+          "evidence": {
+            "text": "FIELD-dark-focused-text",
+            "label": "FIELD-dark-focused-label",
+            "placeholder": "FIELD-dark-focused-placeholder",
+            "supportingText": "FIELD-dark-focused-supportingText",
+            "border": "FIELD-dark-focused-border",
+            "cursor": "FIELD-dark-focused-cursor"
+          },
+          "disabled": "既有disabled合同不改；非enabled目标门"
+        }
+      },
+      "error": {
+        "light": {
+          "colors": {
+            "container": "bgCard",
+            "text": "textPrimary",
+            "label": "errorText",
+            "placeholder": "textSecondary",
+            "supportingText": "errorText",
+            "border": "error",
+            "cursor": "error"
+          },
+          "evidence": {
+            "text": "FIELD-light-error-text",
+            "label": "FIELD-light-error-label",
+            "placeholder": "FIELD-light-error-placeholder",
+            "supportingText": "FIELD-light-error-supportingText",
+            "border": "FIELD-light-error-border",
+            "cursor": "FIELD-light-error-cursor"
+          },
+          "disabled": "既有disabled合同不改；非enabled目标门"
+        },
+        "dark": {
+          "colors": {
+            "container": "bgCard",
+            "text": "textPrimary",
+            "label": "errorText",
+            "placeholder": "textSecondary",
+            "supportingText": "errorText",
+            "border": "error",
+            "cursor": "error"
+          },
+          "evidence": {
+            "text": "FIELD-dark-error-text",
+            "label": "FIELD-dark-error-label",
+            "placeholder": "FIELD-dark-error-placeholder",
+            "supportingText": "FIELD-dark-error-supportingText",
+            "border": "FIELD-dark-error-border",
+            "cursor": "FIELD-dark-error-cursor"
+          },
+          "disabled": "既有disabled合同不改；非enabled目标门"
+        }
+      }
+    }
+  },
+  "Dialog": {
+    "existing_type": "AlertDialog",
+    "consumers": [
+      "ui/edit/EditPage.kt:503",
+      "ui/settings/SettingsPageImpl.kt:311/332"
+    ],
+    "source_default": "三个调用均只有title/confirmButton/dismissButton，无text参数；container默认surfaceContainerHigh，title默认onSurface，TextButton默认primary",
+    "contract": "surfaceContainerHigh=bgCell；titleContentColor=textPrimary；textContentColor=textPrimary为旧body门的显式保留合同（当前无body内容，非新增内容）；按钮primary",
+    "themes": {
+      "light": {
+        "container": {
+          "role": "surfaceContainerHigh",
+          "token": "bgCell",
+          "hex": "#F2F6FC"
+        },
+        "title": {
+          "role": "onSurface",
+          "token": "textPrimary",
+          "destination": "N-L-textPrimary-bgCell"
+        },
+        "body": {
+          "token": "textPrimary",
+          "destination": "N-L-textPrimary-bgCell",
+          "currently_consumed": false
+        },
+        "buttons": {
+          "role": "primary",
+          "token": "infoText",
+          "destination": "S-L-infoText-bgCell"
+        }
+      },
+      "dark": {
+        "container": {
+          "role": "surfaceContainerHigh",
+          "token": "bgCell",
+          "hex": "#1A3451"
+        },
+        "title": {
+          "role": "onSurface",
+          "token": "textPrimary",
+          "destination": "N-D-textPrimary-bgCell"
+        },
+        "body": {
+          "token": "textPrimary",
+          "destination": "N-D-textPrimary-bgCell",
+          "currently_consumed": false
+        },
+        "buttons": {
+          "role": "primary",
+          "token": "infoText",
+          "destination": "S-D-infoText-bgCell"
+        }
+      }
+    }
+  }
+}
