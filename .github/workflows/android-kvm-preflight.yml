@@ -1,0 +1,352 @@
+name: android-kvm-preflight
+# Read-only KVM eligibility preflight for the Android emulator path.
+# Manual dispatch only. No checkout, no external actions, no secrets, no network,
+# no permission changes, no privilege escalation, no VM creation.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  kvm-preflight:
+    name: KVM eligibility preflight (read-only, no VM creation)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Probe /dev/kvm as the job user (KVM_GET_API_VERSION only)
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_KVM_PREFLIGHT'
+          import errno
+          import datetime
+          import json
+          import os
+          import platform as _platform
+          import shutil
+          import stat
+          import sys
+
+          DEVICE_PATH = "/dev/kvm"
+          # _IO(KVMIO, 0x00) with KVMIO == 0xAE: no data direction, no memory written.
+          KVM_GET_API_VERSION = 0xAE00
+          KVM_API_VERSION_EXPECTED = 12
+          O_CLOEXEC = getattr(os, "O_CLOEXEC", 0)
+          EXIT_CODES = {"PASS": 0, "BLOCKED": 1, "UNKNOWN": 2}
+          ERRNO_CLASS = {
+              errno.ENOENT: "DEVICE_ABSENT",
+              errno.EACCES: "PERMISSION_DENIED",
+              errno.EPERM: "PERMISSION_DENIED",
+              errno.ENODEV: "DEVICE_NOT_KVM",
+              errno.ENXIO: "DEVICE_NOT_KVM",
+              errno.EBUSY: "DEVICE_BUSY",
+              errno.ENOTTY: "NOT_KVM_CHARDEV",
+              errno.EINVAL: "IOCTL_UNSUPPORTED",
+              errno.EMFILE: "RESOURCE_EXHAUSTED",
+              errno.ENFILE: "RESOURCE_EXHAUSTED",
+              errno.EIO: "IO_ERROR",
+              errno.EBADF: "BAD_DESCRIPTOR",
+          }
+
+
+          def _errno_record(exc):
+              num = getattr(exc, "errno", None)
+              return {
+                  "errno": num,
+                  "errno_name": errno.errorcode.get(num, "UNKNOWN_ERRNO") if num is not None else "NO_ERRNO",
+                  "errno_class": ERRNO_CLASS.get(num, "UNCLASSIFIED"),
+                  "message": str(exc),
+              }
+
+
+          class NativeBackend:
+              """Real syscalls. Runs as the invoking user; never elevates."""
+
+              name = "native"
+              injected = False
+
+              def platform(self):
+                  return sys.platform
+
+              def arch(self):
+                  return _platform.machine()
+
+              def uid(self):
+                  geteuid = getattr(os, "geteuid", None)
+                  return geteuid() if callable(geteuid) else None
+
+              def user(self):
+                  try:
+                      import getpass
+                      return getpass.getuser()
+                  except Exception:
+                      return None
+
+              def stat_path(self, path):
+                  return os.stat(path)
+
+              def access_rw(self, path):
+                  return {"read": bool(os.access(path, os.R_OK)),
+                          "write": bool(os.access(path, os.W_OK))}
+
+              def open_rw(self, path):
+                  return os.open(path, os.O_RDWR | O_CLOEXEC)
+
+              def get_api_version(self, fd):
+                  import fcntl
+                  return int(fcntl.ioctl(fd, KVM_GET_API_VERSION, 0))
+
+              def close(self, fd):
+                  os.close(fd)
+
+              def is_closed(self, fd):
+                  try:
+                      os.fstat(fd)
+                  except OSError as exc:
+                      return exc.errno == errno.EBADF
+                  return False
+
+              def cpu_count(self):
+                  return os.cpu_count()
+
+              def mem_total_mib(self):
+                  path = "/proc/meminfo"
+                  if not os.path.exists(path):
+                      return None
+                  with open(path, "r", encoding="ascii", errors="replace") as fh:
+                      for line in fh:
+                          if line.startswith("MemTotal:"):
+                              return round(int(line.split()[1]) / 1024.0, 1)
+                  return None
+
+              def disk_usage(self, path):
+                  usage = shutil.disk_usage(path)
+                  return {"free_mib": round(usage.free / 1048576.0, 1),
+                          "total_mib": round(usage.total / 1048576.0, 1)}
+
+
+          def _host_facts(backend):
+              facts = {"cpu_count": None, "mem_total_mib": None, "disk": []}
+              try:
+                  facts["cpu_count"] = backend.cpu_count()
+              except Exception as exc:
+                  facts["cpu_count_error"] = str(exc)
+              try:
+                  facts["mem_total_mib"] = backend.mem_total_mib()
+              except Exception as exc:
+                  facts["mem_total_mib_error"] = str(exc)
+              for label, path in (("root", os.sep), ("cwd", os.getcwd())):
+                  entry = {"label": label, "path": path}
+                  try:
+                      entry.update(backend.disk_usage(path))
+                  except Exception as exc:
+                      entry["error"] = str(exc)
+                  facts["disk"].append(entry)
+              return facts
+
+
+          def _finish(result, decision, reasons, capability):
+              result["decision"] = decision
+              result["reasons"] = reasons
+              result["kvm_capability"] = capability
+              result["exit_code"] = EXIT_CODES[decision]
+              return result
+
+
+          def run_probe(backend=None):
+              b = backend if backend is not None else NativeBackend()
+              result = {
+                  "schema": "vc19.android-kvm-preflight.probe/1",
+                  "at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "device_path": DEVICE_PATH,
+                  "expected_api_version": KVM_API_VERSION_EXPECTED,
+                  "backend": {"name": getattr(b, "name", "unknown"),
+                              "injected": bool(getattr(b, "injected", False))},
+                  "platform": None,
+                  "arch": None,
+                  "uid": None,
+                  "user": None,
+                  "is_root": None,
+                  "host": None,
+                  "device": None,
+                  "open": None,
+                  "ioctl": None,
+                  "close": None,
+                  "protection": {
+                      "vm_creation_requested": False,
+                      "android_sdk_invoked": False,
+                      "network_used": False,
+                      "privilege_escalation_attempted": False,
+                      "permission_bits_changed": False,
+                      "device_opened_read_write": False,
+                  },
+                  "kvm_capability": "NOT_RUN",
+                  "decision": "UNKNOWN",
+                  "reasons": [],
+              }
+
+              plat = b.platform()
+              result["platform"] = plat
+              result["arch"] = b.arch()
+              try:
+                  result["uid"] = b.uid()
+              except Exception as exc:
+                  result["uid_error"] = str(exc)
+              try:
+                  result["user"] = b.user()
+              except Exception as exc:
+                  result["user_error"] = str(exc)
+              result["is_root"] = (result["uid"] == 0)
+              result["host"] = _host_facts(b)
+              reasons = []
+
+              if plat != "linux":
+                  reasons.append({
+                      "code": "NON_LINUX_PLATFORM",
+                      "detail": "sys.platform=%r; the Linux /dev/kvm layer is NOT_RUN, not failed"
+                                % plat,
+                  })
+                  return _finish(result, "UNKNOWN", reasons, "NOT_RUN")
+
+              device = {"path": DEVICE_PATH, "exists": False, "is_char_device": False,
+                        "mode": None, "type": None, "size": None, "rdev": None,
+                        "uid": None, "gid": None, "access": None}
+              try:
+                  st = b.stat_path(DEVICE_PATH)
+              except OSError as exc:
+                  rec = _errno_record(exc)
+                  device["stat_error"] = rec
+                  result["device"] = device
+                  reasons.append({"code": rec["errno_class"] if rec["errno_class"] != "UNCLASSIFIED"
+                                  else "DEVICE_STAT_FAILED", "detail": "stat(%s): %s"
+                                  % (DEVICE_PATH, rec["message"])})
+                  return _finish(result, "BLOCKED", reasons, "UNAVAILABLE")
+
+              mode = st.st_mode
+              device.update({
+                  "exists": True,
+                  "is_char_device": stat.S_ISCHR(mode),
+                  "mode": oct(stat.S_IMODE(mode)),
+                  "type": ("char" if stat.S_ISCHR(mode) else
+                           "block" if stat.S_ISBLK(mode) else
+                           "regular" if stat.S_ISREG(mode) else
+                           "directory" if stat.S_ISDIR(mode) else "other"),
+                  "size": st.st_size,
+                  "rdev": st.st_rdev,
+                  "uid": st.st_uid,
+                  "gid": st.st_gid,
+              })
+              if hasattr(os, "major") and hasattr(os, "minor"):
+                  device["major"] = os.major(st.st_rdev)
+                  device["minor"] = os.minor(st.st_rdev)
+              try:
+                  device["access"] = b.access_rw(DEVICE_PATH)
+              except Exception as exc:
+                  device["access"] = {"error": str(exc)}
+              result["device"] = device
+
+              if not device["is_char_device"]:
+                  reasons.append({"code": "NOT_CHAR_DEVICE",
+                                  "detail": "st_mode type=%s; KVM must be a character device"
+                                            % device["type"]})
+                  return _finish(result, "BLOCKED", reasons, "UNAVAILABLE")
+
+              try:
+                  fd = b.open_rw(DEVICE_PATH)
+              except OSError as exc:
+                  rec = _errno_record(exc)
+                  result["open"] = {"ok": False, "flags": "O_RDWR|O_CLOEXEC", **rec}
+                  reasons.append({"code": rec["errno_class"] if rec["errno_class"] != "UNCLASSIFIED"
+                                  else "OPEN_FAILED",
+                                  "detail": "open(%s, O_RDWR): %s" % (DEVICE_PATH, rec["message"])})
+                  return _finish(result, "BLOCKED", reasons, "UNAVAILABLE")
+
+              result["open"] = {"ok": True, "flags": "O_RDWR|O_CLOEXEC", "fd": fd}
+              result["protection"]["device_opened_read_write"] = True
+
+              ioctl_ok = False
+              try:
+                  version = b.get_api_version(fd)
+              except OSError as exc:
+                  rec = _errno_record(exc)
+                  result["ioctl"] = {"request": "KVM_GET_API_VERSION",
+                                     "request_hex": "0x%04X" % KVM_GET_API_VERSION,
+                                     "ok": False, **rec}
+              else:
+                  ioctl_ok = True
+                  result["ioctl"] = {"request": "KVM_GET_API_VERSION",
+                                     "request_hex": "0x%04X" % KVM_GET_API_VERSION,
+                                     "ok": True, "api_version": version,
+                                     "expected": KVM_API_VERSION_EXPECTED,
+                                     "match": version == KVM_API_VERSION_EXPECTED}
+
+              close = {"attempted": True, "ok": False, "count": 1, "closed_confirmed": False}
+              try:
+                  b.close(fd)
+              except OSError as exc:
+                  close["error"] = _errno_record(exc)
+              else:
+                  close["ok"] = True
+                  try:
+                      close["closed_confirmed"] = bool(b.is_closed(fd))
+                  except Exception as exc:
+                      close["closed_check_error"] = str(exc)
+              result["close"] = close
+
+              if not close["ok"]:
+                  reasons.append({"code": "CLOSE_FAILED",
+                                  "detail": "close() raised; descriptor state is not trusted"})
+                  return _finish(result, "BLOCKED", reasons, "UNAVAILABLE")
+              if not close["closed_confirmed"]:
+                  reasons.append({"code": "CLOSE_NOT_CONFIRMED",
+                                  "detail": "post-close fstat did not report EBADF"})
+                  return _finish(result, "BLOCKED", reasons, "UNAVAILABLE")
+
+              if not ioctl_ok:
+                  rec = result["ioctl"]
+                  reasons.append({"code": rec.get("errno_class") if rec.get("errno_class") != "UNCLASSIFIED"
+                                  else "IOCTL_FAILED",
+                                  "detail": "KVM_GET_API_VERSION failed: %s" % rec.get("message")})
+                  return _finish(result, "BLOCKED", reasons, "UNAVAILABLE")
+
+              if not result["ioctl"]["match"]:
+                  reasons.append({"code": "API_VERSION_MISMATCH",
+                                  "detail": "reported=%r expected=%r"
+                                            % (result["ioctl"]["api_version"], KVM_API_VERSION_EXPECTED)})
+                  return _finish(result, "BLOCKED", reasons, "UNAVAILABLE")
+
+              if device["access"] and not device["access"].get("error"):
+                  if not (device["access"].get("read") and device["access"].get("write")):
+                      result["access_disagreement"] = True
+
+              if result["arch"] not in ("x86_64", "amd64"):
+                  reasons.append({"code": "ARCH_NOT_X86_64",
+                                  "detail": "arch=%r; this project's x86_64 image path requires x86_64"
+                                            % result["arch"]})
+                  return _finish(result, "BLOCKED", reasons, "AVAILABLE")
+
+              if result["uid"] is None:
+                  reasons.append({"code": "UID_UNKNOWN",
+                                  "detail": "cannot read effective uid; job-user reachability unproven"})
+                  return _finish(result, "UNKNOWN", reasons, "AVAILABLE")
+
+              if result["uid"] == 0:
+                  reasons.append({"code": "RUNNING_AS_ROOT",
+                                  "detail": "uid=0; root access cannot prove a non-root job user can "
+                                            "open /dev/kvm, so reachability is UNKNOWN"})
+                  return _finish(result, "UNKNOWN", reasons, "AVAILABLE")
+
+              return _finish(result, "PASS", reasons, "AVAILABLE")
+
+
+          def main(backend=None, stream=None):
+              result = run_probe(backend)
+              text = json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2)
+              (stream if stream is not None else sys.stdout).write(text + "\n")
+              return result["exit_code"]
+
+
+          if __name__ == "__main__":
+              sys.exit(main())
+          PY_KVM_PREFLIGHT
